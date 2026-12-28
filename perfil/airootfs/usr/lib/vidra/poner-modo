@@ -14,7 +14,7 @@ auto=True
 case "$modo" in
   juego) sesion=vidra-juego ;;
   compatible) sesion=gnome ;;
-  escritorio) sesion=gnome; [ "$pedir_clave" = si ] && auto=False ;;
+  escritorio) sesion=vidra; [ "$pedir_clave" = si ] && auto=False ;;
   *) echo "Uso: poner-modo juego|compatible|escritorio" >&2; exit 2 ;;
 esac
 mkdir -p "$RAIZ/run/vidra" "$RAIZ/etc/gdm" "$RAIZ/var/lib/AccountsService/users"

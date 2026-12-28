@@ -1,0 +1,21 @@
+#!/bin/bash
+# Abre Vidra Shell en un contenedor de Arch, sin pantalla, y hace capturas.
+# Uso (como root, en Arch): shell.sh carpeta_de_capturas
+set -uo pipefail
+AQUI="$(cd "$(dirname "$0")/.." && pwd)"; SAL="$1"; mkdir -p "$SAL"
+pacman -Syu --noconfirm --needed base-devel wayfire glm yyjson gtk4-layer-shell libadwaita python-gobject python-pillow \
+  grim adwaita-fonts adwaita-icon-theme gnome-text-editor gnome-console gsettings-desktop-schemas dbus mesa networkmanager \
+  xorg-xwayland wireplumber >/tmp/pacman.log 2>&1 || { tail -20 /tmp/pacman.log; exit 1; }
+"$AQUI/complemento/compilar.sh" / || exit 1
+cp -a "$AQUI/perfil/airootfs/usr/lib/vidra" /usr/lib/
+cp -a "$AQUI"/perfil/airootfs/usr/bin/vidra-* /usr/bin/; chmod +x /usr/bin/vidra-* /usr/lib/vidra/shell/*
+cp -a "$AQUI/perfil/airootfs/usr/share/backgrounds" "$AQUI/perfil/airootfs/usr/share/applications" /usr/share/
+export XDG_RUNTIME_DIR=/tmp/rt HOME=/tmp/casa LANG=C.UTF-8 XDG_CURRENT_DESKTOP=Vidra:Wayfire
+mkdir -p "$XDG_RUNTIME_DIR" "$HOME"; chmod 700 "$XDG_RUNTIME_DIR"
+export WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=gles2 WLR_RENDERER_ALLOW_SOFTWARE=1 GSK_RENDERER=cairo
+ls -l /dev/dri 2>&1
+for d in /dev/dri/renderD*; do [ -e "$d" ] && export WLR_RENDER_DRM_DEVICE="$d"; done
+export SAL
+dbus-run-session -- python3 "$AQUI/pruebas/shell_pasos.py"
+cp "$HOME/.local/state/vidra/shell.log" /tmp/wayfire.log "$SAL/" 2>/dev/null
+tail -60 "$SAL/shell.log"; grep -aE '^(EE|WW)|vidra' "$SAL/wayfire.log" | tail -40

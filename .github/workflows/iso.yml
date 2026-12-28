@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ['**.md']
+    paths-ignore: ['**.md', 'pruebas/shell*', '.github/workflows/shell.yml']
 permissions:
   contents: write   # para dejar las capturas en la rama «capturas»
 concurrency:

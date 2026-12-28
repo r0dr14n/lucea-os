@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Recorre Vidra Shell y hace capturas. Lo llama shell.sh."""
+import glob
+import json
+import os
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, "/usr/lib/vidra/shell")
+import nucleo  # noqa: E402
+
+SAL = os.environ["SAL"]
+conf = nucleo.cargar()
+nucleo.guardar(conf)
+# En las pruebas hace falta el complemento que simula ratón y teclado
+os.makedirs(nucleo.dir_conf(), exist_ok=True)
+with open(nucleo.dir_conf() + "/wayfire-extra.ini", "w", encoding="utf-8") as f:
+    f.write("[core]\nplugins = " + nucleo.wayfire_ini(conf)["core"]["plugins"] + " wobbly stipc\n[output:HEADLESS-1]\nmode = 1600x900\n")
+nucleo.aplicar_wayfire(conf)
+with open("/tmp/wayfire.log", "w", encoding="utf-8") as registro:
+    wf = subprocess.Popen(["wayfire", "-c", nucleo.ruta_wayfire()], stdout=registro, stderr=registro)
+for _ in range(60):
+    time.sleep(.5)
+    enchufes = glob.glob(os.environ["XDG_RUNTIME_DIR"] + "/wayfire-*.socket")
+    if enchufes:
+        break
+    if wf.poll() is not None:
+        sys.exit("Wayfire no arranca")
+os.environ["WAYFIRE_SOCKET"] = enchufes[0]
+os.environ["WAYLAND_DISPLAY"] = os.path.basename(enchufes[0])[len("wayfire-"):].split("-.socket")[0].rstrip("-")
+n = 0
+
+
+def foto(nombre, espera=0.0):
+    global n  # pylint: disable=global-statement
+    time.sleep(espera)
+    n += 1
+    subprocess.run(["grim", "-t", "jpeg", "-q", "88", f"{SAL}/{n:02d}-{nombre}.jpg"], check=False)
+    print("foto", nombre, flush=True)
+
+
+def poner(**estilo):
+    c = nucleo.cargar()
+    for k, v in estilo.items():
+        if k in c["comun"]:
+            c["comun"][k] = v
+        else:
+            c[k] = v
+    nucleo.guardar(c)
+
+
+c = nucleo.Wayfire()
+foto("inicio", 8)
+print(json.dumps(c.pedir("window-rules/list-views"))[:3000])
+subprocess.Popen(["gnome-text-editor"])
+foto("ventana", 6)
+for est in ("liquido", "blur", "material"):
+    poner(estilo=est)
+    foto(est, 2.5)
+    subprocess.run(["vidra-shell", "menu"], check=False)
+    foto(est + "-menu", 2)
+    subprocess.run(["vidra-shell", "menu"], check=False)
+    subprocess.run(["vidra-shell", "rapidos"], check=False)
+    foto(est + "-rapidos", 2)
+    subprocess.run(["vidra-shell", "rapidos"], check=False)
+    time.sleep(1)
+    # Minimizar a cámara lenta para ver la animación a medias
+    v = c.ventanas()
+    if v:
+        c.pedir("wayfire/set-config-options", **{"animate/squeezimize_duration": "4000ms linear",
+                                                  "animate/duration": "4000ms linear"})
+        c.pedir("wm-actions/set-minimized", view_id=v[0]["id"], state=True)
+        foto(est + "-minimizando", 1.6)
+        time.sleep(4)
+        c.pedir("wm-actions/set-minimized", view_id=v[0]["id"], state=False)
+        time.sleep(5)
+poner(estilo="liquido", claro=True, dock="izquierda")
+foto("claro-izquierda", 3)
+poner(estilo="liquido", claro=False, dock="abajo")
+subprocess.Popen(["vidra-ajustes"])
+foto("ajustes", 7)
+subprocess.run(["gdbus", "call", "--session", "--dest", "org.freedesktop.Notifications", "--object-path",
+                "/org/freedesktop/Notifications", "--method", "org.freedesktop.Notifications.Notify", "Prueba", "0",
+                "", "Descarga terminada", "Tu juego ya está listo", "[]", "{}", "5000"], check=False)
+foto("aviso", 1.5)
+print("Wayfire sigue abierto:", wf.poll() is None)
+wf.terminate()

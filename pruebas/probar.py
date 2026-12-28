@@ -71,11 +71,40 @@ with tempfile.TemporaryDirectory() as t:
             return re.search(r"Session=(.*)", f.read())[1], auto
 
     assert poner("juego", "no") == ("vidra-juego", True)
-    assert poner("escritorio", "no") == ("gnome", True)
-    assert poner("escritorio", "si") == ("gnome", False)
+    assert poner("escritorio", "no") == ("vidra", True)
+    assert poner("escritorio", "si") == ("vidra", False)
     assert poner("juego", "si") == ("vidra-juego", True)
     assert poner("compatible", "si") == ("gnome", True)
     assert poner("nada", "no") == 2
+
+# Núcleo de Vidra Shell
+sys.path.insert(0, AIR + "/usr/lib/vidra/shell")
+import nucleo as n  # noqa: E402
+assert n.validar(None) == n.DEFECTO and n.validar({"estilo": 3, "comun": {"tam_iconos": 900}})["comun"]["tam_iconos"] == 96
+raro = n.validar({"estilos": {"blur": {"abrir": "genio", "tinte": "rojo", "gelatina": 1}}})
+assert raro["estilos"]["blur"] == n.DEFECTO["estilos"]["blur"]
+with tempfile.TemporaryDirectory() as t:
+    c = n.validar({})
+    c["estilos"]["blur"]["minimizar"] = "fuego"
+    n.guardar(c, t + "/a/b.json")
+    leido = n.cargar(t + "/a/b.json")
+    # Cambiar un estilo no toca los otros, y se conserva al guardar
+    assert leido == c and leido["estilos"]["liquido"] == n.DEFECTO["estilos"]["liquido"]
+    with open(t + "/extra.ini", "w", encoding="utf-8") as f:
+        f.write("[input]\nxkb_layout = us\n")
+    assert "xkb_layout = us" in n.ini_texto(n.wayfire_ini(c), t + "/extra.ini")
+serie = {"liquido": "squeezimize", "blur": "zoom", "material": "fade"}
+for est, efecto in serie.items():
+    for claro in (False, True):
+        for transparencia in (0, 50, 100):
+            c = n.validar({"estilo": est, "comun": {"claro": claro}})
+            if "transparencia" in c["estilos"][est]:
+                c["estilos"][est]["transparencia"] = transparencia
+            assert n.wayfire_ini(c)["animate"]["minimize_animation"] == efecto
+            p = n.paleta(c)
+            assert n.contraste(p["texto"], p["panel"]) >= 4.5, (est, claro)
+            assert n.contraste(p["sobre"], p["acento"]) >= 4.5, (est, claro, n.contraste(p["sobre"], p["acento"]))
+            assert n.css(c).count("{") == n.css(c).count("}")
 
 # Todo ejecutable propio está en file_permissions, y nada sobra
 with open(RAIZ + "/perfil/profiledef.sh", encoding="utf-8") as f:

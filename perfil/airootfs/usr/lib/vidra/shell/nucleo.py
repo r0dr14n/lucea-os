@@ -1,0 +1,444 @@
+"""Núcleo de Vidra Shell: configuración, colores, estilos y órdenes a Wayfire.
+
+No importa GTK, así que se puede probar en cualquier sitio.
+"""
+import colorsys
+import configparser
+import copy
+import json
+import os
+import socket
+import struct
+import tempfile
+
+ESTILOS = {"liquido": "Líquido", "blur": "Blur", "material": "Material"}
+
+# Nombre para la persona -> efecto de Wayfire
+ANIMACIONES = {
+    "genio": ("Genio", "squeezimize"),
+    "zoom": ("Zoom", "zoom"),
+    "muelle": ("Muelle", "muelle"),
+    "desvanecer": ("Desvanecer", "fade"),
+    "giro": ("Giro", "spin"),
+    "relampago": ("Relámpago", "zap"),
+    "fuego": ("Fuego", "fire"),
+    "ninguna": ("Ninguna", "none"),
+}
+# El genio necesita un icono de destino: solo tiene sentido al minimizar
+ANIM_ABRIR = [a for a in ANIMACIONES if a != "genio"]
+
+DEFECTO = {
+    "version": 1,
+    "estilo": "liquido",
+    "comun": {
+        "dock": "abajo",
+        "tam_iconos": 48,
+        "ocultar_dock": False,
+        "fijadas": ["vidra-modo-juego", "steam", "firefox", "org.gnome.Nautilus",
+                    "org.gnome.Console", "vidra-ajustes"],
+        "fondo": "/usr/share/backgrounds/vidra/cristal.jpg",
+        "temperaturas": False,
+        "claro": False,
+    },
+    "estilos": {
+        "liquido": {
+            "transparencia": 78, "tinte": "#cfeaf5", "grosor": 100, "desenfoque": 22, "gelatina": True,
+            "abrir": "muelle", "cerrar": "zoom", "minimizar": "genio", "velocidad": 100, "rebote": 45,
+        },
+        "blur": {
+            "transparencia": 45, "tinte": "#3a404c", "desenfoque": 60, "luz": "#b9a2ff", "luz_borde": 55,
+            "gelatina": False,
+            "abrir": "zoom", "cerrar": "zoom", "minimizar": "zoom", "velocidad": 100, "rebote": 45,
+        },
+        "material": {
+            "color": "fondo", "tinte": "#4f8f9f", "redondez": 60, "gelatina": False,
+            "abrir": "desvanecer", "cerrar": "desvanecer", "minimizar": "desvanecer",
+            "velocidad": 100, "rebote": 45,
+        },
+    },
+}
+
+
+def dir_conf():
+    return os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "vidra")
+
+
+def ruta_conf():
+    return os.path.join(dir_conf(), "vidra.json")
+
+
+def fundir(base, nuevo):
+    """Copia de base con los valores de nuevo que existan en base y sean del mismo tipo."""
+    sal = copy.deepcopy(base)
+    if not isinstance(nuevo, dict):
+        return sal
+    for k, v in nuevo.items():
+        if k not in sal:
+            continue
+        if isinstance(sal[k], dict):
+            sal[k] = fundir(sal[k], v)
+        elif isinstance(sal[k], bool) or isinstance(v, bool):
+            if type(sal[k]) is type(v):
+                sal[k] = v
+        elif isinstance(sal[k], (int, float)) and isinstance(v, (int, float)):
+            sal[k] = v
+        elif type(sal[k]) is type(v):
+            sal[k] = v
+    return sal
+
+
+def validar(conf):
+    conf = fundir(DEFECTO, conf)
+    if conf["estilo"] not in ESTILOS:
+        conf["estilo"] = DEFECTO["estilo"]
+    c = conf["comun"]
+    if c["dock"] not in ("abajo", "izquierda", "derecha"):
+        c["dock"] = "abajo"
+    c["tam_iconos"] = min(96, max(28, int(c["tam_iconos"])))
+    c["fijadas"] = [x for x in c["fijadas"] if isinstance(x, str)]
+    for nombre, e in conf["estilos"].items():
+        base = DEFECTO["estilos"][nombre]
+        for clave, tope in (("transparencia", 100), ("desenfoque", 100), ("rebote", 100),
+                            ("luz_borde", 200), ("redondez", 100)):
+            if clave in e:
+                e[clave] = min(tope, max(0, e[clave]))
+        if "grosor" in e:
+            e["grosor"] = min(250, max(20, e["grosor"]))
+        e["velocidad"] = min(300, max(25, e["velocidad"]))
+        for clave in ("tinte", "luz"):
+            if clave in e and not es_color(e[clave]):
+                e[clave] = base[clave]
+        for clave in ("abrir", "cerrar", "minimizar"):
+            validas = ANIMACIONES if clave == "minimizar" else ANIM_ABRIR
+            if e[clave] not in validas:
+                e[clave] = base[clave]
+    return conf
+
+
+def cargar(ruta=None):
+    try:
+        with open(ruta or ruta_conf(), encoding="utf-8") as f:
+            return validar(json.load(f))
+    except (OSError, ValueError):
+        return copy.deepcopy(DEFECTO)
+
+
+def escribir(ruta, texto):
+    """Escribe sin dejar el archivo a medias si algo falla."""
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(ruta))
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(texto)
+    os.replace(tmp, ruta)
+
+
+def guardar(conf, ruta=None):
+    escribir(ruta or ruta_conf(), json.dumps(conf, ensure_ascii=False, indent=2) + "\n")
+
+
+# ---------------------------------------------------------------- colores
+
+def es_color(t):
+    if not isinstance(t, str) or len(t) != 7 or t[0] != "#":
+        return False
+    try:
+        int(t[1:], 16)
+        return True
+    except ValueError:
+        return False
+
+
+def rgb(hexa):
+    return tuple(int(hexa[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def a_hex(c):
+    return "#" + "".join(f"{max(0, min(255, round(v))):02x}" for v in c)
+
+
+def mezcla(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
+
+
+def rgba(c, alfa):
+    return f"rgba({round(c[0])},{round(c[1])},{round(c[2])},{alfa:.3f})"
+
+
+def luminancia(c):
+    v = [x / 255 for x in c]
+    v = [x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in v]
+    return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]
+
+
+def contraste(a, b):
+    x, y = sorted((luminancia(a), luminancia(b)), reverse=True)
+    return (x + .05) / (y + .05)
+
+
+_cache_fondo = {}
+
+
+def color_del_fondo(ruta):
+    """Color más representativo del fondo de pantalla, dando ventaja a los vivos."""
+    try:
+        clave = (ruta, os.path.getmtime(ruta))
+    except OSError:
+        return None
+    if clave not in _cache_fondo:
+        try:
+            from PIL import Image
+            img = Image.open(ruta).convert("RGB")
+            img.thumbnail((96, 96))
+            pal = img.quantize(12)
+            colores = pal.getpalette()
+            mejor, nota = None, -1
+            for n, i in pal.getcolors():
+                c = tuple(colores[3 * i:3 * i + 3])
+                _, l, s = colorsys.rgb_to_hls(*[v / 255 for v in c])
+                p = n ** .5 * (.15 + s) * (1 - abs(l - .5))
+                if p > nota:
+                    mejor, nota = c, p
+            _cache_fondo[clave] = mejor
+        except Exception:  # pylint: disable=broad-except
+            _cache_fondo[clave] = None
+    return _cache_fondo[clave]
+
+
+def tono(c, luz, sat=None):
+    h, _, s = colorsys.rgb_to_hls(*[v / 255 for v in c])
+    return tuple(v * 255 for v in colorsys.hls_to_rgb(h, luz, s if sat is None else min(s, sat)))
+
+
+def paleta(conf):
+    """Colores ya resueltos del estilo activo."""
+    est = conf["estilo"]
+    e = conf["estilos"][est]
+    claro = conf["comun"]["claro"]
+    if est == "material":
+        base = (color_del_fondo(conf["comun"]["fondo"]) if e["color"] == "fondo" else None) or rgb(e["tinte"])
+        if claro:
+            panel, alto, acento = tono(base, .93, .45), tono(base, .86, .45), tono(base, .32, .7)
+            texto, sobre = (24, 27, 30), (255, 255, 255)
+        else:
+            panel, alto, acento = tono(base, .115, .30), tono(base, .20, .28), tono(base, .78, .75)
+            texto, sobre = (236, 239, 242), tono(base, .12, .5)
+        return {"panel": panel, "alfa": 1.0, "alto": rgba(alto, 1), "texto": texto,
+                "acento": acento, "sobre": sobre, "radio": 14 + e["redondez"] * .22}
+    # El cristal nunca baja de este mínimo: por debajo no se distingue el panel del fondo
+    minimo = .16 if est == "liquido" else .22
+    alfa = 1 - e["transparencia"] / 100 * (1 - minimo)
+    tinte = rgb(e["tinte"])
+    if est == "liquido":
+        panel = mezcla(tinte, (255, 255, 255), .25) if claro else mezcla(tinte, (14, 26, 34), .62)
+    else:
+        panel = mezcla(tinte, (240, 242, 246), .85) if claro else mezcla(tinte, (30, 33, 40), .45)
+    texto = (18, 24, 28) if claro else (248, 251, 253)
+    acento = (rgb(e["luz"]) if est == "blur" else mezcla(tinte, (70, 200, 235), .65))
+    if claro:
+        acento = tono(acento, .36)
+    # Texto sobre el color de acento: se ajusta el acento hasta que se lea bien
+    sobre = max(((255, 255, 255), (12, 18, 24)), key=lambda c: contraste(c, acento))
+    while contraste(sobre, acento) < 4.6:
+        acento = mezcla(acento, (0, 0, 0) if sobre[0] > 128 else (255, 255, 255), .08)
+    alto = rgba((0, 0, 0), .10) if claro else rgba((255, 255, 255), .13)
+    return {"panel": panel, "alfa": alfa, "alto": alto, "texto": texto,
+            "acento": acento, "sobre": sobre, "radio": 24}
+
+
+def css(conf):
+    p = paleta(conf)
+    est = conf["estilo"]
+    t, a = rgba(p["texto"], 1), rgba(p["acento"], 1)
+    r = round(p["radio"])
+    claro = conf["comun"]["claro"]
+    sombra = "none" if est == "material" else f"0 1px 3px {rgba((255, 255, 255) if claro else (0, 0, 0), .45)}"
+    return f"""
+window.vidra {{ background: transparent; color: {t}; font-family: "Adwaita Sans", "Noto Sans", sans-serif; }}
+.panel {{ background-color: {rgba(p['panel'], p['alfa'])}; border-radius: {r}px; color: {t}; }}
+.panel label, .panel image {{ text-shadow: {sombra}; }}
+.panel.barra {{ border-radius: {min(r, 20)}px; padding: 3px 6px; }}
+.panel.dock {{ padding: 7px; }}
+.panel.grande {{ padding: 18px; }}
+.panel button {{ background: transparent; border: none; box-shadow: none; outline: none; color: {t};
+  border-radius: {max(8, r - 8)}px; padding: 6px 10px; min-height: 22px; min-width: 22px;
+  transition: background-color 160ms, transform 260ms cubic-bezier(.34,1.6,.5,1); }}
+.panel button:hover {{ background-color: {p['alto']}; }}
+.panel button:active {{ transform: scale(.93); }}
+.panel button:focus-visible {{ box-shadow: inset 0 0 0 2px {a}; }}
+.panel button.ficha {{ background-color: {p['alto']}; padding: 11px 14px; }}
+.panel button.activo {{ background-color: {a}; color: {rgba(p['sobre'], 1)}; }}
+.panel button.activo label, .panel button.activo image {{ color: {rgba(p['sobre'], 1)}; text-shadow: none; }}
+.dock button {{ padding: 5px; }}
+.dock button:hover {{ transform: scale(1.12); background: transparent; }}
+.dock .punto {{ min-width: 5px; min-height: 5px; border-radius: 3px; background-color: transparent; }}
+.dock .punto.abierta {{ background-color: {rgba(p['texto'], .65)}; }}
+.dock .punto.foco {{ background-color: {a}; min-width: 14px; }}
+.reloj {{ font-weight: 700; font-feature-settings: "tnum"; }}
+.titulo {{ font-size: 19px; font-weight: 700; }}
+.suave {{ opacity: .82; font-size: 13px; }}
+.panel entry {{ background: {p['alto']}; color: {t}; border: none; box-shadow: none; outline: none;
+  border-radius: {max(10, r - 6)}px; padding: 9px 14px; font-size: 16px; }}
+.panel entry:focus-within {{ box-shadow: inset 0 0 0 2px {a}; }}
+.panel scale trough {{ background: {p['alto']}; min-height: 10px; border-radius: 6px; border: none; }}
+.panel scale highlight {{ background: {a}; border-radius: 6px; border: none; }}
+.panel scale slider {{ background: {t}; border: none; box-shadow: none; min-width: 18px; min-height: 18px; }}
+.panel flowboxchild {{ padding: 0; background: transparent; }}
+.panel scrolledwindow, .panel list, .panel row {{ background: transparent; }}
+.aviso {{ padding: 13px 15px; margin-bottom: 10px; }}
+"""
+
+
+# ---------------------------------------------------------------- Wayfire
+
+def _ms(base, velocidad):
+    return max(40, round(base * 100 / velocidad))
+
+
+def wayfire_ini(conf):
+    est = conf["estilo"]
+    e = conf["estilos"][est]
+    v = e["velocidad"]
+    rebote = 1 + e["rebote"] / 100 * 1.1
+    if est == "liquido":
+        g = e["grosor"] / 100
+        cristal = {"para": 'app_id contains "vidra-"', "lente": f"{26 * g:.1f}", "ancho": f"{8 + 9 * g:.1f}",
+                   "borde": f"{min(1.6, .35 + .45 * g):.2f}", "luz": "#ffffffff"}
+        desenfoque = e["desenfoque"]
+    elif est == "blur":
+        cristal = {"para": 'app_id contains "vidra-"', "lente": "0", "ancho": "4",
+                   "borde": f"{e['luz_borde'] / 100:.2f}", "luz": e["luz"] + "ff"}
+        desenfoque = e["desenfoque"]
+    else:
+        cristal = {"para": "none", "lente": "0", "ancho": "4", "borde": "0", "luz": "#ffffffff"}
+        desenfoque = 0
+    cristal["muelle"] = f"{_ms(440, v)}ms cubic-bezier 0.34 {rebote:.2f} 0.5 1"
+    efecto = {k: ANIMACIONES[e[k]][1] for k in ("abrir", "cerrar", "minimizar")}
+    complementos = ("animate autostart command decoration expo fast-switcher foreign-toplevel grid gtk-shell idle "
+                    "ipc ipc-rules move place preserve-output resize scale session-lock shortcuts-inhibit switcher "
+                    "vidra vswipe vswitch wayfire-shell window-rules wm-actions xdg-activation")
+    if e["gelatina"]:
+        complementos += " wobbly"
+    p = paleta(conf)
+    ini = {
+        "core": {"plugins": complementos, "vwidth": 3, "vheight": 1, "close_top_view": "<super> KEY_Q | <alt> KEY_F4",
+                 "preferred_decoration_mode": "client", "xwayland": "true"},
+        "autostart": {"autostart_wf_shell": "false", "vidra": "/usr/lib/vidra/shell/arrancar"},
+        "input": {"xkb_layout": "es", "natural_scroll": "true", "tap_to_click": "true", "kb_numlock_default_state": "true"},
+        "vidra": cristal,
+        # Más intensidad = más pasadas y más separación entre muestras
+        "blur": {"method": "kawase", "kawase_degrade": 1 if desenfoque < 15 else 2,
+                 "kawase_iterations": 1 + round(desenfoque / 100 * 3), "kawase_offset": f"{1 + desenfoque / 100 * 3.2:.2f}",
+                 "saturation": "1.25" if est == "liquido" else "1.15"},
+        "animate": {
+            "open_animation": efecto["abrir"], "close_animation": efecto["cerrar"],
+            "minimize_animation": efecto["minimizar"],
+            # Los paneles propios se animan solos con un fundido corto
+            "enabled_for": '(type equals "toplevel" | (type equals "x-or" & focusable equals true))',
+            "fade_enabled_for": 'type equals "overlay"',
+            "fade_duration": f"{_ms(200, v)}ms circle", "duration": f"{_ms(300, v)}ms circle",
+            "squeezimize_duration": f"{_ms(430, v)}ms cubic-bezier 0.4 0 0.3 1",
+            "zap_duration": f"{_ms(260, v)}ms linear", "spin_duration": f"{_ms(420, v)}ms circle",
+            "startup_duration": "400ms linear",
+        },
+        "wobbly": {"friction": f"{4.2 - e['rebote'] / 100 * 1.8:.2f}", "spring_k": "9", "grid_resolution": 6},
+        "decoration": {"title_height": 30, "border_size": 2, "font": "Adwaita Sans",
+                       "active_color": a_hex(p["panel"]) + "f0", "inactive_color": a_hex(p["panel"]) + "c8"},
+        "move": {"activate": "<super> BTN_LEFT", "enable_snap": "true", "snap_threshold": 12},
+        "resize": {"activate": "<super> BTN_RIGHT"},
+        "grid": {"duration": f"{_ms(260, v)}ms circle", "type": "crossfade",
+                 "slot_l": "<super> KEY_LEFT", "slot_r": "<super> KEY_RIGHT", "slot_c": "<super> KEY_UP",
+                 "restore": "<super> KEY_DOWN"},
+        "place": {"mode": "center"},
+        "scale": {"toggle": "<super> KEY_W | hotspot top-left 24x24 250", "duration": f"{_ms(300, v)}ms circle"},
+        "expo": {"toggle": "<super> KEY_E", "duration": f"{_ms(300, v)}ms circle"},
+        "vswitch": {"binding_left": "<ctrl> <super> KEY_LEFT", "binding_right": "<ctrl> <super> KEY_RIGHT",
+                    "with_win_left": "<shift> <super> KEY_LEFT", "with_win_right": "<shift> <super> KEY_RIGHT",
+                    "duration": f"{_ms(300, v)}ms circle"},
+        "switcher": {"next_view": "<alt> KEY_TAB", "prev_view": "<alt> <shift> KEY_TAB",
+                     "speed": f"{_ms(300, v)}ms circle"},
+        "fast-switcher": {"activate": "<super> KEY_TAB", "activate_backward": "<super> <shift> KEY_TAB"},
+        "wm-actions": {"minimize": "<super> KEY_M", "toggle_maximize": "<super> KEY_F",
+                       "toggle_showdesktop": "<super> KEY_D"},
+        "idle": {"screensaver_timeout": -1, "dpms_timeout": 900, "disable_on_fullscreen": "true"},
+        "command": {
+            "binding_menu": "<super>", "command_menu": "vidra-shell menu",
+            "binding_terminal": "<super> KEY_T", "command_terminal": "kgx",
+            "binding_rapidos": "<super> KEY_A", "command_rapidos": "vidra-shell rapidos",
+            "binding_ajustes": "<super> KEY_COMMA", "command_ajustes": "vidra-ajustes",
+            "binding_juego": "<super> KEY_G", "command_juego": "vidra-modo juego",
+            "binding_captura": "KEY_SYSRQ", "command_captura": "vidra-shell captura",
+            "repeatable_binding_subir": "KEY_VOLUMEUP", "command_subir": "vidra-shell subir",
+            "repeatable_binding_bajar": "KEY_VOLUMEDOWN", "command_bajar": "vidra-shell bajar",
+            "binding_silencio": "KEY_MUTE", "command_silencio": "vidra-shell silencio",
+        },
+        "workarounds": {"dynamic_repaint_delay": "true"},
+    }
+    return ini
+
+
+def ini_texto(ini, extra=None):
+    """extra: ruta de un .ini con ajustes propios de la persona, que mandan sobre los nuestros."""
+    if extra and os.path.exists(extra):
+        x = configparser.RawConfigParser(strict=False, interpolation=None)
+        x.optionxform = str
+        try:
+            x.read(extra, encoding="utf-8")
+            ini = copy.deepcopy(ini)
+            for s in x.sections():
+                ini.setdefault(s, {}).update(x.items(s))
+        except configparser.Error as err:
+            print("wayfire-extra.ini no se entiende:", err, flush=True)
+    sal = ["# Lo genera Vidra Shell. Para cambios propios usa ~/.config/vidra/wayfire-extra.ini\n"]
+    for s, pares in ini.items():
+        sal.append(f"[{s}]")
+        sal += [f"{k} = {v}" for k, v in pares.items()]
+        sal.append("")
+    return "\n".join(sal)
+
+
+def ruta_wayfire():
+    return os.path.join(dir_conf(), "wayfire.ini")
+
+
+def aplicar_wayfire(conf):
+    texto = ini_texto(wayfire_ini(conf), os.path.join(dir_conf(), "wayfire-extra.ini"))
+    try:
+        with open(ruta_wayfire(), encoding="utf-8") as f:
+            if f.read() == texto:
+                return False
+    except OSError:
+        pass
+    os.makedirs(dir_conf(), exist_ok=True)
+    # Wayfire vigila este archivo: se escribe en su sitio, no se sustituye
+    with open(ruta_wayfire(), "w", encoding="utf-8") as f:
+        f.write(texto)
+    return True
+
+
+class Wayfire:
+    """Cliente de la comunicación con Wayfire: 4 bytes con la longitud y un JSON."""
+
+    def __init__(self, ruta=None):
+        self.s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.s.connect(ruta or os.environ["WAYFIRE_SOCKET"])
+
+    def _leer(self, n):
+        b = b""
+        while len(b) < n:
+            t = self.s.recv(n - len(b))
+            if not t:
+                raise ConnectionError("Wayfire se ha cerrado")
+            b += t
+        return b
+
+    def recibir(self):
+        return json.loads(self._leer(struct.unpack("<I", self._leer(4))[0]))
+
+    def pedir(self, metodo, **datos):
+        m = json.dumps({"method": metodo, "data": datos}).encode()
+        self.s.sendall(struct.pack("<I", len(m)) + m)
+        return self.recibir()
+
+    def ventanas(self):
+        r = self.pedir("window-rules/list-views")
+        return [v for v in r if v.get("role") == "toplevel" and v.get("mapped")] if isinstance(r, list) else []

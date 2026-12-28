@@ -1,0 +1,324 @@
+#!/usr/bin/python3
+"""Ajustes de Vidra: estética, animaciones, dock y fondo. Cada estética guarda lo suyo."""
+import json
+import os
+import sys
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nucleo  # noqa: E402
+
+FONDOS = "/usr/share/backgrounds/vidra"
+
+
+class Ajustes(Adw.PreferencesWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="Ajustes de Vidra", default_width=720, default_height=680,
+                         search_enabled=False)
+        self.conf = nucleo.cargar()
+        self.guardado = 0
+        self.paginas = []
+        self.montar()
+
+    # --- guardar
+    def cambio(self):
+        """Guarda al momento, pero agrupa los pasos seguidos de una barra."""
+        if self.guardado:
+            GLib.source_remove(self.guardado)
+
+        def ya():
+            self.guardado = 0
+            nucleo.guardar(self.conf)
+            return False
+        self.guardado = GLib.timeout_add(120, ya)
+
+    def montar(self, visible=None):
+        for p in self.paginas:
+            self.remove(p)
+        self.paginas = [self.estetica(), self.animaciones(), self.escritorio(), self.copia()]
+        for p in self.paginas:
+            self.add(p)
+        if visible is not None:
+            self.set_visible_page(self.paginas[visible])
+
+    # --- filas
+    def pagina(self, titulo, icono, *grupos):
+        p = Adw.PreferencesPage(title=titulo, icon_name=icono)
+        for g in grupos:
+            p.add(g)
+        return p
+
+    def grupo(self, titulo, *filas, nota=None):
+        g = Adw.PreferencesGroup(title=titulo)
+        if nota:
+            g.set_description(nota)
+        for f in filas:
+            g.add(f)
+        return g
+
+    def barra(self, d, clave, titulo, desde, hasta, paso=1, unidad=" %", nota=""):
+        f = Adw.ActionRow(title=titulo, subtitle=nota)
+        s = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, desde, hasta, paso)
+        s.set_value(d[clave])
+        s.set_size_request(250, -1)
+        s.set_draw_value(True)
+        s.set_value_pos(Gtk.PositionType.RIGHT)
+        s.set_format_value_func(lambda _s, v: f"{round(v)}{unidad}")
+        s.set_valign(Gtk.Align.CENTER)
+        s.update_property([Gtk.AccessibleProperty.LABEL], [titulo])
+
+        def mover(x):
+            d[clave] = round(x.get_value())
+            self.cambio()
+        s.connect("value-changed", mover)
+        f.add_suffix(s)
+        return f
+
+    def lista(self, d, clave, titulo, opciones, despues=None):
+        claves = list(opciones)
+        f = Adw.ComboRow(title=titulo, model=Gtk.StringList.new([opciones[k] for k in claves]))
+        f.set_selected(claves.index(d[clave]) if d[clave] in claves else 0)
+
+        def elegir(x, _p):
+            d[clave] = claves[x.get_selected()]
+            self.cambio()
+            if despues:
+                GLib.idle_add(lambda: despues() and False)
+        f.connect("notify::selected", elegir)
+        return f
+
+    def interruptor(self, d, clave, titulo, nota=""):
+        f = Adw.SwitchRow(title=titulo, subtitle=nota, active=d[clave])
+
+        def poner(x, _p):
+            d[clave] = x.get_active()
+            self.cambio()
+        f.connect("notify::active", poner)
+        return f
+
+    def color(self, d, clave, titulo, nota=""):
+        f = Adw.ActionRow(title=titulo, subtitle=nota)
+        c = Gdk.RGBA()
+        c.parse(d[clave])
+        b = Gtk.ColorDialogButton(dialog=Gtk.ColorDialog(with_alpha=False), rgba=c, valign=Gtk.Align.CENTER)
+
+        def poner(x, _p):
+            v = x.get_rgba()
+            d[clave] = nucleo.a_hex((v.red * 255, v.green * 255, v.blue * 255))
+            self.cambio()
+        b.connect("notify::rgba", poner)
+        f.add_suffix(b)
+        return f
+
+    def accion(self, titulo, texto, f, nota="", clase=None):
+        fila = Adw.ActionRow(title=titulo, subtitle=nota)
+        b = Gtk.Button(label=texto, valign=Gtk.Align.CENTER)
+        if clase:
+            b.add_css_class(clase)
+        b.connect("clicked", lambda *_: f())
+        fila.add_suffix(b)
+        return fila
+
+    # --- páginas
+    def estetica(self):
+        est = self.conf["estilo"]
+        e = self.conf["estilos"][est]
+        nombre = nucleo.ESTILOS[est]
+        elegir = self.grupo(
+            "Estética", self.lista(self.conf, "estilo", "Estilo", nucleo.ESTILOS, lambda: self.montar(0)),
+            self.interruptor(self.conf["comun"], "claro", "Modo claro"),
+            nota="Cada estilo recuerda sus propios ajustes y animaciones.")
+        if est == "liquido":
+            filas = [self.barra(e, "transparencia", "Transparencia", 0, 100),
+                     self.barra(e, "grosor", "Grosor del cristal", 20, 250, 5, nota="Ancho del borde y cuánto dobla el fondo"),
+                     self.barra(e, "desenfoque", "Desenfoque", 0, 100), self.color(e, "tinte", "Tinte")]
+        elif est == "blur":
+            filas = [self.barra(e, "desenfoque", "Intensidad del blur", 0, 100),
+                     self.barra(e, "transparencia", "Transparencia", 0, 100), self.color(e, "tinte", "Tinte"),
+                     self.color(e, "luz", "Color de la luz"), self.barra(e, "luz_borde", "Luz del borde", 0, 200, 5)]
+        else:
+            filas = [self.lista(e, "color", "Color", {"fondo": "Del fondo de pantalla", "propio": "A medida"},
+                                lambda: self.montar(0))]
+            if e["color"] == "propio":
+                filas.append(self.color(e, "tinte", "Color base"))
+            filas.append(self.barra(e, "redondez", "Redondez", 0, 100))
+        filas.append(self.accion(f"Valores de serie de {nombre}", "Restablecer", self.restablecer))
+        return self.pagina("Estética", "applications-graphics-symbolic", elegir, self.grupo(nombre, *filas))
+
+    def animaciones(self):
+        e = self.conf["estilos"][self.conf["estilo"]]
+        nombre = nucleo.ESTILOS[self.conf["estilo"]]
+        abrir = {k: nucleo.ANIMACIONES[k][0] for k in nucleo.ANIM_ABRIR}
+        todas = {k: v[0] for k, v in nucleo.ANIMACIONES.items()}
+        return self.pagina(
+            "Animaciones", "media-playback-start-symbolic",
+            self.grupo(f"Ventanas en {nombre}", self.lista(e, "abrir", "Al abrir", abrir),
+                       self.lista(e, "cerrar", "Al cerrar", abrir), self.lista(e, "minimizar", "Al minimizar y restaurar", todas),
+                       nota="Solo cambian en este estilo."),
+            self.grupo("Movimiento", self.barra(e, "velocidad", "Velocidad", 25, 300, 5),
+                       self.barra(e, "rebote", "Rebote", 0, 100, nota="Para el muelle y la gelatina"),
+                       self.interruptor(e, "gelatina", "Ventanas de gelatina", "Se deforman al moverlas")),
+            self.grupo("Probar", self.accion("Ventana de prueba", "Verla ahora", self.probar,
+                                             "Se abre, se minimiza, vuelve y se cierra", "suggested-action")))
+
+    def escritorio(self):
+        c = self.conf["comun"]
+        fondo = Adw.ActionRow(title="Imagen", subtitle=os.path.basename(c["fondo"]))
+        b = Gtk.Button(label="Elegir", valign=Gtk.Align.CENTER)
+        b.connect("clicked", lambda *_: self.elegir_fondo())
+        fondo.add_suffix(b)
+        muestras = Gtk.Box(spacing=8, homogeneous=True, margin_top=10)
+        for f in sorted(os.listdir(FONDOS)) if os.path.isdir(FONDOS) else []:
+            ruta = os.path.join(FONDOS, f)
+            foto = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, height_request=92)
+            foto.set_filename(ruta)
+            x = Gtk.Button(child=foto, tooltip_text=os.path.splitext(f)[0].capitalize(), overflow=Gtk.Overflow.HIDDEN)
+            x.connect("clicked", lambda _b, r=ruta: self.poner_fondo(r))
+            muestras.append(x)
+        return self.pagina(
+            "Escritorio", "user-desktop-symbolic",
+            self.grupo("Fondo", fondo, muestras),
+            self.grupo("Dock", self.lista(c, "dock", "Posición", {"abajo": "Abajo", "izquierda": "Izquierda", "derecha": "Derecha"}),
+                       self.barra(c, "tam_iconos", "Tamaño de los iconos", 28, 96, 2, " px"),
+                       self.interruptor(c, "ocultar_dock", "Dejar que las ventanas lo tapen"),
+                       nota="Es igual en los tres estilos."),
+            self.grupo("Barra", self.interruptor(c, "temperaturas", "Mostrar temperaturas", "Procesador y gráfica NVIDIA")))
+
+    def copia(self):
+        return self.pagina(
+            "Copia", "document-save-symbolic",
+            self.grupo("Tu configuración", self.accion("Guardar en un archivo", "Exportar", self.exportar),
+                       self.accion("Recuperar de un archivo", "Importar", self.importar),
+                       self.accion("Volver a empezar", "Restablecer todo", self.restablecer_todo, clase="destructive-action")))
+
+    # --- acciones
+    def ahora(self):
+        if self.guardado:
+            GLib.source_remove(self.guardado)
+            self.guardado = 0
+        nucleo.guardar(self.conf)
+
+    def restablecer(self):
+        est = self.conf["estilo"]
+        self.conf["estilos"][est] = json.loads(json.dumps(nucleo.DEFECTO["estilos"][est]))
+        self.ahora()
+        self.montar(0)
+
+    def restablecer_todo(self):
+        d = Adw.AlertDialog(heading="¿Restablecer todo?", body="Se pierden los ajustes de los tres estilos, el dock y el fondo.")
+        d.add_response("no", "Cancelar")
+        d.add_response("si", "Restablecer")
+        d.set_response_appearance("si", Adw.ResponseAppearance.DESTRUCTIVE)
+
+        def hecho(_d, r):
+            if r == "si":
+                self.conf = nucleo.validar({})
+                self.ahora()
+                self.montar(3)
+        d.connect("response", hecho)
+        d.present(self)
+
+    def aviso(self, texto):
+        self.add_toast(Adw.Toast(title=texto))
+
+    def exportar(self):
+        dlg = Gtk.FileDialog(title="Guardar la configuración", initial_name="vidra-ajustes.json")
+
+        def hecho(x, r):
+            try:
+                nucleo.guardar(self.conf, x.save_finish(r).get_path())
+                self.aviso("Configuración guardada")
+            except GLib.Error:
+                pass  # cancelado
+            except OSError as e:
+                self.aviso(f"No se pudo guardar: {e.strerror}")
+        dlg.save(self, None, hecho)
+
+    def importar(self):
+        dlg = Gtk.FileDialog(title="Elegir una configuración de Vidra")
+
+        def hecho(x, r):
+            try:
+                with open(x.open_finish(r).get_path(), encoding="utf-8") as f:
+                    datos = json.load(f)
+                if not isinstance(datos, dict) or "estilos" not in datos:
+                    raise ValueError
+                self.conf = nucleo.validar(datos)
+                self.ahora()
+                self.montar(3)
+                self.aviso("Configuración recuperada")
+            except GLib.Error:
+                pass
+            except (OSError, ValueError):
+                self.aviso("Ese archivo no es una configuración de Vidra")
+        dlg.open(self, None, hecho)
+
+    def poner_fondo(self, ruta):
+        self.conf["comun"]["fondo"] = ruta
+        self.ahora()
+        self.montar(2)
+
+    def elegir_fondo(self):
+        filtro = Gtk.FileFilter(name="Imágenes")
+        filtro.add_pixbuf_formats()
+        dlg = Gtk.FileDialog(title="Elegir un fondo", default_filter=filtro)
+
+        def hecho(x, r):
+            try:
+                self.poner_fondo(x.open_finish(r).get_path())
+            except GLib.Error:
+                pass
+        dlg.open(self, None, hecho)
+
+    def probar(self):
+        self.ahora()
+        # Un instante para que Wayfire lea los cambios
+        GLib.timeout_add(350, lambda: Prueba(self.get_application()).present() and False)
+
+
+class Prueba(Adw.ApplicationWindow):
+    """Ventana que enseña las animaciones: se abre, se minimiza, vuelve y se cierra."""
+
+    def __init__(self, app):
+        super().__init__(application=app, title="Vidra en movimiento", default_width=560, default_height=380)
+        conf = nucleo.cargar()
+        e = conf["estilos"][conf["estilo"]]
+        texto = "  ·  ".join(f"{t}: {nucleo.ANIMACIONES[e[k]][0]}" for t, k in
+                             (("Abrir", "abrir"), ("Minimizar", "minimizar"), ("Cerrar", "cerrar")))
+        v = Adw.ToolbarView()
+        v.add_top_bar(Adw.HeaderBar())
+        v.set_content(Adw.StatusPage(icon_name="view-reveal-symbolic", title=nucleo.ESTILOS[conf["estilo"]], description=texto))
+        self.set_content(v)
+        GLib.timeout_add(1500, lambda: self.minimize() and False)
+        GLib.timeout_add(3300, self.volver)
+        GLib.timeout_add(5000, lambda: self.close() and False)
+
+    def volver(self):
+        try:
+            wf = nucleo.Wayfire()
+            for w in wf.ventanas():
+                if w["title"] == self.get_title():
+                    wf.pedir("wm-actions/set-minimized", view_id=w["id"], state=False)
+        except (OSError, KeyError, ValueError) as e:
+            print("Prueba:", e, flush=True)
+        return False
+
+
+class App(Adw.Application):
+    def __init__(self, prueba):
+        super().__init__(application_id="es.vidra.Prueba" if prueba else "es.vidra.Ajustes",
+                         flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+        self.prueba = prueba
+
+    def do_activate(self):
+        v = self.get_active_window() or (Prueba if self.prueba else Ajustes)(self)
+        v.present()
+
+
+if __name__ == "__main__":
+    sys.exit(App("--prueba" in sys.argv).run([sys.argv[0]]))
