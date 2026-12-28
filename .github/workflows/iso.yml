@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths-ignore: ['**.md']
 permissions:
-  contents: read
+  contents: write   # para dejar las capturas en la rama «capturas»
 concurrency:
   group: iso
   cancel-in-progress: true
@@ -33,18 +33,21 @@ jobs:
       - name: Arrancarla en una máquina virtual
         continue-on-error: true
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q qemu-system-x86 ovmf
+          sudo apt-get update -q && sudo apt-get install -y -q qemu-system-x86 ovmf imagemagick
           sudo chmod 666 /dev/kvm || true
           python3 pruebas/arrancar.py salida/*.iso capturas/solo
           python3 pruebas/arrancar.py salida/*.iso capturas/escritorio tecla
-      - name: Subir las capturas
+      - name: Dejar las capturas en la rama «capturas»
         if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: capturas
-          path: capturas/
-          retention-days: 7
-          if-no-files-found: ignore
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -d capturas ] || exit 0
+          cp -r capturas /tmp/cap && cd /tmp/cap
+          find . -name '*.png' -exec mogrify -format jpg -quality 80 {} + -exec rm {} + || true
+          git init -q -b capturas && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Capturas de $GITHUB_SHA"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" capturas
       - name: Subir la ISO (solo si el repositorio es público, por el espacio)
         if: ${{ !github.event.repository.private }}
         uses: actions/upload-artifact@v7
