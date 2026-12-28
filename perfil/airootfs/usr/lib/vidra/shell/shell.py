@@ -16,6 +16,7 @@ CDLL("libgtk4-layer-shell.so.0")
 import gi  # noqa: E402  pylint: disable=wrong-import-position
 
 gi.require_version("Gtk", "4.0")
+gi.require_version("Gdk", "4.0")
 gi.require_version("Gtk4LayerShell", "1.0")
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 from gi.repository import Gtk4LayerShell as Capa  # noqa: E402
