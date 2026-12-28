@@ -59,6 +59,7 @@ static const char *cristal_fragment_shader =
 precision highp float;
 @builtin@
 uniform float sat;
+uniform float alpha_threshold;
 uniform sampler2D bg_texture;
 uniform highp mat4 background_uv_matrix;
 uniform vec2 tam;       // tamaño del panel en píxeles
@@ -76,7 +77,7 @@ vec3 saturar(vec3 rgb)
 float cubre(vec2 uv)
 {
     vec2 dentro = step(vec2(0.0), uv) * step(uv, vec2(1.0));
-    return dentro.x * dentro.y * clamp(get_pixel(clamp(uv, 0.0, 1.0)).a * 7.0, 0.0, 1.0);
+    return dentro.x * dentro.y * clamp(get_pixel(clamp(uv, 0.0, 1.0)).a / alpha_threshold, 0.0, 1.0);
 }
 
 vec3 fondo(vec2 px)
@@ -88,7 +89,7 @@ vec3 fondo(vec2 px)
 void main()
 {
     vec4 wp = get_pixel(uvpos[0]);
-    float aqui = clamp(wp.a * 7.0, 0.0, 1.0);
+    float aqui = clamp(wp.a / alpha_threshold, 0.0, 1.0);
     if (aqui <= 0.0) { gl_FragColor = wp; return; }
 
     vec3 detras;
@@ -204,11 +205,11 @@ class cristal_t : public wf_blur_base
         luz.set_callback(repintar);
     }
 
-    void preparar_lente(const wf::gles_texture_t& tex, wlr_box caja)
+    void preparar_lente(const wf::gles_texture_t& tex, wf::geometry_t caja)
     {
         wf::color_t c = luz;
         blend_program.use(tex.type);
-        blend_program.uniform2f("tam", std::max(caja.width, 1), std::max(caja.height, 1));
+        blend_program.uniform2f("tam", std::max((double)caja.width, 1.0), std::max((double)caja.height, 1.0));
         blend_program.uniform1f("lente", lente);
         blend_program.uniform1f("ancho", std::max(1.0, (double)ancho));
         blend_program.uniform1f("borde", borde);
@@ -360,7 +361,7 @@ class blur_render_instance_t : public transformer_render_instance_t<cristal_node
 
   public:
     using transformer_render_instance_t::transformer_render_instance_t;
-    bool is_fully_opaque(wf::region_t damage)
+    bool is_fully_opaque(wf::regionf_t damage)
     {
         if (self->get_children().size() == 1)
         {
@@ -373,7 +374,7 @@ class blur_render_instance_t : public transformer_render_instance_t<cristal_node
         return false;
     }
 
-    wf::region_t calculate_translucent_damage(const wf::render_target_t& target, wf::region_t damage)
+    wf::regionf_t calculate_translucent_damage(const wf::render_target_t& target, wf::regionf_t damage)
     {
         if (self->get_children().size() == 1)
         {
@@ -384,7 +385,7 @@ class blur_render_instance_t : public transformer_render_instance_t<cristal_node
                 auto opaque_region = opaque->get_opaque_region();
                 opaque_region.expand_edges(-padding);
 
-                wf::region_t translucent_region = damage ^ opaque_region;
+                wf::regionf_t translucent_region = damage ^ opaque_region;
                 return translucent_region;
             }
         }
@@ -393,7 +394,7 @@ class blur_render_instance_t : public transformer_render_instance_t<cristal_node
     }
 
     void schedule_instructions(std::vector<render_instruction_t>& instructions,
-        const wf::render_target_t& target, wf::region_t& damage) override
+        const wf::render_target_t& target, wf::regionf_t& damage) override
     {
         const int padding = calculate_damage_padding(target, self->provider()->calculate_blur_radius());
         auto bbox = self->get_bounding_box();
@@ -408,9 +409,13 @@ class blur_render_instance_t : public transformer_render_instance_t<cristal_node
         // were never damaged.
         auto padded_region = damage & bbox;
 
-        if (is_fully_opaque(padded_region & target.geometry))
+        if (is_fully_opaque(padded_region & target.geometry) && target.is_integer_scale())
         {
             // If there are no regions to blur, we can directly render them.
+            // However, on non-integer scale, rendering with a transformer vs rendering without one may
+            // align subsurfaces in a different way due to rounding.
+            //
+            // As a result, we can apply this optimization only when the target is integer scaled.
             for (auto& ch : this->children)
             {
                 ch->schedule_instructions(instructions, target, damage);
@@ -428,7 +433,7 @@ class blur_render_instance_t : public transformer_render_instance_t<cristal_node
         padded_region &= target.geometry;
 
         // Actual region which will be repainted by this render instance.
-        wf::region_t we_repaint = padded_region;
+        wf::regionf_t we_repaint = padded_region;
 
         this->saved_pixels   = self->acquire_saved_pixel_buffer();
         saved_pixels->region =
@@ -471,13 +476,19 @@ class blur_render_instance_t : public transformer_render_instance_t<cristal_node
         auto bounding_box = self->get_bounding_box();
         data.pass->custom_gles_subpass([&]
         {
-            auto tex = wf::gles_texture_t{get_texture(data.target.scale)};
+            wf::dimensionsf_t render_size;
+            auto contents = get_texture(data.target.scale, &render_size);
+
+            auto tex = wf::gles_texture_t{contents};
             if (!data.damage.empty())
             {
                 auto translucent_damage = calculate_translucent_damage(data.target, data.damage);
                 self->provider()->prepare_blur(data.target, translucent_damage);
-                self->provider()->preparar_lente(tex, bounding_box);
-                self->provider()->render(tex, bounding_box, data.damage, data.target, data.target);
+
+                wf::geometry_t render_geometry = wf::construct_box(wf::origin(bounding_box), render_size);
+                render_geometry = data.target.aligned_geometry_from_geometry_box(render_geometry);
+                self->provider()->preparar_lente(tex, render_geometry);
+                self->provider()->render(tex, render_geometry, data.damage, data.target, data.target);
             }
 
             GL_CALL(glDisable(GL_SCISSOR_TEST));
@@ -620,13 +631,13 @@ class vidra_plugin_t : public wf::plugin_interface_t
     wf::shared_data::ref_ptr_t<wf::animate::animate_effects_registry_t> efectos;
     wf::shared_data::ref_ptr_t<wf::ipc::method_repository_t> ipc;
 
-    wf::signal::connection_t<wf::render_pass_begin_signal> al_pintar = [=] (wf::render_pass_begin_signal *ev)
+    wf::signal::connection_t<wf::render_pass_begin_signal> al_pintar = [=, this] (wf::render_pass_begin_signal *ev)
     {
         ev->damage.expand_edges(calculate_damage_padding(ev->pass.get_target(), cristal->calculate_blur_radius()));
         ev->damage &= ev->pass.get_target().geometry;
     };
 
-    wf::signal::connection_t<wf::view_mapped_signal> al_abrir = [=] (wf::view_mapped_signal *ev)
+    wf::signal::connection_t<wf::view_mapped_signal> al_abrir = [=, this] (wf::view_mapped_signal *ev)
     {
         ajustar(ev->view);
     };
@@ -638,7 +649,7 @@ class vidra_plugin_t : public wf::plugin_interface_t
         bool toca  = cristal && view->is_mapped() && para.matches(view);
         if (toca && !tiene)
         {
-            nodo->add_transformer(std::make_shared<wf::scene::cristal_node_t>([=] () { return cristal.get(); }),
+            nodo->add_transformer(std::make_shared<wf::scene::cristal_node_t>([=, this] () { return cristal.get(); }),
                 wf::TRANSFORMER_BLUR);
         } else if (!toca && tiene)
         {
@@ -646,7 +657,7 @@ class vidra_plugin_t : public wf::plugin_interface_t
         }
     }
 
-    wf::ipc::method_callback destino = [=] (wf::json_t d) -> wf::json_t
+    wf::ipc::method_callback destino = [=, this] (wf::json_t d) -> wf::json_t
     {
         auto view = wf::toplevel_cast(wf::ipc::find_view_by_id(wf::ipc::json_get_uint64(d, "id")));
         if (!view)
@@ -666,7 +677,7 @@ class vidra_plugin_t : public wf::plugin_interface_t
         ipc->register_method("vidra/destino", destino);
         efectos->register_effect("muelle", {
             .generator = [] { return std::make_unique<muelle_t>(); },
-            .default_duration = [=] () -> std::optional<wf::animation_description_t> { return muelle.value(); },
+            .default_duration = [=, this] () -> std::optional<wf::animation_description_t> { return muelle.value(); },
         });
 
         if (!wf::get_core().is_gles2())
@@ -678,7 +689,7 @@ class vidra_plugin_t : public wf::plugin_interface_t
         cristal = std::make_unique<cristal_t>();
         wf::get_core().connect(&al_pintar);
         wf::get_core().connect(&al_abrir);
-        para_texto.set_callback([=] () { revisar.run_once([=] () { ajustar_todas(); }); });
+        para_texto.set_callback([=, this] () { revisar.run_once([=, this] () { ajustar_todas(); }); });
         ajustar_todas();
     }
 

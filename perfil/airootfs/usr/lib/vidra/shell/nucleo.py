@@ -328,7 +328,7 @@ def wayfire_ini(conf):
         # Más intensidad = más pasadas y más separación entre muestras
         "blur": {"method": "kawase", "kawase_degrade": 1 if desenfoque < 15 else 2,
                  "kawase_iterations": 1 + round(desenfoque / 100 * 3), "kawase_offset": f"{1 + desenfoque / 100 * 3.2:.2f}",
-                 "saturation": "1.25" if est == "liquido" else "1.15"},
+                 "alpha_threshold": "0.14", "saturation": "1.25" if est == "liquido" else "1.15"},
         "animate": {
             "open_animation": efecto["abrir"], "close_animation": efecto["cerrar"],
             "minimize_animation": efecto["minimizar"],
