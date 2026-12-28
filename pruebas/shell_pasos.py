@@ -16,7 +16,7 @@ nucleo.guardar(conf)
 # En las pruebas hace falta el complemento que simula ratón y teclado
 os.makedirs(nucleo.dir_conf(), exist_ok=True)
 with open(nucleo.dir_conf() + "/wayfire-extra.ini", "w", encoding="utf-8") as f:
-    f.write("[core]\nplugins = " + nucleo.wayfire_ini(conf)["core"]["plugins"] + " wobbly stipc\n[output:HEADLESS-1]\nmode = 1600x900\n")
+    f.write("[core]\nplugins = " + nucleo.wayfire_ini(conf)["core"]["plugins"] + " wobbly stipc\n[output:Virtual-1]\nmode = 1600x900\n")
 nucleo.aplicar_wayfire(conf)
 with open("/tmp/wayfire.log", "w", encoding="utf-8") as registro:
     wf = subprocess.Popen(["wayfire", "-c", nucleo.ruta_wayfire()], stdout=registro, stderr=registro)
