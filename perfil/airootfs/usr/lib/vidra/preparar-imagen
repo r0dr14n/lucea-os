@@ -1,0 +1,15 @@
+#!/bin/bash
+# Se ejecuta una sola vez, al montar la imagen.
+set -e
+locale-gen
+rm -f /etc/os-release
+cat > /etc/os-release <<'F'
+NAME="Vidra OS"
+PRETTY_NAME="Vidra OS 0.1 (prueba)"
+ID=vidra
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;80;200;230"
+HOME_URL="https://archlinux.org/"
+LOGO=archlinux-logo
+F

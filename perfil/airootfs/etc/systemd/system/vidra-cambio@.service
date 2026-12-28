@@ -1,0 +1,6 @@
+[Unit]
+Description=Cambiar Vidra a modo %i
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/vidra/cambiar %i
