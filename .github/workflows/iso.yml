@@ -30,14 +30,6 @@ jobs:
           docker run --rm --privileged -v "$PWD:/vidra" -v /var/tmp:/var/tmp archlinux:latest \
             bash /vidra/construir.sh /vidra/salida
           sudo chown -R "$USER" salida
-      - name: Subir la ISO
-        uses: actions/upload-artifact@v7
-        with:
-          name: vidra-os-iso
-          path: salida/
-          compression-level: 0
-          retention-days: 7
-          if-no-files-found: error
       - name: Arrancarla en una máquina virtual
         continue-on-error: true
         run: |
@@ -53,3 +45,12 @@ jobs:
           path: capturas/
           retention-days: 7
           if-no-files-found: ignore
+      - name: Subir la ISO (solo si el repositorio es público, por el espacio)
+        if: ${{ !github.event.repository.private }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: vidra-os-iso
+          path: salida/
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
