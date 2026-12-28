@@ -15,7 +15,12 @@ useradd -M -d "$HOME" prueba; mkdir -p "$XDG_RUNTIME_DIR" "$HOME"; chmod 700 "$X
 chown -R prueba "$XDG_RUNTIME_DIR" "$HOME" "$SAL"; chmod a+rw /dev/dri/* 2>/dev/null
 export WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=gles2 WLR_RENDERER_ALLOW_SOFTWARE=1 GSK_RENDERER=cairo
 ls -l /dev/dri 2>&1
-for d in /dev/dri/renderD*; do [ -e "$d" ] && export WLR_RENDER_DRM_DEVICE="$d"; done
+for d in /sys/class/drm/card[0-9]; do
+  echo "$d $(readlink -f "$d")"
+  # vgem solo deja reservar memoria desde el nodo principal
+  case "$(readlink -f "$d")" in *vgem*) export WLR_RENDER_DRM_DEVICE="/dev/dri/${d##*/}" ;; esac
+done
+echo "Gráfica: ${WLR_RENDER_DRM_DEVICE:-ninguna}"
 export SAL
 setpriv --reuid prueba --regid prueba --clear-groups timeout -k 5 260 dbus-run-session -- python3 -u "$AQUI/pruebas/shell_pasos.py"
 cp "$HOME/.local/state/vidra/shell.log" /tmp/wayfire.log "$SAL/" 2>/dev/null

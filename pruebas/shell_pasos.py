@@ -53,7 +53,7 @@ def poner(**estilo):
 c = nucleo.Wayfire()
 c.s.settimeout(10)
 foto("inicio", 8)
-print(json.dumps(c.pedir("window-rules/list-views"))[:3000])
+print(json.dumps([[v["app-id"], v["bbox"]] for v in c.pedir("window-rules/list-views")]))
 subprocess.Popen(["gnome-text-editor"])
 foto("ventana", 6)
 for est in ("liquido", "blur", "material"):
