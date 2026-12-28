@@ -36,7 +36,7 @@ def foto(nombre, espera=0.0):
     global n  # pylint: disable=global-statement
     time.sleep(espera)
     n += 1
-    subprocess.run(["grim", "-t", "jpeg", "-q", "88", f"{SAL}/{n:02d}-{nombre}.jpg"], check=False)
+    subprocess.run(["grim", "-t", "jpeg", "-q", "88", f"{SAL}/{n:02d}-{nombre}.jpg"], check=False, timeout=15)
     print("foto", nombre, flush=True)
 
 
@@ -51,6 +51,7 @@ def poner(**estilo):
 
 
 c = nucleo.Wayfire()
+c.s.settimeout(10)
 foto("inicio", 8)
 print(json.dumps(c.pedir("window-rules/list-views"))[:3000])
 subprocess.Popen(["gnome-text-editor"])
@@ -58,12 +59,12 @@ foto("ventana", 6)
 for est in ("liquido", "blur", "material"):
     poner(estilo=est)
     foto(est, 2.5)
-    subprocess.run(["vidra-shell", "menu"], check=False)
+    subprocess.run(["vidra-shell", "menu"], check=False, timeout=15)
     foto(est + "-menu", 2)
-    subprocess.run(["vidra-shell", "menu"], check=False)
-    subprocess.run(["vidra-shell", "rapidos"], check=False)
+    subprocess.run(["vidra-shell", "menu"], check=False, timeout=15)
+    subprocess.run(["vidra-shell", "rapidos"], check=False, timeout=15)
     foto(est + "-rapidos", 2)
-    subprocess.run(["vidra-shell", "rapidos"], check=False)
+    subprocess.run(["vidra-shell", "rapidos"], check=False, timeout=15)
     time.sleep(1)
     # Minimizar a cámara lenta para ver la animación a medias
     v = c.ventanas()
