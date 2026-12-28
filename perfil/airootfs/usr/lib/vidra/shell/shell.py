@@ -769,6 +769,8 @@ class Shell(Gtk.Application):
                 self.clases[clase.lower()] = ident
             self.clases.setdefault(ident.lower(), ident)
             self.clases.setdefault(ident.lower().split(".")[-1], ident)
+        # La ventana de prueba de las animaciones usa el icono de los ajustes
+        self.clases["es.vidra.prueba"] = "vidra-ajustes"
         self.menu.rellenar()
         if self.listo:
             self.dock.firma = None
@@ -812,7 +814,6 @@ class Shell(Gtk.Application):
             activa = next((v for v in self.ventanas if v["activated"] and not v["minimized"]), None)
             self.barra.titulo.set_text(activa["title"] if activa else "")
             self.dock.actualizar()
-            # Una aplicación a pantalla completa no debe tener el dock ni la barra encima
         return True
 
     def escuchar(self):

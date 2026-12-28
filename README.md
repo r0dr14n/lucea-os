@@ -1,6 +1,6 @@
-# Vidra OS 0.1 (imagen de prueba)
+# Vidra OS 0.2 (imagen de prueba)
 
-Sistema basado en Arch Linux para usar el PC como consola, con mando, o como ordenador normal con GNOME.
+Sistema basado en Arch Linux para usar el PC como consola, con mando, o como ordenador normal con Vidra Shell, un escritorio propio sobre Wayfire.
 Esta versión arranca desde un USB y **no se instala ni toca los discos**. Sirve para saber si el Modo juego funciona en tu PC.
 
 ## Al encender
@@ -14,6 +14,27 @@ Esta versión arranca desde un USB y **no se instala ni toca los discos**. Sirve
 
 Si gamescope falla dos veces, pasa solo al modo compatible. Si se queda la pantalla en negro sin fallar, reinicia y pulsa X.
 
+## Vidra Shell
+
+Tres estéticas (**Líquido**, **Blur** y **Material**), cada una con sus ajustes y animaciones guardados aparte. Se cambian en los ajustes rápidos (arriba a la derecha) o en **Ajustes de Vidra**.
+
+| Atajo | Qué hace |
+|---|---|
+| Windows | Menú de aplicaciones |
+| Windows + A | Ajustes rápidos |
+| Windows + W | Ver todas las ventanas |
+| Windows + E | Ver los tres escritorios |
+| Windows + flechas | Colocar la ventana a un lado, maximizar o restaurar |
+| Windows + M | Minimizar |
+| Windows + D | Mostrar el escritorio |
+| Windows + G | Modo juego |
+| Windows + T | Terminal |
+| Windows + coma | Ajustes de Vidra |
+| Alt + Tab | Cambiar de ventana |
+| Impr Pant | Captura de pantalla |
+
+Todo se puede hacer también con el ratón. Si Wayfire no arrancara, se abre GNOME en su lugar.
+
 ## Grabarla en un USB desde Windows
 
 1. Descarga `vidra-os-iso` de la pestaña Actions y descomprímelo.
@@ -26,13 +47,15 @@ Si gamescope falla dos veces, pasa solo al modo compatible. Si se queda la panta
 1. Que A entra en el Modo juego y Steam se maneja entero con el mando. La primera vez tarda, porque Steam se descarga.
 2. Un juego pequeño.
 3. «Cambiar al escritorio» desde el menú de apagado de Steam, y volver con el icono **Modo juego**.
-4. En el escritorio, abre **Diagnóstico de Vidra** y haz una foto o copia del texto.
+4. Las tres estéticas y sus animaciones, con **Ajustes de Vidra > Animaciones > Verla ahora**.
+5. En el escritorio, abre **Diagnóstico de Vidra** y haz una foto o copia del texto.
 
 ## Límites de esta versión
 
 - **Todo vive en la memoria RAM**: al apagar se pierden la sesión de Steam y los juegos descargados.
 - Usuario y contraseña: `vidra` / `vidra`. No lleva acceso remoto (SSH).
-- Aún no lleva Vidra Shell, instalador ni instantáneas.
+- Aún no lleva instalador ni instantáneas.
+- El cristal se aplica a los paneles de Vidra, no al interior de las aplicaciones.
 - Para mandos por Bluetooth directo o adaptador oficial de Xbox faltan `xpadneo` y `xone`. Con cable o con 8BitDo no hacen falta.
 
 ## Estructura
@@ -41,7 +64,9 @@ Si gamescope falla dos veces, pasa solo al modo compatible. Si se queda la panta
 - `perfil/airootfs/usr/lib/vidra/`: selector de arranque y cambio de modo
 - `perfil/airootfs/usr/bin/vidra-juego`: sesión de Modo juego
 - `perfil/airootfs/etc/vidra/arranque.conf`: segundos de espera, opción de serie y contraseña
+- `perfil/airootfs/usr/lib/vidra/shell/`: Vidra Shell y sus ajustes
+- `complemento/`: complemento de Wayfire con el cristal, el muelle y el destino del genio
 - `construir.sh`: genera la ISO en Arch Linux
 - `pruebas/`: comprobaciones rápidas y arranque en máquina virtual
 
-Parte de la plantilla `releng` de [archiso](https://gitlab.archlinux.org/archlinux/archiso) (GPL-3.0-or-later). No es un producto oficial de Arch Linux ni de Valve.
+Parte de la plantilla `releng` de [archiso](https://gitlab.archlinux.org/archlinux/archiso) (GPL-3.0-or-later). El cristal deriva del complemento «blur» de [Wayfire](https://github.com/WayfireWM/wayfire) (MIT). No es un producto oficial de Arch Linux ni de Valve.
