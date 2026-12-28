@@ -220,12 +220,13 @@ def paleta(conf):
             panel, alto, acento = tono(base, .93, .45), tono(base, .86, .45), tono(base, .32, .7)
             texto, sobre = (24, 27, 30), (255, 255, 255)
         else:
-            panel, alto, acento = tono(base, .115, .30), tono(base, .20, .28), tono(base, .78, .75)
+            panel, alto, acento = tono(base, .14, .42), tono(base, .235, .38), tono(base, .78, .75)
             texto, sobre = (236, 239, 242), tono(base, .12, .5)
         return {"panel": panel, "alfa": 1.0, "alto": rgba(alto, 1), "texto": texto,
                 "acento": acento, "sobre": sobre, "radio": 14 + e["redondez"] * .22}
     # El cristal nunca baja de este mínimo: por debajo no se distingue el panel del fondo
-    minimo = .16 if est == "liquido" else .22
+    # y en claro hace falta más cuerpo, porque el texto es oscuro.
+    minimo = (.52 if claro else .16) if est == "liquido" else (.58 if claro else .22)
     alfa = 1 - e["transparencia"] / 100 * (1 - minimo)
     tinte = rgb(e["tinte"])
     if est == "liquido":
@@ -294,6 +295,11 @@ def _ms(base, velocidad):
     return max(40, round(base * 100 / velocidad))
 
 
+def color_wf(c, alfa=1.0):
+    """Color para Wayfire. En su archivo «#» empieza un comentario, así que va con números."""
+    return " ".join(f"{v / 255:.3f}" for v in c) + f" {alfa:.2f}"
+
+
 def wayfire_ini(conf):
     est = conf["estilo"]
     e = conf["estilos"][est]
@@ -302,14 +308,14 @@ def wayfire_ini(conf):
     if est == "liquido":
         g = e["grosor"] / 100
         cristal = {"para": 'app_id contains "vidra-"', "lente": f"{26 * g:.1f}", "ancho": f"{8 + 9 * g:.1f}",
-                   "borde": f"{min(1.6, .35 + .45 * g):.2f}", "luz": "#ffffffff"}
+                   "borde": f"{min(1.6, .35 + .45 * g):.2f}", "luz": color_wf((255, 255, 255))}
         desenfoque = e["desenfoque"]
     elif est == "blur":
         cristal = {"para": 'app_id contains "vidra-"', "lente": "0", "ancho": "4",
-                   "borde": f"{e['luz_borde'] / 100:.2f}", "luz": e["luz"] + "ff"}
+                   "borde": f"{e['luz_borde'] / 100:.2f}", "luz": color_wf(rgb(e["luz"]))}
         desenfoque = e["desenfoque"]
     else:
-        cristal = {"para": "none", "lente": "0", "ancho": "4", "borde": "0", "luz": "#ffffffff"}
+        cristal = {"para": "none", "lente": "0", "ancho": "4", "borde": "0", "luz": color_wf((255, 255, 255))}
         desenfoque = 0
     cristal["muelle"] = f"{_ms(440, v)}ms cubic-bezier 0.34 {rebote:.2f} 0.5 1"
     efecto = {k: ANIMACIONES[e[k]][1] for k in ("abrir", "cerrar", "minimizar")}
@@ -342,7 +348,7 @@ def wayfire_ini(conf):
         },
         "wobbly": {"friction": f"{4.2 - e['rebote'] / 100 * 1.8:.2f}", "spring_k": "9", "grid_resolution": 6},
         "decoration": {"title_height": 30, "border_size": 2, "font": "Adwaita Sans",
-                       "active_color": a_hex(p["panel"]) + "f0", "inactive_color": a_hex(p["panel"]) + "c8"},
+                       "active_color": color_wf(p["panel"], .94), "inactive_color": color_wf(p["panel"], .78)},
         "move": {"activate": "<super> BTN_LEFT", "enable_snap": "true", "snap_threshold": 12},
         "resize": {"activate": "<super> BTN_RIGHT"},
         "grid": {"duration": f"{_ms(260, v)}ms circle", "type": "crossfade",

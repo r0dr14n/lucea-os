@@ -72,8 +72,9 @@ for est in ("liquido", "blur", "material"):
         c.pedir("wayfire/set-config-options", **{"animate/squeezimize_duration": "4000ms linear",
                                                   "animate/duration": "4000ms linear"})
         c.pedir("wm-actions/set-minimized", view_id=v[0]["id"], state=True)
-        foto(est + "-minimizando", 1.6)
-        time.sleep(4)
+        for k, espera in enumerate((.2, .6, .6, .6) if est == "liquido" else (1.4,)):
+            foto(f"{est}-minimizando{k}", espera)
+        time.sleep(3)
         c.pedir("wm-actions/set-minimized", view_id=v[0]["id"], state=False)
         time.sleep(5)
 poner(estilo="liquido", claro=True, dock="izquierda")
@@ -85,5 +86,9 @@ subprocess.run(["gdbus", "call", "--session", "--dest", "org.freedesktop.Notific
                 "/org/freedesktop/Notifications", "--method", "org.freedesktop.Notifications.Notify", "Prueba", "0",
                 "", "Descarga terminada", "Tu juego ya está listo", "[]", "{}", "5000"], check=False)
 foto("aviso", 1.5)
+subprocess.run(["pkill", "-f", "ajustes.py"], check=False)
+subprocess.Popen(["vidra-ajustes", "--prueba"])
+for i in range(9):
+    foto(f"verla-ahora{i}", .35)
 print("Wayfire sigue abierto:", wf.poll() is None)
 wf.terminate()

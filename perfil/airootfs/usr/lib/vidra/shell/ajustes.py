@@ -18,7 +18,7 @@ FONDOS = "/usr/share/backgrounds/vidra"
 
 class Ajustes(Adw.PreferencesWindow):
     def __init__(self, app):
-        super().__init__(application=app, title="Ajustes de Vidra", default_width=720, default_height=680,
+        super().__init__(application=app, title="Ajustes de Vidra", default_width=700, default_height=600,
                          search_enabled=False)
         self.conf = nucleo.cargar()
         self.guardado = 0
