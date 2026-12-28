@@ -1,0 +1,70 @@
+#!/bin/bash
+# Sesión de Modo juego: Steam con mando sobre gamescope.
+# Si gamescope falla dos veces, pasa solo al modo compatible (Big Picture sobre GNOME).
+set -u
+ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/vidra"
+mkdir -p "$ESTADO"
+exec >"$ESTADO/juego.log" 2>&1
+MARCA="$XDG_RUNTIME_DIR/vidra-cambiando"
+rm -f "$MARCA" "$ESTADO/aviso-red"
+echo "== Modo juego: $(date)"
+
+# La primera vez Steam tiene que descargarse. Sin red no podría ni mostrar el menú del wifi.
+if [ ! -e "$HOME/.local/share/Steam/ubuntu12_32/steamui.so" ] && ! nm-online -q -t 25; then
+  echo "Sin red y Steam sin descargar: al escritorio"
+  touch "$ESTADO/aviso-red"
+  vidra-modo escritorio; sleep 30; exit 0
+fi
+
+export STEAM_GAMESCOPE_COLOR_MANAGED=1 STEAM_GAMESCOPE_FANCY_SCALING_SUPPORT=1
+export STEAM_GAMESCOPE_NIS_SUPPORTED=1 STEAM_MULTIPLE_XWAYLANDS=1
+export STEAM_USE_MANGOAPP=1 STEAM_MANGOAPP_PRESETS_SUPPORTED=1 STEAM_DISABLE_MANGOAPP_ATOM_WORKAROUND=1
+export STEAM_ENABLE_VOLUME_HANDLER=1 SRT_URLOPEN_PREFER_STEAM=1
+export QT_QPA_PLATFORM=xcb SDL_VIDEO_MINIMIZE_ON_FOCUS_LOSS=0
+export STEAMOS_STEAM_REBOOT_SENTINEL="$XDG_RUNTIME_DIR/vidra-reiniciar"
+export STEAMOS_STEAM_SHUTDOWN_SENTINEL="$XDG_RUNTIME_DIR/vidra-apagar"
+rm -f "$STEAMOS_STEAM_REBOOT_SENTINEL" "$STEAMOS_STEAM_SHUTDOWN_SENTINEL"
+MANGOHUD_CONFIGFILE=$(mktemp -p "$XDG_RUNTIME_DIR" mangohud.XXXXXX); export MANGOHUD_CONFIGFILE
+echo no_display > "$MANGOHUD_CONFIGFILE"
+ulimit -n 524288 2>/dev/null
+
+ORDEN=(gamescope -e --xwayland-count 2 --fade-out-duration 200 --mangoapp)
+nvidia=$(lspci -n -d 10de: 2>/dev/null | awk '$2 ~ /^03/ {print $3; exit}')
+if [ -n "$nvidia" ]; then
+  # Sin ocultar el puntero: en algunas NVIDIA deja la pantalla en negro
+  ORDEN+=(--prefer-vk-device "$nvidia")
+else
+  ORDEN+=(--hide-cursor-delay 3000)
+fi
+
+lanzar() {   # 0 = salida normal, 1 = fallo de arranque
+  local aviso="$XDG_RUNTIME_DIR/vidra-listo.$$" inicio=$SECONDS pid respuesta
+  rm -f "$aviso"; mkfifo "$aviso"
+  "${ORDEN[@]}" -R "$aviso" -- steam -gamepadui -steamos3 -steampal -steamdeck &
+  pid=$!
+  if ! read -r -t 20 respuesta <>"$aviso"; then
+    echo "gamescope no ha llegado a arrancar"
+    kill "$pid" 2>/dev/null; sleep 2; kill -9 "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+    rm -f "$aviso"; return 1
+  fi
+  echo "gamescope listo: $respuesta"; rm -f "$aviso"
+  wait "$pid"; echo "gamescope ha terminado ($?) tras $((SECONDS - inicio)) s"
+  [ -e "$MARCA" ] || [ -e "$STEAMOS_STEAM_REBOOT_SENTINEL" ] || [ -e "$STEAMOS_STEAM_SHUTDOWN_SENTINEL" ] && return 0
+  [ $((SECONDS - inicio)) -ge 45 ]
+}
+
+if ! lanzar; then
+  echo "Segundo intento, sin la capa WSI de gamescope"
+  export ENABLE_GAMESCOPE_WSI=0
+  if ! lanzar; then
+    echo "Paso al modo compatible"
+    touch "$ESTADO/gamescope-fallo"
+    vidra-modo compatible; sleep 30; exit 0
+  fi
+fi
+rm -f "$ESTADO/gamescope-fallo"
+[ -e "$STEAMOS_STEAM_REBOOT_SENTINEL" ] && exec systemctl reboot
+[ -e "$STEAMOS_STEAM_SHUTDOWN_SENTINEL" ] && exec systemctl poweroff
+[ "$(systemctl is-system-running)" = stopping ] && exit 0
+[ -e "$MARCA" ] || vidra-modo escritorio
+sleep 30

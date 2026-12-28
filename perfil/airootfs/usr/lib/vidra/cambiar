@@ -1,0 +1,17 @@
+#!/bin/bash
+# Cierra la sesión actual y entra en el otro modo (como root)
+set -u
+modo="$1"
+usuario=$(sed -n 's/^usuario=//p' /etc/vidra/arranque.conf)
+case "$modo" in juego|compatible|escritorio) ;; *) exit 2 ;; esac
+systemctl stop gdm.service
+loginctl terminate-user "$usuario" 2>/dev/null
+for _ in $(seq 30); do
+  loginctl show-user "$usuario" >/dev/null 2>&1 || break
+  sleep 0.5
+done
+# Se para para que vuelva a leer qué sesión toca
+systemctl stop accounts-daemon.service
+/usr/lib/vidra/poner-modo "$modo"
+systemctl reset-failed gdm.service 2>/dev/null
+exec systemctl start --no-block gdm.service

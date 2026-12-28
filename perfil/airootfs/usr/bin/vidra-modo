@@ -1,0 +1,8 @@
+#!/bin/bash
+# Cambia de modo desde la sesión: vidra-modo juego|compatible|escritorio
+case "${1:-}" in
+  juego|compatible|escritorio) ;;
+  *) echo "Uso: vidra-modo juego|compatible|escritorio" >&2; exit 2 ;;
+esac
+[ -n "${XDG_RUNTIME_DIR:-}" ] && touch "$XDG_RUNTIME_DIR/vidra-cambiando"
+exec systemctl start --no-block "vidra-cambio@$1.service"

@@ -1,0 +1,55 @@
+name: ISO de Vidra OS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+permissions:
+  contents: read
+concurrency:
+  group: iso
+  cancel-in-progress: true
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - name: Pruebas rápidas
+        run: |
+          pip install --break-system-packages -q pillow
+          python3 pruebas/probar.py
+      - name: Hacer sitio en el disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/share/swift
+          sudo docker image prune -af >/dev/null
+          df -h /
+      - name: Construir la ISO
+        run: |
+          mkdir -p salida
+          docker run --rm --privileged -v "$PWD:/vidra" -v /var/tmp:/var/tmp archlinux:latest \
+            bash /vidra/construir.sh /vidra/salida
+          sudo chown -R "$USER" salida
+      - name: Subir la ISO
+        uses: actions/upload-artifact@v7
+        with:
+          name: vidra-os-iso
+          path: salida/
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - name: Arrancarla en una máquina virtual
+        continue-on-error: true
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q qemu-system-x86 ovmf
+          sudo chmod 666 /dev/kvm || true
+          python3 pruebas/arrancar.py salida/*.iso capturas/solo
+          python3 pruebas/arrancar.py salida/*.iso capturas/escritorio tecla
+      - name: Subir las capturas
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: capturas
+          path: capturas/
+          retention-days: 7
+          if-no-files-found: ignore

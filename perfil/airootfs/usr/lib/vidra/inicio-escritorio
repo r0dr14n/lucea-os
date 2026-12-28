@@ -1,0 +1,12 @@
+#!/bin/bash
+# Al entrar en GNOME: abre Big Picture en modo compatible, o avisa si faltaba la red
+ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/vidra"
+if [ "$(cat /run/vidra/modo 2>/dev/null)" = compatible ]; then
+  exec steam -gamepadui
+fi
+if [ -e "$ESTADO/aviso-red" ]; then
+  rm -f "$ESTADO/aviso-red"
+  zenity --question --title="Vidra" --ok-label="Ir al Modo juego" --cancel-label="Quedarme aquí" \
+    --text="Steam necesita internet para descargarse la primera vez.\n\nConecta el cable o el wifi (arriba a la derecha) y pulsa «Ir al Modo juego»." \
+    && exec vidra-modo juego
+fi

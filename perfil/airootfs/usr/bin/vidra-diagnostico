@@ -1,0 +1,22 @@
+#!/bin/bash
+# Resumen para saber qué funciona en este PC
+D=$(xdg-user-dir DOWNLOAD 2>/dev/null); D="${D:-$HOME}"; mkdir -p "$D"
+F="$D/vidra-diagnostico.txt"
+ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/vidra"
+{
+  echo "VIDRA OS 0.1 - $(date '+%d/%m/%Y %H:%M') - núcleo $(uname -r)"
+  echo; echo "MODO: $(cat /run/vidra/modo 2>/dev/null)"
+  [ -e "$ESTADO/gamescope-fallo" ] && echo "gamescope: HA FALLADO, se usó el modo compatible"
+  echo; echo "GRÁFICA"; lspci -k | grep -A3 -E 'VGA|3D' | grep -E 'VGA|3D|in use'
+  command -v nvidia-smi >/dev/null && nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader 2>&1
+  vulkaninfo --summary 2>/dev/null | grep -E 'deviceName|driverInfo'
+  echo; echo "MANDOS"; grep -iE '^N:.*(xbox|x-box|8bitdo|controller|gamepad|pad)' /proc/bus/input/devices || echo "Ninguno"
+  lsusb | grep -iE '8bitdo|2dc8|045e'
+  echo; echo "MEMORIA"; free -h | head -2; df -h / | tail -1
+  echo; echo "SELECTOR"; journalctl -b -u vidra-selector --no-pager -o cat | tail -15
+  echo; echo "CAMBIOS DE MODO"; journalctl -b -u 'vidra-cambio@*' -u gdm --no-pager -o cat -p warning | tail -15
+  echo; echo "MODO JUEGO (final)"; tail -40 "$ESTADO/juego.log" 2>/dev/null
+  echo; echo "ERRORES DE NVIDIA"; journalctl -b -k --no-pager -o cat | grep -iE 'nvrm|nvidia-drm.*error|xid' | tail -15
+} > "$F" 2>&1
+if [ -t 1 ]; then cat "$F"; echo; echo "Guardado en $F"
+else zenity --text-info --title="Diagnóstico de Vidra" --filename="$F" --width=900 --height=700; fi

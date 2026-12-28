@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Inicio de Vidra
+Exec=/usr/lib/vidra/inicio-escritorio
+OnlyShowIn=GNOME;
+NoDisplay=true

@@ -1,0 +1,6 @@
+#!/bin/bash
+# Steam llama a esto con "Cambiar al escritorio"
+case "${1:-}" in
+  gamescope*|steam*|game*) exec vidra-modo juego ;;
+  *) exec vidra-modo escritorio ;;
+esac

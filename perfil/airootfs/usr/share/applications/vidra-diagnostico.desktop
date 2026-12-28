@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Diagnóstico de Vidra
+Comment=Comprueba gráfica, mando y Modo juego
+Exec=/usr/bin/vidra-diagnostico
+Icon=utilities-system-monitor
+Categories=System;
