@@ -22,8 +22,14 @@ done < <(sed 's/#.*//' "$AQUI/perfil/packages.x86_64" | awk 'NF {print $1}')
 rm -rf "$bd" "$conf"
 [ "$faltan" = 0 ] || exit 1
 
+echo "== Compilo el complemento de Wayfire"
+pacman -S --noconfirm --needed base-devel wayfire glm yyjson
+PERFIL=/var/tmp/vidra-perfil
+rm -rf "$PERFIL"; cp -a "$AQUI/perfil" "$PERFIL"
+"$AQUI/complemento/compilar.sh" "$PERFIL/airootfs"
+
 rm -rf "$TRABAJO"; mkdir -p "$TRABAJO" "$SALIDA"
-mkarchiso -v -r -w "$TRABAJO" -o "$SALIDA" "$AQUI/perfil"
+mkarchiso -v -r -w "$TRABAJO" -o "$SALIDA" "$PERFIL"
 cd "$SALIDA"
 sha256sum ./*.iso | tee sha256.txt
 ls -lh ./*.iso

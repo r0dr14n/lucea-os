@@ -4,7 +4,7 @@ D=$(xdg-user-dir DOWNLOAD 2>/dev/null); D="${D:-$HOME}"; mkdir -p "$D"
 F="$D/vidra-diagnostico.txt"
 ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/vidra"
 {
-  echo "VIDRA OS 0.1 - $(date '+%d/%m/%Y %H:%M') - núcleo $(uname -r)"
+  echo "VIDRA OS 0.2 - $(date '+%d/%m/%Y %H:%M') - núcleo $(uname -r)"
   echo; echo "MODO: $(cat /run/vidra/modo 2>/dev/null)"
   [ -e "$ESTADO/gamescope-fallo" ] && echo "gamescope: HA FALLADO, se usó el modo compatible"
   echo; echo "GRÁFICA"; lspci -k | grep -A3 -E 'VGA|3D' | grep -E 'VGA|3D|in use'
@@ -15,6 +15,8 @@ ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/vidra"
   echo; echo "MEMORIA"; free -h | head -2; df -h / | tail -1
   echo; echo "SELECTOR"; journalctl -b -u vidra-selector --no-pager -o cat | tail -15
   echo; echo "CAMBIOS DE MODO"; journalctl -b -u 'vidra-cambio@*' -u gdm --no-pager -o cat -p warning | tail -15
+  echo; echo "ESCRITORIO"; [ -e "$ESTADO/wayfire-fallo.log" ] && echo "Wayfire HA FALLADO, se abrió GNOME" && tail -15 "$ESTADO/wayfire-fallo.log"
+  tail -15 "$ESTADO/shell.log" 2>/dev/null; grep -aE '^EE|vidra' "$ESTADO/wayfire.log" 2>/dev/null | tail -10
   echo; echo "MODO JUEGO (final)"; tail -40 "$ESTADO/juego.log" 2>/dev/null
   echo; echo "ERRORES DE NVIDIA"; journalctl -b -k --no-pager -o cat | grep -iE 'nvrm|nvidia-drm.*error|xid' | tail -15
 } > "$F" 2>&1

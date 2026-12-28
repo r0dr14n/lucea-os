@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034
 iso_name="vidra-os"
-iso_label="VIDRA_01"
+iso_label="VIDRA_02"
 iso_publisher="Vidra OS (basado en Arch Linux)"
 iso_application="Vidra OS, imagen de prueba"
-iso_version="0.1.$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m%d)"
+iso_version="0.2.$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m%d)"
 install_dir="arch"
 bootmodes=('bios.syslinux' 'uefi.systemd-boot')
 pacman_conf="pacman.conf"
@@ -22,6 +22,13 @@ file_permissions=(
   ["/usr/lib/vidra/cambiar"]="0:0:755"
   ["/usr/lib/vidra/preparar-imagen"]="0:0:755"
   ["/usr/lib/vidra/inicio-escritorio"]="0:0:755"
+  ["/usr/bin/vidra-escritorio"]="0:0:755"
+  ["/usr/bin/vidra-shell"]="0:0:755"
+  ["/usr/bin/vidra-ajustes"]="0:0:755"
+  ["/usr/lib/vidra/shell/arrancar"]="0:0:755"
+  ["/usr/lib/vidra/shell/preparar.py"]="0:0:755"
+  ["/usr/lib/vidra/shell/shell.py"]="0:0:755"
+  ["/usr/lib/vidra/shell/ajustes.py"]="0:0:755"
   ["/usr/bin/vidra-modo"]="0:0:755"
   ["/usr/bin/vidra-juego"]="0:0:755"
   ["/usr/bin/vidra-diagnostico"]="0:0:755"
