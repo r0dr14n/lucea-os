@@ -106,6 +106,31 @@ for est, efecto in serie.items():
             assert nuc.contraste(p["sobre"], p["acento"]) >= 4.5, (est, claro, nuc.contraste(p["sobre"], p["acento"]))
             assert nuc.css(c).count("{") == nuc.css(c).count("}")
 
+# Física: cada pulsación se nota, y siempre acaba quieta y en su sitio
+import movimiento as mv  # noqa: E402
+for est in nuc.ESTILOS:
+    for fuerza in (0, .65, 1):
+        mv.Aspecto.estilo, mv.Aspecto.fuerza = est, fuerza
+        f, cambio = mv.Fisica(), 0
+        f.bajar(.2, .5)
+        for k in range(400):
+            if k == 8:
+                f.subir()
+            sigue = f.paso(16)
+            ex, ey = f.escala(50, 50)
+            assert .5 < ex < 1.7 and .5 < ey < 1.7, (est, fuerza, ex, ey)
+            cambio = max(cambio, abs(ex - 1), abs(ey - 1))
+            if not sigue:
+                break
+        assert not sigue and f.escala(50, 50) == (1, 1), (est, fuerza)
+        assert fuerza == 0 or cambio > .04, (est, fuerza, cambio)
+m = mv.Muelle(0, .78, 480)
+m.ir(1, impulso=5)
+tope = 0
+while m.paso(16):
+    tope = max(tope, m.v)
+assert m.v == 1 and 1.01 < tope < 1.2, tope
+
 # Todo ejecutable propio está en file_permissions, y nada sobra
 with open(RAIZ + "/perfil/profiledef.sh", encoding="utf-8") as f:
     permisos = dict(re.findall(r'\["(.+?)"\]="0:0:(\d+)"', f.read()))

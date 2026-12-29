@@ -140,7 +140,10 @@ class Ajustes(Adw.PreferencesWindow):
         elif est == "blur":
             filas = [self.barra(e, "desenfoque", "Intensidad del blur", 0, 100),
                      self.barra(e, "transparencia", "Transparencia", 0, 100), self.color(e, "tinte", "Tinte"),
-                     self.color(e, "luz", "Color de la luz"), self.barra(e, "luz_borde", "Luz del borde", 0, 200, 5)]
+                     self.lista(e, "luz_tipo", "Color de la luz", nucleo.LUCES, lambda: self.montar(0)),
+                     *([self.color(e, "luz", "Luz a medida")] if e["luz_tipo"] == "propia" else []),
+                     self.barra(e, "luz_toque", "Luz que sigue al ratón", 0, 200, 5, nota="En los botones de Vidra. A 0 se apaga"),
+                     self.barra(e, "luz_borde", "Luz del borde", 0, 200, 5)]
         else:
             filas = [self.lista(e, "color", "Color", {"fondo": "Del fondo de pantalla", "propio": "A medida"},
                                 lambda: self.montar(0))]
@@ -163,7 +166,9 @@ class Ajustes(Adw.PreferencesWindow):
             self.grupo("Dock e iconos", self.lista(e, "dock", "Cómo aparece el dock", nucleo.DOCK_ANIM),
                        self.lista(e, "icono", "Al pulsar un icono", nucleo.ICONO_ANIM),
                        nota="El dock se asoma al cambiarlo, para que veas cómo queda."),
-            self.grupo("Movimiento", self.barra(e, "velocidad", "Velocidad", 25, 300, 5),
+            self.grupo("Movimiento", self.barra(e, "expresividad", "Expresividad", 0, 100, 5,
+                                                nota="Cuánto se deforman los botones y paneles al tocarlos"),
+                       self.barra(e, "velocidad", "Velocidad", 25, 300, 5),
                        self.barra(e, "rebote", "Rebote", 0, 100, nota="Para el muelle y la gelatina"),
                        self.interruptor(e, "gelatina", "Ventanas de gelatina", "Se deforman al moverlas")),
             self.grupo("Probar", self.accion("Ventana de prueba", "Verla ahora", self.probar,

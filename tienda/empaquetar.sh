@@ -6,7 +6,7 @@ set -euo pipefail
 # Última revisión de la receta de la 3.4.4: los autores corrigen las sumas después de etiquetar
 REVISION=83d13d34b0f8d7cf9a865659218f2c5394032f2c
 SALIDA="$1"; mkdir -p "$SALIDA"
-pacman -S --noconfirm --needed base-devel git go-md2man flatpak gtk4 libpng sqlite dconf polkit
+pacman -S --noconfirm --needed base-devel git go-md2man patchelf flatpak gtk4 libpng sqlite dconf polkit
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 git init -q "$T/shelly"
 git -C "$T/shelly" fetch -q --depth 1 https://github.com/Seafoam-Labs/Shelly-ALPM "$REVISION"
