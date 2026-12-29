@@ -673,13 +673,13 @@ class Menu(Emergente):
     def rellenar(self):
         self.fichas = []
         for ident, info in sorted(self.app.catalogo.items(), key=lambda p: sin_tildes(p[1].get_display_name())):
-            if not info.should_show() or ident in OCULTAS:
+            if not info.should_show() or ident in OCULTAS or info.get_display_name().startswith("Vulkan Cube"):
                 continue
             img = Gtk.Image(pixel_size=54)
             self.app.iconos.poner(img, info.get_icon())
             nombre = info.get_display_name()
             b = Gtk.Button(child=caja(True, 6, img, Gtk.Label(
-                label=nombre, wrap=True, lines=2, justify=Gtk.Justification.CENTER, max_width_chars=12,
+                label=nombre, wrap=True, lines=2, justify=Gtk.Justification.CENTER, max_width_chars=10,
                 ellipsize=Pango.EllipsizeMode.END)), tooltip_text=info.get_description() or nombre)
             b.add_css_class("app")
             b.connect("clicked", lambda _b, i=ident: self.elegir(i))
@@ -709,7 +709,7 @@ class Menu(Emergente):
         por = self.COLUMNAS * self.FILAS
         paginas = []
         for i in range(0, max(1, len(lista)), por):
-            g = Gtk.Grid(column_spacing=6, row_spacing=4, valign=Gtk.Align.START,
+            g = Gtk.Grid(column_homogeneous=True, column_spacing=6, row_spacing=4, valign=Gtk.Align.START,
                          margin_start=14, margin_end=14, margin_top=8)   # sitio para estirarse sin cortarse
             for n, f in enumerate(lista[i:i + por]):
                 g.attach(f[4], n % self.COLUMNAS, n // self.COLUMNAS, 1, 1)

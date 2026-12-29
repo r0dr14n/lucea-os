@@ -26,9 +26,9 @@ python3 - <<'PY'
 from PIL import Image, ImageDraw
 for n, f in {"cuadrada": lambda d: (d.rounded_rectangle((20, 20, 236, 236), 40, "#d8412f"), d.ellipse((90, 90, 166, 166), "white")),
              "redonda": lambda d: (d.ellipse((12, 12, 244, 244), "#1b2c4a"), d.rectangle((100, 70, 156, 186), "#8fd0ff")),
-             "clara": lambda d: d.polygon([(128, 30), (226, 220), (30, 220)], "white")}.items():
+             "Preferencias largas de texto": lambda d: d.rectangle((60, 60, 200, 200), "#40c080"), "Diagnóstico de texto": lambda d: d.rectangle((60, 60, 200, 200), "#c08040"), "clara": lambda d: d.polygon([(128, 30), (226, 220), (30, 220)], "white")}.items():
     i = Image.new("RGBA", (256, 256)); f(ImageDraw.Draw(i)); i.save(f"/usr/share/pixmaps/ajena-{n}.png")
-    open(f"/usr/share/applications/ajena-{n}.desktop", "w").write(f"[Desktop Entry]\nType=Application\nName=Ajena {n}\nExec=true\nIcon=ajena-{n}\n")
+    open(f"/usr/share/applications/ajena-{n}.desktop", "w").write(f"[Desktop Entry]\nType=Application\nName={n.capitalize()}\nExec=true\nIcon=ajena-{n}\n")
 PY
 useradd -M -d "$HOME" prueba; mkdir -p "$XDG_RUNTIME_DIR" "$HOME"; chmod 700 "$XDG_RUNTIME_DIR"
 chown -R prueba "$XDG_RUNTIME_DIR" "$HOME" "$SAL"; chmod a+rw /dev/dri/* 2>/dev/null
