@@ -2,6 +2,7 @@
  *
  *  - Cristal: desenfoque con refracción y luz en los bordes para los paneles.
  *  - Animación «muelle» para abrir, cerrar y minimizar ventanas.
+ *  - Animación «puntos»: la ventana se forma punto a punto, desde el centro o desde su icono.
  *  - Método IPC «vidra/destino», que dice a qué icono del dock va cada ventana.
  *
  * El nodo de desenfoque y el algoritmo Kawase derivan del complemento «blur» de Wayfire:
@@ -619,6 +620,186 @@ class muelle_t : public wf::animate::animation_base_t
     }
 };
 
+/* ------------------------------------------------------------------ puntos */
+
+static const char *puntos_vertex_shader =
+    R"(
+#version 100
+attribute highp vec2 position;
+attribute highp vec2 uv_in;
+uniform mat4 matrix;
+varying highp vec2 uv;
+
+void main() {
+    uv = uv_in;
+    gl_Position = matrix * vec4(position, 0.0, 1.0);
+})";
+
+static const char *puntos_fragment_shader =
+    R"(
+#version 100
+@builtin_ext@
+@builtin@
+precision highp float;
+varying highp vec2 uv;
+uniform vec2 tam;       // tamaño de la ventana en píxeles
+uniform vec2 origen;    // de dónde sale, en píxeles
+uniform float avance;   // de 0 a 1
+uniform float celda;    // separación entre puntos
+uniform vec3 acento;
+
+void main()
+{
+    vec2 px = uv * tam;
+    vec2 centro = (floor(px / celda) + 0.5) * celda;
+    float lejos = max(max(length(origen), length(tam - origen)),
+        max(length(vec2(origen.x, tam.y - origen.y)), length(vec2(tam.x - origen.x, origen.y))));
+    // La onda llega antes a lo cercano; cada punto crece hasta juntarse con sus vecinos
+    float aqui = clamp((avance * 1.75 - length(centro - origen) / lejos) / 0.75, 0.0, 1.0);
+    float radio = aqui * 0.78 * celda;
+    float dentro = 1.0 - smoothstep(radio - 1.0, radio + 0.5, length(px - centro));
+    if (aqui >= 0.999) { dentro = 1.0; }
+    vec4 fino = get_pixel(uv);
+    vec4 basto = get_pixel(clamp(centro / tam, 0.0, 1.0));
+    vec4 color = mix(basto, fino, smoothstep(0.45, 0.95, aqui));
+    // El frente de la onda se enciende un instante
+    float frente = (1.0 - smoothstep(0.10, 0.42, aqui)) * step(0.02, aqui);
+    color.rgb = mix(color.rgb, acento * color.a, frente);
+    gl_FragColor = color * dentro;
+})";
+
+class puntos_nodo_t : public wf::scene::view_2d_transformer_t
+{
+  public:
+    OpenGL::program_t programa;
+    float avance = 0;
+    wf::pointf_t origen{0, 0};
+    wf::color_t acento;
+
+    class instancia_t : public wf::scene::transformer_render_instance_t<puntos_nodo_t>
+    {
+      public:
+        using transformer_render_instance_t::transformer_render_instance_t;
+
+        void schedule_instructions(std::vector<wf::scene::render_instruction_t>& instructions,
+            const wf::render_target_t& target, wf::regionf_t& damage) override
+        {
+            instructions.push_back(wf::scene::render_instruction_t{
+                        .instance = this,
+                        .target   = target,
+                        .damage   = damage & self->get_bounding_box(),
+                    });
+        }
+
+        void transform_damage_region(wf::regionf_t& damage) override
+        {
+            damage |= self->get_children_bounding_box();
+        }
+
+        void render(const wf::scene::render_instruction_t& data) override
+        {
+            auto caja = self->get_children_bounding_box();
+            const float x = caja.x, y = caja.y, w = caja.width, h = caja.height;
+            const float uv[]  = {0, 0, 1, 0, 1, 1, 0, 1};
+            const float pos[] = {x, y + h, x + w, y + h, x + w, y, x, y};
+            auto tex = wf::gles_texture_t{this->get_texture(data.target.scale)};
+            data.pass->custom_gles_subpass(data.target, [&]
+            {
+                auto& p = self->programa;
+                p.use(wf::TEXTURE_TYPE_RGBA);
+                p.uniformMatrix4f("matrix", wf::gles::render_target_orthographic_projection(data.target));
+                p.attrib_pointer("position", 2, 0, pos);
+                p.attrib_pointer("uv_in", 2, 0, uv);
+                p.uniform2f("tam", std::max(w, 1.0f), std::max(h, 1.0f));
+                p.uniform2f("origen", self->origen.x - x, h - (self->origen.y - y));
+                p.uniform1f("avance", self->avance);
+                p.uniform1f("celda", 16.0f);
+                p.uniform3f("acento", self->acento.r, self->acento.g, self->acento.b);
+                p.set_active_texture(tex);
+                GL_CALL(glEnable(GL_BLEND));
+                GL_CALL(glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA));
+                wf::gles::for_each_scissor_rect(data.target, data.damage, [&]
+                {
+                    GL_CALL(glDrawArrays(GL_TRIANGLE_FAN, 0, 4));
+                });
+                p.deactivate();
+            });
+        }
+    };
+
+    puntos_nodo_t(wayfire_view view) : view_2d_transformer_t(view)
+    {
+        wf::gles::run_in_context_if_gles([&] { programa.compile(puntos_vertex_shader, puntos_fragment_shader); });
+    }
+
+    void gen_render_instances(std::vector<wf::scene::render_instance_uptr>& instances,
+        wf::scene::damage_callback push_damage, wf::output_t *shown_on) override
+    {
+        instances.push_back(std::make_unique<instancia_t>(this, push_damage, shown_on));
+    }
+
+    ~puntos_nodo_t()
+    {
+        wf::gles::run_in_context_if_gles([&] { programa.free_resources(); });
+    }
+};
+
+class puntos_t : public wf::animate::animation_base_t
+{
+    wayfire_view view;
+    wf::animation::simple_animation_t avance;
+    std::string nombre;
+    std::shared_ptr<puntos_nodo_t> nodo;
+    wf::option_wrapper_t<wf::color_t> acento{"vidra/acento"};
+
+  public:
+    void init(wayfire_view v, wf::animation_description_t dur, wf::animate::animation_type tipo) override
+    {
+        view   = v;
+        avance = wf::animation::simple_animation_t(wf::create_option<wf::animation_description_t>(dur));
+        avance.animate(0, 1);
+        if (tipo & WF_ANIMATE_HIDING_ANIMATION)
+        {
+            avance.flip();
+        }
+
+        nodo = std::make_shared<puntos_nodo_t>(view);
+        nodo->acento = acento;
+        auto caja = view->get_transformed_node()->get_bounding_box();
+        nodo->origen = {caja.x + caja.width / 2.0, caja.y + caja.height / 2.0};
+        auto top = wf::toplevel_cast(view);
+        if ((tipo & WF_ANIMATE_MINIMIZE_STATE_ANIMATION) && top)
+        {
+            auto h = top->get_minimize_hint();
+            if ((h.width > 0) && (h.height > 0))
+            {
+                nodo->origen = {h.x + h.width / 2.0, h.y + h.height / 2.0};
+            }
+        }
+
+        nombre = "vidra-puntos-" + std::to_string(tipo);
+        view->get_transformed_node()->add_transformer(nodo, wf::TRANSFORMER_HIGHLEVEL, nombre);
+    }
+
+    bool step() override
+    {
+        view->get_transformed_node()->begin_transform_update();
+        nodo->avance = std::clamp((float)(double)avance, 0.0f, 1.0f);
+        view->get_transformed_node()->end_transform_update();
+        return avance.running();
+    }
+
+    void reverse() override
+    {
+        avance.reverse();
+    }
+
+    ~puntos_t()
+    {
+        view->get_transformed_node()->rem_transformer(nombre);
+    }
+};
+
 /* ------------------------------------------------------------- complemento */
 
 class vidra_plugin_t : public wf::plugin_interface_t
@@ -626,6 +807,7 @@ class vidra_plugin_t : public wf::plugin_interface_t
     wf::view_matcher_t para{"vidra/para"};
     wf::option_wrapper_t<std::string> para_texto{"vidra/para"};
     wf::option_wrapper_t<wf::animation_description_t> muelle{"vidra/muelle"};
+    wf::option_wrapper_t<wf::animation_description_t> puntos{"vidra/puntos"};
     wf::option_wrapper_t<std::string> abrir{"vidra/abrir"};
     wf::view_matcher_t excepto{"vidra/excepto"};
     std::unique_ptr<cristal_t> cristal;
@@ -711,6 +893,14 @@ class vidra_plugin_t : public wf::plugin_interface_t
             .default_duration = [=, this] () -> std::optional<wf::animation_description_t> { return muelle.value(); },
         });
 
+        if (wf::get_core().is_gles2())
+        {
+            efectos->register_effect("puntos", {
+                .generator = [] { return std::make_unique<puntos_t>(); },
+                .default_duration = [=, this] () -> std::optional<wf::animation_description_t> { return puntos.value(); },
+            });
+        }
+
         wf::get_core().connect(&al_abrir);
         if (!wf::get_core().is_gles2())
         {
@@ -736,6 +926,7 @@ class vidra_plugin_t : public wf::plugin_interface_t
     {
         ipc->unregister_method("vidra/destino");
         efectos->unregister_effect("muelle");
+        efectos->unregister_effect("puntos");
         for (auto& view : wf::get_core().get_all_views())
         {
             view->get_transformed_node()->rem_transformer<wf::scene::cristal_node_t>();

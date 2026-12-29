@@ -67,7 +67,7 @@ fondo = [v for v in c.pedir("window-rules/list-views") if v["app-id"] == "fondo"
 ANCHO, ALTO = int(fondo["width"]), int(fondo["height"])
 raton(512, 300)
 foto("dock-escondido", 3)
-for est in ("liquido", "blur", "material"):
+for est in ("liquido", "blur", "material", "puntos"):
     poner(estilo=est)
     time.sleep(3.2)
     raton(300, ALTO - 1)          # fuera del ancho del dock: vale cualquier punto del borde
@@ -103,7 +103,7 @@ def clic(x, y):
     c.pedir("stipc/feed_button", combo="BTN_LEFT", mode="full")
 
 
-for est in ("liquido", "blur", "material"):
+for est in ("liquido", "blur", "material", "puntos"):
     poner(estilo=est)
     time.sleep(1.5)
     clic(50, 27)
@@ -148,7 +148,7 @@ def degradado(nombre, claro=False, **deg):
     time.sleep(.8)
 
 
-for est in ("liquido", "blur", "material"):
+for est in ("liquido", "blur", "material", "puntos"):
     poner(estilo=est)
     time.sleep(3)
     degradado(f"iconos-{est}")
@@ -162,13 +162,8 @@ for est in ("liquido", "blur", "material"):
     time.sleep(1)
 poner(estilo="liquido")
 time.sleep(2)
-degradado("caida", deg_nivel="intenso", deg_forma="caida")
-degradado("centro", deg_forma="centro")
-degradado("galaxy", deg_forma="diagonal", deg_color="galaxy")
-degradado("fondo", deg_color="fondo")
-degradado("propio", deg_color="propio")
+degradado("galaxy", deg_nivel="intenso", deg_forma="diagonal", deg_color="galaxy")
 degradado("claro", claro=True, deg_color="cristal")
-degradado("claro-galaxy", claro=True, deg_color="galaxy")
 degradado("serie", deg_nivel="intenso", deg_color="cristal")
 subprocess.Popen(["shelly-ui"], stdout=subprocess.DEVNULL)
 foto("tienda", 14)
@@ -180,20 +175,38 @@ time.sleep(1.5)
 subprocess.Popen(["gnome-text-editor"])
 foto("ventana", 6)
 print("editor", [[x["app-id"], x["geometry"], x["tiled-edges"]] for x in c.ventanas()])
-for est in ("liquido", "blur", "material"):
+for est in ("liquido", "blur", "material", "puntos"):
     poner(estilo=est)
     time.sleep(2)
     # Minimizar a cámara lenta para ver la animación a medias
     v = c.ventanas()
     if v:
         c.pedir("wayfire/set-config-options", **{"animate/squeezimize_duration": "4000ms linear",
-                                                  "animate/duration": "4000ms linear"})
+                                                  "animate/duration": "4000ms linear", "vidra/puntos": "4000ms linear"})
         c.pedir("wm-actions/set-minimized", view_id=v[0]["id"], state=True)
-        for k, espera in enumerate((.2, .6, .6, .6) if est == "liquido" else (1.4,)):
+        for k, espera in enumerate((.2, .6, .6, .6) if est in ("liquido", "puntos") else (1.4,)):
             foto(f"{est}-minimizando{k}", espera)
         time.sleep(3)
         c.pedir("wm-actions/set-minimized", view_id=v[0]["id"], state=False)
         time.sleep(5)
+poner(estilo="puntos", claro=True)
+time.sleep(3)
+for x in c.ventanas():
+    c.pedir("window-rules/close-view", id=x["id"])
+foto("puntos-claro", 5)
+clic(50, 27)
+raton(ANCHO // 2, ALTO - 1)
+foto("puntos-claro-cajon", 1.8)
+raton(ANCHO - 60, ALTO // 2)
+c.pedir("stipc/feed_button", combo="BTN_LEFT", mode="full")
+poner(estilo="puntos", claro=False)
+time.sleep(2)
+subprocess.Popen(["vidra-ajustes"])
+foto("puntos-ajustes", 7)
+subprocess.run(["gdbus", "call", "--session", "--dest", "org.freedesktop.Notifications", "--object-path",
+                "/org/freedesktop/Notifications", "--method", "org.freedesktop.Notifications.Notify", "Prueba", "0",
+                "", "Descarga terminada", "Tu juego ya está listo", "[]", "{}", "5000"], check=False)
+foto("puntos-aviso", 1.5)
 poner(estilo="liquido", claro=True, dock="izquierda")
 foto("claro-izquierda", 3)
 poner(estilo="liquido", claro=False, dock="abajo")

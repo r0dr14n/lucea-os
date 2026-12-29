@@ -4,6 +4,7 @@ Cada dibujo se escribe una vez y cada estilo lo resuelve a su manera:
   Líquido   línea fina y hueco por dentro, como el borde del cristal.
   Blur      línea con una capa esmerilada dentro.
   Material  figura llena, con los detalles calados.
+  Puntos    línea muy fina de cortes rectos, y lo apagado, a puntos.
 Se guardan como figuras rellenas, porque GTK recolorea el relleno y no todas sus versiones entienden los trazos.
 """
 import math
@@ -12,7 +13,7 @@ from shapely import affinity
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
-GRUESO = {"liquido": 1.45, "blur": 1.6, "material": 1.75}
+GRUESO = {"liquido": 1.45, "blur": 1.6, "material": 1.75, "puntos": 1.15}
 
 
 def arco(x, y, r, desde, hasta, ry=None):
@@ -43,8 +44,14 @@ class T:
         self.solido, self.suave, self.hueco = [], [], []
 
     def linea(self, *pts, w=None):
-        self.solido.append(LineString(pts).buffer((w or self.w) / 2, quad_segs=8))
+        self.solido.append(self.raya(pts, w))
         return self
+
+    def raya(self, pts, w=None):
+        # En Puntos, los trazos se cortan rectos; las curvas de muchos tramos siguen siendo suaves
+        if self.est == "puntos":
+            return LineString(pts).buffer(min(w or self.w, self.w) / 2, cap_style="square", join_style="mitre", mitre_limit=3)
+        return LineString(pts).buffer((w or self.w) / 2, quad_segs=8)
 
     def figura(self, g):
         self.solido.append(g)
@@ -52,7 +59,12 @@ class T:
 
     def tenue(self, *pts, w=None):
         """Parte apagada: un nivel que no se alcanza."""
-        self.suave.append(LineString(pts).buffer((w or self.w) / 2, quad_segs=8))
+        if self.est == "puntos":
+            l = LineString(pts)
+            n = max(2, round(l.length / 1.9))
+            self.solido += [l.interpolate(i / n, normalized=True).buffer(.42) for i in range(n + 1)]
+        else:
+            self.suave.append(self.raya(pts, w))
         return self
 
     def cuerpo(self, g):
@@ -67,7 +79,7 @@ class T:
     def detalle(self, g, w=None):
         """Va sobre un cuerpo: calado en Material, dibujado en los demás."""
         if isinstance(g, list):
-            g = LineString(g).buffer((w or self.w) / 2, quad_segs=8)
+            g = self.raya(g, w)
         (self.hueco if self.est == "material" else self.solido).append(g)
         return self
 

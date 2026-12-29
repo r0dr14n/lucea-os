@@ -11,13 +11,14 @@ import socket
 import struct
 import tempfile
 
-ESTILOS = {"liquido": "Líquido", "blur": "Blur", "material": "Material"}
+ESTILOS = {"liquido": "Líquido", "blur": "Blur", "material": "Material", "puntos": "Puntos"}
 
 # Nombre para la persona -> efecto de Wayfire
 ANIMACIONES = {
     "genio": ("Genio", "squeezimize"),
     "zoom": ("Zoom", "zoom"),
     "muelle": ("Muelle", "muelle"),
+    "puntos": ("Puntos", "puntos"),
     "desvanecer": ("Desvanecer", "fade"),
     "giro": ("Giro", "spin"),
     "relampago": ("Relámpago", "zap"),
@@ -30,15 +31,17 @@ DOCK_ANIM = {"muelle": "Muelle", "deslizar": "Deslizar", "gota": "Gota", "zoom":
              "cascada": "Cascada", "desvanecer": "Desvanecer", "ninguna": "Ninguna"}
 # Qué hace el icono al pulsarlo, hasta que se abre la aplicación
 ICONO_ANIM = {"rebote": "Rebote", "gelatina": "Gelatina", "pulso": "Pulso", "giro": "Giro",
-              "destello": "Destello", "balanceo": "Balanceo", "ninguna": "Ninguna"}
+              "destello": "Destello", "balanceo": "Balanceo", "parpadeo": "Parpadeo", "ninguna": "Ninguna"}
 LUCES = {"galaxy": "Galaxy, según la zona", "fondo": "Del fondo de pantalla", "propia": "A medida"}
 # Degradado del cristal líquido: cuánto, hacia dónde y con qué colores
 DEG_NIVEL = {"sin": "Sin degradado", "suave": "Suave", "medio": "Medio", "intenso": "Intenso", "maximo": "Máximo"}
 DEG_FUERZA = {"sin": 0.0, "suave": .25, "medio": .5, "intenso": .75, "maximo": 1.0}
 DEG_FORMA = {"diagonal": "En diagonal, desde la luz", "caida": "De arriba abajo", "centro": "Del centro a los bordes"}
 DEG_COLOR = {"cristal": "Del tinte del cristal", "fondo": "Del fondo de pantalla", "galaxy": "Galaxy", "propio": "A medida"}
-ICONOS = {"liquido": "Vidra Líquido", "blur": "Vidra Blur", "material": "Vidra Material", "sistema": "Los de GNOME"}
-TEMA_ICONOS = {"liquido": "Vidra-Liquido", "blur": "Vidra-Blur", "material": "Vidra-Material", "sistema": "Adwaita"}
+ICONOS = {"liquido": "Vidra Líquido", "blur": "Vidra Blur", "material": "Vidra Material", "puntos": "Vidra Puntos",
+          "sistema": "Los de GNOME"}
+TEMA_ICONOS = {"liquido": "Vidra-Liquido", "blur": "Vidra-Blur", "material": "Vidra-Material", "puntos": "Vidra-Puntos",
+               "sistema": "Adwaita"}
 VENTANAS = {"maximizada": "Maximizadas", "completa": "A pantalla completa, sin barra", "normal": "En su tamaño normal"}
 ANIM_ABRIR = [a for a in ANIMACIONES if a != "genio"]
 
@@ -77,6 +80,12 @@ DEFECTO = {
             "abrir": "desvanecer", "cerrar": "desvanecer", "minimizar": "desvanecer",
             "dock": "deslizar", "icono": "destello",
             "velocidad": 100, "rebote": 45, "expresividad": 65,
+        },
+        "puntos": {
+            "iconos": "puntos", "iconos_apps": True, "iconos_grises": True,
+            "acento": "#ef3329", "trama": 50, "transparencia": 0, "letra": True, "fondo_propio": True, "gelatina": False,
+            "abrir": "puntos", "cerrar": "puntos", "minimizar": "puntos",
+            "dock": "cascada", "icono": "parpadeo", "velocidad": 100, "rebote": 15, "expresividad": 55,
         },
     },
 }
@@ -124,13 +133,13 @@ def validar(conf):
     for nombre, e in conf["estilos"].items():
         base = DEFECTO["estilos"][nombre]
         for clave, tope in (("transparencia", 100), ("desenfoque", 100), ("rebote", 100),
-                            ("luz_borde", 200), ("luz_toque", 200), ("expresividad", 100), ("redondez", 100)):
+                            ("luz_borde", 200), ("luz_toque", 200), ("expresividad", 100), ("redondez", 100), ("trama", 100)):
             if clave in e:
                 e[clave] = min(tope, max(0, e[clave]))
         if "grosor" in e:
             e["grosor"] = min(250, max(20, e["grosor"]))
         e["velocidad"] = min(300, max(25, e["velocidad"]))
-        for clave in ("tinte", "luz", "deg_a", "deg_b"):
+        for clave in ("tinte", "luz", "deg_a", "deg_b", "acento"):
             if clave in e and not es_color(e[clave]):
                 e[clave] = base[clave]
         for clave in ("abrir", "cerrar", "minimizar"):
@@ -266,6 +275,14 @@ def paleta(conf):
             texto, sobre = (236, 239, 242), tono(base, .12, .5)
         return {"panel": panel, "alfa": 1.0, "alto": rgba(alto, 1), "texto": texto,
                 "acento": acento, "sobre": sobre, "radio": 14 + e["redondez"] * .22}
+    if est == "puntos":
+        panel, texto = ((244, 244, 241), (17, 17, 18)) if claro else ((0, 0, 0), (244, 244, 241))
+        # El rojo es solo para señalar: lo activo va en el color del texto
+        marca = rgb(e["acento"])
+        while contraste(marca, panel) < 3:
+            marca = mezcla(marca, texto, .08)
+        return {"panel": panel, "alfa": 1 - e["transparencia"] / 100 * .3, "alto": rgba(texto, .12), "texto": texto,
+                "acento": texto, "sobre": panel, "marca": marca, "radio": 22}
     # El cristal nunca baja de este mínimo: por debajo no se distingue el panel del fondo
     # y en claro hace falta más cuerpo, porque el texto es oscuro.
     minimo = (.52 if claro else .16) if est == "liquido" else (.58 if claro else .22)
@@ -341,13 +358,39 @@ def css_degradado(conf):
 """
 
 
+def fondo(conf):
+    """El fondo de pantalla que toca. El estilo Puntos puede llevar el suyo, a juego con el modo claro u oscuro."""
+    if conf["estilos"][conf["estilo"]].get("fondo_propio"):
+        return f"/usr/share/backgrounds/vidra/puntos{'-claro' if conf['comun']['claro'] else ''}.jpg"
+    return conf["comun"]["fondo"]
+
+
+def css_puntos(conf, p):
+    e = conf["estilos"]["puntos"]
+    r = round(p["radio"])
+    trama = "" if not e["trama"] else f"""
+.panel {{ background-image: radial-gradient(circle at center, {rgba(p['texto'], .30 * e['trama'] / 100)} 0.8px, {rgba(p['texto'], 0)} 1.2px);
+  background-size: 8px 8px; }}"""
+    letra = "" if not e["letra"] else """
+.reloj, .titulo, .panel button.marca label { font-family: "Doto", "Adwaita Mono", monospace; font-weight: 900; font-size: 17px; }
+.titulo { font-size: 23px; }"""
+    return f"""{trama}{letra}
+.panel {{ box-shadow: inset 0 0 0 1px {rgba(p['texto'], .16)}; }}
+.panel.grande, .panel.aviso {{ border-radius: {r + 4}px; }}
+.panel button.ficha {{ box-shadow: inset 0 0 0 1px {rgba(p['texto'], .10)}; }}
+.panel button.activo {{ box-shadow: none; }}
+.panel button.marca image {{ color: {rgba(p['marca'], 1)}; }}
+"""
+
+
 def css(conf):
     p = paleta(conf)
     est = conf["estilo"]
     t, a = rgba(p["texto"], 1), rgba(p["acento"], 1)
     r = round(p["radio"])
     claro = conf["comun"]["claro"]
-    sombra = "none" if est == "material" else f"0 1px 3px {rgba((255, 255, 255) if claro else (0, 0, 0), .45)}"
+    m = rgba(p.get("marca", p["acento"]), 1)    # para señalar: foco, página, volumen
+    sombra = "none" if est in ("material", "puntos") else f"0 1px 3px {rgba((255, 255, 255) if claro else (0, 0, 0), .45)}"
     forma = f".panel button:active {{ border-radius: {max(6, r // 3)}px; }}" if est == "material" else ""
     return f"""
 window.vidra {{ background: transparent; color: {t}; font-family: "Adwaita Sans", "Noto Sans", sans-serif; }}
@@ -363,12 +406,12 @@ window.vidra {{ background: transparent; color: {t}; font-family: "Adwaita Sans"
 .panel button.grupo {{ padding: 6px 14px; border-radius: 17px; }}
 .panel button.pag {{ min-width: 8px; min-height: 8px; padding: 0; border-radius: 4px; background-color: {rgba(p['texto'], .35)};
   transition: min-width 320ms cubic-bezier(.34,1.6,.5,1), background-color 200ms; }}
-.panel button.pag.activa {{ min-width: 26px; background-color: {a}; }}
+.panel button.pag.activa {{ min-width: 26px; background-color: {m}; }}
 .panel button {{ background: transparent; border: none; box-shadow: none; outline: none; color: {t};
   border-radius: {max(8, r - 8)}px; padding: 6px 10px; min-height: 22px; min-width: 22px;
   transition: background-color 180ms, border-radius 260ms cubic-bezier(.34,1.5,.5,1); }}
 .panel button:hover {{ background-color: {p['alto']}; }}
-.panel button:focus-visible {{ box-shadow: inset 0 0 0 2px {a}; }}
+.panel button:focus-visible {{ box-shadow: inset 0 0 0 2px {m}; }}
 .panel button.ficha {{ background-color: {p['alto']}; padding: 11px 14px; }}
 .panel button.activo {{ background-color: {a}; color: {rgba(p['sobre'], 1)}; }}
 .panel button.activo label, .panel button.activo image {{ color: {rgba(p['sobre'], 1)}; text-shadow: none; }}
@@ -376,21 +419,21 @@ window.vidra {{ background: transparent; color: {t}; font-family: "Adwaita Sans"
 .panel.dock button:hover {{ background: transparent; }}
 .dock .punto {{ min-width: 5px; min-height: 5px; border-radius: 3px; background-color: transparent; }}
 .dock .punto.abierta {{ background-color: {rgba(p['texto'], .65)}; }}
-.dock .punto.foco {{ background-color: {a}; min-width: 14px; }}
+.dock .punto.foco {{ background-color: {m}; min-width: 14px; }}
 .reloj {{ font-weight: 700; font-feature-settings: "tnum"; }}
 .titulo {{ font-size: 19px; font-weight: 700; }}
 .suave {{ opacity: .82; font-size: 13px; }}
 .panel entry {{ background: {p['alto']}; color: {t}; border: none; box-shadow: none; outline: none;
   border-radius: {max(10, r - 6)}px; padding: 9px 14px; font-size: 16px; }}
-.panel entry:focus-within {{ box-shadow: inset 0 0 0 2px {a}; }}
+.panel entry:focus-within {{ box-shadow: inset 0 0 0 2px {m}; }}
 .panel scale trough {{ background: {p['alto']}; min-height: 10px; border-radius: 6px; border: none; }}
-.panel scale highlight {{ background: {a}; border-radius: 6px; border: none; }}
+.panel scale highlight {{ background: {m}; border-radius: 6px; border: none; }}
 .panel scale slider {{ background: {t}; border: none; box-shadow: none; min-width: 18px; min-height: 18px; }}
 .panel flowboxchild {{ padding: 0; background: transparent; }}
 .panel scrolledwindow, .panel list, .panel row {{ background: transparent; }}
 .aviso {{ padding: 13px 15px; }}
 {forma}
-""" + css_dock(conf)
+""" + (css_puntos(conf, p) if est == "puntos" else "") + css_dock(conf)
 
 
 def css_dock(conf):
@@ -439,6 +482,9 @@ def css_dock(conf):
                      " 100% { filter: brightness(1); transform: none; }", 720, "ease-out"),
         "balanceo": ("0% { transform: none; } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } 100% { transform: none; }",
                      560, "ease-in-out"),
+        # A saltos, como una luz que se enciende y se apaga
+        "parpadeo": ("0% { opacity: 1; } 24% { opacity: 1; } 25% { opacity: .15; } 49% { opacity: .15; } 50% { opacity: 1; }"
+                     " 74% { opacity: 1; } 75% { opacity: .15; } 99% { opacity: .15; } 100% { opacity: 1; }", 620, "linear"),
         "ninguna": ("0% { opacity: 1; } 100% { opacity: 1; }", 400, "linear"),
     }[e["icono"]]
     # Dos nombres iguales: cambiar de uno a otro reinicia la animación
@@ -464,6 +510,7 @@ def wayfire_ini(conf):
     e = conf["estilos"][est]
     v = e["velocidad"]
     rebote = 1 + e["rebote"] / 100 * 1.1
+    p = paleta(conf)
     if est == "liquido":
         g = e["grosor"] / 100
         cristal = {"para": 'app_id contains "vidra-"', "lente": f"{26 * g:.1f}", "ancho": f"{8 + 9 * g:.1f}",
@@ -478,13 +525,14 @@ def wayfire_ini(conf):
         desenfoque = 0
     cristal["abrir"] = conf["comun"]["ventanas"]
     cristal["muelle"] = f"{_ms(440, v)}ms cubic-bezier 0.34 {rebote:.2f} 0.5 1"
+    cristal["puntos"] = f"{_ms(560, v)}ms linear"
+    cristal["acento"] = color_wf(p["marca"] if est == "puntos" else p["acento"])
     efecto = {k: ANIMACIONES[e[k]][1] for k in ("abrir", "cerrar", "minimizar")}
     complementos = ("animate autostart command decoration expo fast-switcher foreign-toplevel grid gtk-shell idle "
                     "ipc ipc-rules move place preserve-output resize scale session-lock shortcuts-inhibit switcher "
                     "vidra vswipe vswitch wayfire-shell window-rules wm-actions xdg-activation")
     if e["gelatina"]:
         complementos += " wobbly"
-    p = paleta(conf)
     ini = {
         "core": {"plugins": complementos, "vwidth": 3, "vheight": 1, "close_top_view": "<super> KEY_Q | <alt> KEY_F4",
                  "preferred_decoration_mode": "client", "xwayland": "true"},
