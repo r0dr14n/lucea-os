@@ -1,4 +1,4 @@
-# Vidra OS 0.2.2 (imagen de prueba)
+# Vidra OS 0.2.3 (imagen de prueba)
 
 Sistema basado en Arch Linux para usar el PC como consola, con mando, o como ordenador normal con Vidra Shell, un escritorio propio sobre Wayfire.
 Esta versión arranca desde un USB y **no se instala ni toca los discos**. Sirve para saber si el Modo juego funciona en tu PC.
@@ -36,6 +36,8 @@ Tres estéticas (**Líquido**, **Blur** y **Material**), cada una con sus ajuste
 El dock se esconde solo y aparece al llevar el ratón al borde de la pantalla. Las aplicaciones se abren maximizadas. Las dos cosas se cambian en **Ajustes de Vidra > Escritorio**, y sus animaciones en **Animaciones**, por estilo.
 
 El cajón, los ajustes rápidos y los avisos salen del botón que los abre y vuelven a él, y los botones se deforman al pulsarlos según el estilo. Cuánto, se elige en **Ajustes de Vidra > Animaciones > Expresividad**.
+
+En **Líquido**, el cristal lleva un degradado con nivel (de «Sin» a «Máximo»), dirección y colores a elegir en **Ajustes de Vidra > Estética > Degradado**.
 
 **Tienda** es [Shelly](https://github.com/Seafoam-Labs/Shelly-ALPM): instala aplicaciones de Flathub y paquetes de Arch. El AUR viene apagado. En esta imagen de prueba no pide contraseña para instalar, y lo instalado desaparece al apagar.
 
