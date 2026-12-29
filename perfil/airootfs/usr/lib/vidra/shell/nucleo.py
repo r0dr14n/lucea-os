@@ -31,6 +31,7 @@ DOCK_ANIM = {"muelle": "Muelle", "deslizar": "Deslizar", "gota": "Gota", "zoom":
 # Qué hace el icono al pulsarlo, hasta que se abre la aplicación
 ICONO_ANIM = {"rebote": "Rebote", "gelatina": "Gelatina", "pulso": "Pulso", "giro": "Giro",
               "destello": "Destello", "balanceo": "Balanceo", "ninguna": "Ninguna"}
+LUCES = {"galaxy": "Galaxy, según la zona", "fondo": "Del fondo de pantalla", "propia": "A medida"}
 VENTANAS = {"maximizada": "Maximizadas", "completa": "A pantalla completa, sin barra", "normal": "En su tamaño normal"}
 ANIM_ABRIR = [a for a in ANIMACIONES if a != "genio"]
 
@@ -52,19 +53,19 @@ DEFECTO = {
         "liquido": {
             "transparencia": 78, "tinte": "#cfeaf5", "grosor": 100, "desenfoque": 22, "gelatina": True,
             "abrir": "muelle", "cerrar": "zoom", "minimizar": "genio",
-            "dock": "muelle", "icono": "rebote", "velocidad": 100, "rebote": 45,
+            "dock": "muelle", "icono": "rebote", "velocidad": 100, "rebote": 45, "expresividad": 65,
         },
         "blur": {
-            "transparencia": 45, "tinte": "#3a404c", "desenfoque": 60, "luz": "#b9a2ff", "luz_borde": 55,
+            "transparencia": 45, "tinte": "#3a404c", "desenfoque": 60, "luz_tipo": "galaxy", "luz": "#b9a2ff", "luz_borde": 55, "luz_toque": 100,
             "gelatina": False,
             "abrir": "zoom", "cerrar": "zoom", "minimizar": "zoom",
-            "dock": "zoom", "icono": "pulso", "velocidad": 100, "rebote": 45,
+            "dock": "zoom", "icono": "pulso", "velocidad": 100, "rebote": 45, "expresividad": 65,
         },
         "material": {
             "color": "fondo", "tinte": "#4f8f9f", "redondez": 60, "gelatina": False,
             "abrir": "desvanecer", "cerrar": "desvanecer", "minimizar": "desvanecer",
             "dock": "deslizar", "icono": "destello",
-            "velocidad": 100, "rebote": 45,
+            "velocidad": 100, "rebote": 45, "expresividad": 65,
         },
     },
 }
@@ -112,7 +113,7 @@ def validar(conf):
     for nombre, e in conf["estilos"].items():
         base = DEFECTO["estilos"][nombre]
         for clave, tope in (("transparencia", 100), ("desenfoque", 100), ("rebote", 100),
-                            ("luz_borde", 200), ("redondez", 100)):
+                            ("luz_borde", 200), ("luz_toque", 200), ("expresividad", 100), ("redondez", 100)):
             if clave in e:
                 e[clave] = min(tope, max(0, e[clave]))
         if "grosor" in e:
@@ -125,6 +126,8 @@ def validar(conf):
             validas = ANIMACIONES if clave == "minimizar" else ANIM_ABRIR
             if e[clave] not in validas:
                 e[clave] = base[clave]
+        if e.get("luz_tipo", "propia") not in LUCES:
+            e["luz_tipo"] = "galaxy"
         for clave, validas in (("dock", DOCK_ANIM), ("icono", ICONO_ANIM)):
             if e[clave] not in validas:
                 e[clave] = base[clave]
@@ -225,6 +228,17 @@ def tono(c, luz, sat=None):
     return tuple(v * 255 for v in colorsys.hls_to_rgb(h, luz, s if sat is None else min(s, sat)))
 
 
+def color_luz(conf):
+    """Color de la luz de Blur, o None para la de Galaxy, que cambia de un lado a otro de la pantalla."""
+    e = conf["estilos"]["blur"]
+    if e["luz_tipo"] == "galaxy":
+        return None
+    if e["luz_tipo"] == "fondo":
+        c = color_del_fondo(conf["comun"]["fondo"])
+        return tono(c, .68) if c else (255, 255, 255)
+    return rgb(e["luz"])
+
+
 def paleta(conf):
     """Colores ya resueltos del estilo activo."""
     est = conf["estilo"]
@@ -250,7 +264,7 @@ def paleta(conf):
     else:
         panel = mezcla(tinte, (240, 242, 246), .85) if claro else mezcla(tinte, (30, 33, 40), .45)
     texto = (18, 24, 28) if claro else (248, 251, 253)
-    acento = (rgb(e["luz"]) if est == "blur" else mezcla(tinte, (70, 200, 235), .65))
+    acento = ((color_luz(conf) or (185, 162, 255)) if est == "blur" else mezcla(tinte, (70, 200, 235), .65))
     if claro:
         acento = tono(acento, .36)
     # Texto sobre el color de acento: se ajusta el acento hasta que se lea bien
@@ -269,6 +283,7 @@ def css(conf):
     r = round(p["radio"])
     claro = conf["comun"]["claro"]
     sombra = "none" if est == "material" else f"0 1px 3px {rgba((255, 255, 255) if claro else (0, 0, 0), .45)}"
+    forma = f".panel button:active {{ border-radius: {max(6, r // 3)}px; }}" if est == "material" else ""
     return f"""
 window.vidra {{ background: transparent; color: {t}; font-family: "Adwaita Sans", "Noto Sans", sans-serif; }}
 .casi-nada {{ background-color: rgba(0,0,0,.01); }}
@@ -276,20 +291,24 @@ window.vidra {{ background: transparent; color: {t}; font-family: "Adwaita Sans"
 .panel label, .panel image {{ text-shadow: {sombra}; }}
 .panel.barra {{ border-radius: {min(r, 20)}px; padding: 3px 6px; }}
 .panel.dock {{ padding: 7px; }}
-.panel.grande {{ padding: 18px; }}
+.panel.grande {{ padding: 18px; background: transparent; }}
+.panel.aviso {{ background: transparent; }}
+.panel button.marca {{ font-weight: 700; }}
+.panel button.app {{ padding: 8px 4px; font-weight: 500; }}
+.panel button.grupo {{ padding: 6px 14px; border-radius: 17px; }}
+.panel button.pag {{ min-width: 8px; min-height: 8px; padding: 0; border-radius: 4px; background-color: {rgba(p['texto'], .35)};
+  transition: min-width 320ms cubic-bezier(.34,1.6,.5,1), background-color 200ms; }}
+.panel button.pag.activa {{ min-width: 26px; background-color: {a}; }}
 .panel button {{ background: transparent; border: none; box-shadow: none; outline: none; color: {t};
   border-radius: {max(8, r - 8)}px; padding: 6px 10px; min-height: 22px; min-width: 22px;
-  transition: background-color 160ms, transform 260ms cubic-bezier(.34,1.6,.5,1); }}
+  transition: background-color 180ms, border-radius 260ms cubic-bezier(.34,1.5,.5,1); }}
 .panel button:hover {{ background-color: {p['alto']}; }}
-.panel button:active {{ transform: scale(.93); }}
 .panel button:focus-visible {{ box-shadow: inset 0 0 0 2px {a}; }}
 .panel button.ficha {{ background-color: {p['alto']}; padding: 11px 14px; }}
 .panel button.activo {{ background-color: {a}; color: {rgba(p['sobre'], 1)}; }}
 .panel button.activo label, .panel button.activo image {{ color: {rgba(p['sobre'], 1)}; text-shadow: none; }}
 .dock button {{ padding: 5px; }}
-.panel.dock button:hover, .panel.dock button:active {{ transform: none; background: transparent; }}
-.dock button .icono {{ transition: transform 220ms cubic-bezier(.34,1.6,.5,1); }}
-.dock button:hover .icono {{ transform: scale(1.12); }}
+.panel.dock button:hover {{ background: transparent; }}
 .dock .punto {{ min-width: 5px; min-height: 5px; border-radius: 3px; background-color: transparent; }}
 .dock .punto.abierta {{ background-color: {rgba(p['texto'], .65)}; }}
 .dock .punto.foco {{ background-color: {a}; min-width: 14px; }}
@@ -304,7 +323,8 @@ window.vidra {{ background: transparent; color: {t}; font-family: "Adwaita Sans"
 .panel scale slider {{ background: {t}; border: none; box-shadow: none; min-width: 18px; min-height: 18px; }}
 .panel flowboxchild {{ padding: 0; background: transparent; }}
 .panel scrolledwindow, .panel list, .panel row {{ background: transparent; }}
-.aviso {{ padding: 13px 15px; margin-bottom: 10px; }}
+.aviso {{ padding: 13px 15px; }}
+{forma}
 """ + css_dock(conf)
 
 
@@ -338,9 +358,9 @@ def css_dock(conf):
     if e["dock"] == "cascada":
         s += f".dock .cascada {{ transition: transform {_ms(380, v)}ms {rebote}; }}\n"
         s += f".dock.oculto .cascada {{ transform: {mover(lejos)}; transition: transform {_ms(160, v)}ms ease-in; }}\n"
-        s += "".join(f".dock button:nth-child({i + 1}) .cascada {{ transition-delay: {round(i * 4500 / v)}ms; }}\n"
+        s += "".join(f".dock .pieza:nth-child({i + 1}) .cascada {{ transition-delay: {round(i * 4500 / v)}ms; }}\n"
                      for i in range(1, 16))
-        s += ".dock.oculto button .cascada { transition-delay: 0ms; }\n"
+        s += ".dock.oculto .pieza .cascada { transition-delay: 0ms; }\n"
     cuadros, ms, ritmo = {
         # Salto con gravedad: la altura sigue una parábola, y luego descansa un instante
         "rebote": (" ".join(f"{k}% {{ transform: {mover(-c['tam_iconos'] * .5 * 4 * (k / 85) * (1 - k / 85))}; }}"
@@ -386,7 +406,7 @@ def wayfire_ini(conf):
         desenfoque = e["desenfoque"]
     elif est == "blur":
         cristal = {"para": 'app_id contains "vidra-"', "lente": "0", "ancho": "4",
-                   "borde": f"{e['luz_borde'] / 100:.2f}", "luz": color_wf(rgb(e["luz"]))}
+                   "borde": f"{e['luz_borde'] / 100:.2f}", "luz": color_wf(mezcla((255, 255, 255), color_luz(conf) or (255, 255, 255), .7))}
         desenfoque = e["desenfoque"]
     else:
         cristal = {"para": "none", "lente": "0", "ancho": "4", "borde": "0", "luz": color_wf((255, 255, 255))}
@@ -415,7 +435,7 @@ def wayfire_ini(conf):
             "minimize_animation": efecto["minimizar"],
             # Los paneles propios se animan solos con un fundido corto
             "enabled_for": '(type equals "toplevel" | (type equals "x-or" & focusable equals true))',
-            "fade_enabled_for": 'type equals "overlay"',
+            "fade_enabled_for": "none",
             "fade_duration": f"{_ms(200, v)}ms circle", "duration": f"{_ms(300, v)}ms circle",
             "squeezimize_duration": f"{_ms(430, v)}ms cubic-bezier 0.4 0 0.3 1",
             "zap_duration": f"{_ms(260, v)}ms linear", "spin_duration": f"{_ms(420, v)}ms circle",

@@ -9,6 +9,7 @@ import subprocess
 import sys
 import threading
 import time
+import unicodedata
 from ctypes import CDLL
 
 # Tiene que cargarse antes que GTK
@@ -24,6 +25,7 @@ from gi.repository import Gtk4LayerShell as Capa  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nucleo  # noqa: E402
+from movimiento import Animado, Aspecto, Muelle, PanelVivo, Vivo  # noqa: E402
 
 DIAS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
 MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
@@ -100,19 +102,25 @@ class Ventana(Gtk.Window):
 
 
 class Emergente(Ventana):
-    """Panel que ocupa toda la pantalla de forma invisible, para cerrarse al pulsar fuera."""
+    """Panel que nace del botón que lo abre y vuelve a él. Ocupa toda la pantalla, invisible, para cerrarse al pulsar fuera."""
 
-    def __init__(self, app, nombre, contenido, h=Gtk.Align.CENTER, v=Gtk.Align.CENTER, margen=0):
-        super().__init__(app, nombre, Capa.Layer.OVERLAY, tuple(Capa.Edge(i) for i in range(4)), teclado=True)
+    def __init__(self, app, nombre, contenido, origen, h=Gtk.Align.START, v=Gtk.Align.START):
+        super().__init__(app, nombre, Capa.Layer.OVERLAY, tuple(Capa.Edge(i) for i in range(4)))
         Capa.set_exclusive_zone(self, -1)
-        contenido.set_halign(h)
-        contenido.set_valign(v)
-        for lado in ("top", "bottom", "start", "end"):
-            getattr(contenido, f"set_margin_{lado}")(margen)
-        self.contenido = contenido
-        fuera = Gtk.Box()
+        contenido.add_css_class("panel")
+        contenido.add_css_class("grande")
+        self.vivo = PanelVivo(contenido)
+        self.vivo.set_halign(h)
+        self.vivo.set_valign(v)
+        self.vivo.set_margin_top(58)
+        self.vivo.set_margin_start(8)
+        self.vivo.set_margin_end(8)
+        self.vivo.set_margin_bottom(8)
+        self.origen = origen
+        self.abierto = False
+        fuera = caja(clases=("casi-nada",))
         encima = Gtk.Overlay(child=fuera)
-        encima.add_overlay(contenido)
+        encima.add_overlay(self.vivo)
         self.set_child(encima)
         g = Gtk.GestureClick()
         g.connect("pressed", lambda *_: self.cerrar())
@@ -121,15 +129,35 @@ class Emergente(Ventana):
         k.connect("key-pressed", lambda _c, t, *_: t == Gdk.KEY_Escape and (self.cerrar() or True))
         self.add_controller(k)
 
+    def sitio(self):
+        """El botón de la barra, visto desde el panel."""
+        b = self.origen()
+        ok, r = b.compute_bounds(b.get_root())
+        ok2, yo = self.vivo.compute_bounds(self)
+        if not (ok and ok2):
+            return None
+        return (r.get_x() + Barra.MARGEN - yo.get_x(), r.get_y() + Barra.MARGEN - yo.get_y(), r.get_width(), r.get_height())
+
     def cerrar(self):
-        self.set_visible(False)
+        if not self.abierto:
+            return
+        self.abierto = False
+        # Mientras se recoge ya no se puede pulsar nada, y el teclado vuelve a la aplicación
+        Capa.set_keyboard_mode(self, Capa.KeyboardMode.NONE)
+        if self.get_surface():
+            self.get_surface().set_input_region(cairo.Region())
+        self.vivo.cerrar(lambda: self.abierto or self.set_visible(False))
 
     def alternar(self):
-        if self.get_visible():
+        if self.abierto:
             self.cerrar()
-        else:
-            self.al_abrir()
-            self.present()
+            return
+        self.abierto = True
+        self.al_abrir()
+        Capa.set_keyboard_mode(self, Capa.KeyboardMode.EXCLUSIVE)
+        self.present()
+        self.get_surface().set_input_region(None)
+        self.vivo.abrir(self.sitio)
 
     def al_abrir(self):
         pass
@@ -153,9 +181,11 @@ class Fondo(Ventana):
 
 
 class Barra(Ventana):
+    MARGEN = 8
+
     def __init__(self, app):
         super().__init__(app, "vidra-barra", bordes=(Capa.Edge.TOP, Capa.Edge.LEFT, Capa.Edge.RIGHT),
-                         margen=8, reservar=True)
+                         margen=self.MARGEN, reservar=True)
         self.app = app
         self.titulo = Gtk.Label(ellipsize=Pango.EllipsizeMode.END, max_width_chars=42)
         self.reloj = Gtk.Label()
@@ -170,12 +200,13 @@ class Barra(Ventana):
         c = Gtk.CenterBox()
         c.add_css_class("panel")
         c.add_css_class("barra")
-        c.set_start_widget(caja(False, 4, boton("view-app-grid-symbolic", "Vidra", app.menu.alternar, "Aplicaciones"),
-                                self.titulo))
-        c.set_center_widget(boton_reloj := Gtk.Button(child=self.reloj))
+        self.b_menu = boton("view-app-grid-symbolic", "Vidra", app.menu.alternar, "Aplicaciones", ("marca",))
+        self.b_estado = estado
+        c.set_start_widget(caja(False, 4, Vivo(self.b_menu, 13), self.titulo))
+        c.set_center_widget(Vivo(boton_reloj := Gtk.Button(child=self.reloj), 13))
         boton_reloj.set_tooltip_text("Todas las ventanas")
         boton_reloj.connect("clicked", lambda *_: app.orden("scale/toggle"))
-        c.set_end_widget(estado)
+        c.set_end_widget(Vivo(estado, 13))
         self.set_child(c)
         self.hora()
         self.estado()
@@ -287,7 +318,8 @@ class Dock(Ventana):
         self.borde = Borde(app, lambda: self.raton("borde", True), lambda: self.raton("borde", False))
         m = Gtk.EventControllerMotion()
         m.connect("enter", lambda *_: self.raton("dock", True))
-        m.connect("leave", lambda *_: self.raton("dock", False))
+        m.connect("leave", lambda *_: (self.raton("dock", False), self.lupa(None)))
+        m.connect("motion", lambda _c, x, y: self.lupa((x, y)))
         self.add_controller(m)
         self.connect("realize", lambda *_: self.get_surface().connect("layout", lambda *_: GLib.idle_add(self.zona)))
 
@@ -323,6 +355,20 @@ class Dock(Ventana):
             self.mostrar()
         else:
             self.esconder_en(380)
+
+    def lupa(self, raton):
+        """Los iconos crecen según lo cerca que esté el ratón, como una ola que lo sigue."""
+        fuerza = .42 * Aspecto.fuerza
+        for b, _punto, _icono in self.botones.values():
+            v = b.get_parent()
+            tam = 1.0
+            if raton and not self.oculto:
+                ok, r = v.compute_bounds(self)
+                if ok:
+                    d = (raton[0] - r.get_x() - r.get_width() / 2 if self.lado == "abajo"
+                         else raton[1] - r.get_y() - r.get_height() / 2)
+                    tam += fuerza * 2.718 ** -((d / (r.get_width() * .95)) ** 2)
+            v.acercar(tam)
 
     def mostrar(self):
         self.parar_espera()
@@ -446,7 +492,8 @@ class Dock(Ventana):
         medio.connect("pressed", lambda *_: self.app.abrir(ident))
         b.add_controller(medio)
         self.botones[ident] = (b, punto, img)
-        return b
+        apoyo = {"abajo": (.5, .92), "izquierda": (.08, .5), "derecha": (.92, .5)}[self.lado]
+        return Vivo(b, 16, apoyo=apoyo)
 
     def del_grupo(self, ident):
         return [v for v in self.app.ventanas if self.app.id_de(v["app-id"]) == ident]
@@ -518,61 +565,203 @@ class Dock(Ventana):
         return False
 
 
+GRUPOS = (
+    ("Todas", None), ("Juegos", {"Game"}), ("Internet", {"Network", "WebBrowser", "Chat", "Email"}),
+    ("Multimedia", {"AudioVideo", "Audio", "Video", "Graphics", "Player"}),
+    ("Trabajo", {"Office", "Education", "Development", "TextEditor", "Science"}),
+    ("Sistema", {"System", "Settings", "Utility", "PackageManager"}))
+
+
+def sin_tildes(t):
+    return "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")
+
+
+class Carril(Gtk.ScrolledWindow, Animado):
+    """Páginas de lado a lado que se frenan con un muelle."""
+    __gtype_name__ = "VidraCarril"
+
+    def __init__(self, ancho, alto, al_cambiar):
+        super().__init__(hscrollbar_policy=Gtk.PolicyType.EXTERNAL, vscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.set_size_request(ancho, alto)
+        self.ancho, self.al_cambiar = ancho, al_cambiar
+        self.pista = caja()
+        self.set_child(self.pista)
+        self.sitio = Muelle(0.0, .86, 260)
+        self.pagina = self.total = 0
+        self.rueda = 0.0
+        e = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.BOTH_AXES,
+                                      propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        e.connect("scroll", self.girar)
+        self.add_controller(e)
+
+    def poner(self, paginas):
+        while (h := self.pista.get_first_child()):
+            self.pista.remove(h)
+        for p in paginas:
+            p.set_size_request(self.ancho, -1)
+            self.pista.append(p)
+        self.total, self.pagina = len(paginas), 0
+        self.sitio.v = self.sitio.vel = self.sitio.meta = 0.0
+        self.get_hadjustment().set_value(0)
+
+    def ir(self, n):
+        n = max(0, min(self.total - 1, n))
+        if n != self.pagina:
+            self.pagina = n
+            self.sitio.ir(n * self.ancho)
+            self.mover()
+            self.al_cambiar(n)
+
+    def girar(self, _c, dx, dy):
+        ahora = time.monotonic()
+        d = dx if abs(dx) > abs(dy) else dy
+        # Un giro de rueda pasa una sola página
+        if abs(d) > .2 and ahora - self.rueda > .24:
+            self.rueda = ahora
+            self.ir(self.pagina + (1 if d > 0 else -1))
+        return True
+
+    def avanzar(self, ms):
+        sigue = self.sitio.paso(ms)
+        self.get_hadjustment().set_value(self.sitio.v)
+        return sigue
+
+
 class Menu(Emergente):
+    """Cajón de aplicaciones por páginas, con buscador y grupos."""
+    COLUMNAS, FILAS, ANCHO, ALTO = 5, 4, 580, 424
+
     def __init__(self, app):
         self.app = app
+        self.fichas = []        # (id, texto de búsqueda, categorías, Vivo)
+        self.grupo = 0
         self.busca = Gtk.Entry(placeholder_text="Buscar aplicaciones", hexpand=True)
-        self.rejilla = Gtk.FlowBox(max_children_per_line=6, min_children_per_line=6, homogeneous=True,
-                                   selection_mode=Gtk.SelectionMode.NONE, row_spacing=4, column_spacing=4,
-                                   valign=Gtk.Align.START)
-        rollo = Gtk.ScrolledWindow(child=self.rejilla, hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
-        panel = caja(True, 14, self.busca, rollo, clases=("panel", "grande"))
-        panel.set_size_request(840, 580)
-        super().__init__(app, "vidra-menu", panel)
-        self.busca.connect("changed", lambda *_: self.filtrar())
+        self.busca.set_icon_from_icon_name(Gtk.EntryIconPosition.PRIMARY, "system-search-symbolic")
+        self.grupos = caja(False, 6)
+        self.b_grupos = []
+        for n, (nombre, _c) in enumerate(GRUPOS):
+            b = Gtk.Button(label=nombre)
+            b.add_css_class("ficha")
+            b.add_css_class("grupo")
+            b.connect("clicked", lambda _b, n=n: self.elegir_grupo(n))
+            self.b_grupos.append(b)
+            self.grupos.append(Vivo(b, 17))
+        self.carril = Carril(self.ANCHO, self.ALTO, self.marcar)
+        self.puntos = caja(False, 7, halign=Gtk.Align.CENTER)
+        self.nada = Gtk.Label(label="Ninguna aplicación se llama así", visible=False)
+        self.nada.add_css_class("suave")
+        encima = Gtk.Overlay(child=self.carril)
+        encima.add_overlay(self.nada)
+        super().__init__(app, "vidra-menu", caja(True, 14, self.busca, self.grupos, encima, self.puntos),
+                         lambda: app.barra.b_menu)
+        self.busca.connect("changed", lambda *_: self.repartir())
         self.busca.connect("activate", lambda *_: self.primera())
-        self.rejilla.set_filter_func(lambda f: self.texto in f.busqueda)
-        self.texto = ""
+        k = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        k.connect("key-pressed", self.tecla)
+        self.add_controller(k)
+
+    def tecla(self, _c, t, *_):
+        if t in (Gdk.KEY_Page_Down, Gdk.KEY_Page_Up):
+            self.carril.ir(self.carril.pagina + (1 if t == Gdk.KEY_Page_Down else -1))
+            return True
+        return False
 
     def rellenar(self):
-        while (h := self.rejilla.get_first_child()):
-            self.rejilla.remove(h)
-        for ident, info in sorted(self.app.catalogo.items(), key=lambda p: p[1].get_display_name().lower()):
+        self.fichas = []
+        for ident, info in sorted(self.app.catalogo.items(), key=lambda p: sin_tildes(p[1].get_display_name())):
             if not info.should_show():
                 continue
-            img = Gtk.Image(pixel_size=52)
+            img = Gtk.Image(pixel_size=54)
             if info.get_icon():
                 img.set_from_gicon(info.get_icon())
             else:
                 img.set_from_icon_name("application-x-executable")
             nombre = info.get_display_name()
-            b = Gtk.Button(child=caja(True, 7, img, Gtk.Label(
-                label=nombre, wrap=True, lines=2, justify=Gtk.Justification.CENTER, max_width_chars=13,
-                ellipsize=Pango.EllipsizeMode.END)))
+            b = Gtk.Button(child=caja(True, 6, img, Gtk.Label(
+                label=nombre, wrap=True, lines=2, justify=Gtk.Justification.CENTER, max_width_chars=12,
+                ellipsize=Pango.EllipsizeMode.END)), tooltip_text=info.get_description() or nombre)
+            b.add_css_class("app")
             b.connect("clicked", lambda _b, i=ident: self.elegir(i))
-            hijo = Gtk.FlowBoxChild(child=b, focusable=False)
-            hijo.ident = ident
-            hijo.busqueda = " ".join([nombre, info.get_description() or "", ident]).lower()
-            self.rejilla.append(hijo)
+            v = Vivo(b, 18, alcance=90)
+            v.set_size_request(self.ANCHO // self.COLUMNAS - 6, self.ALTO // self.FILAS - 4)
+            texto = sin_tildes(" ".join([nombre, info.get_generic_name() or "", ident.split(".")[-1],
+                                         *(info.get_keywords() or [])]))
+            cats = set((info.get_categories() or "").split(";"))
+            self.fichas.append((ident, sin_tildes(nombre), texto, cats, v))
+        self.repartir()
 
-    def filtrar(self):
-        self.texto = self.busca.get_text().strip().lower()
-        self.rejilla.invalidate_filter()
+    def visibles(self):
+        q = sin_tildes(self.busca.get_text().strip())
+        if q:
+            # Primero las que empiezan así, luego las que tienen una palabra que empieza así
+            def nota(f):
+                return 0 if f[1].startswith(q) else 1 if f" {q}" in f" {f[1]}" else 2 if q in f[1] else 3
+            return sorted((f for f in self.fichas if q in f[2]), key=nota)
+        cats = GRUPOS[self.grupo][1]
+        return [f for f in self.fichas if cats is None or f[3] & cats]
+
+    def repartir(self, entrada=True):
+        for f in self.fichas:
+            if f[4].get_parent():
+                f[4].get_parent().remove(f[4])
+        lista = self.visibles()
+        por = self.COLUMNAS * self.FILAS
+        paginas = []
+        for i in range(0, max(1, len(lista)), por):
+            g = Gtk.Grid(column_spacing=6, row_spacing=4, valign=Gtk.Align.START)
+            for n, f in enumerate(lista[i:i + por]):
+                g.attach(f[4], n % self.COLUMNAS, n // self.COLUMNAS, 1, 1)
+            paginas.append(g)
+        self.carril.poner(paginas)
+        self.nada.set_visible(not lista)
+        while (h := self.puntos.get_first_child()):
+            self.puntos.remove(h)
+        for n in range(len(paginas) if len(paginas) > 1 else 0):
+            b = Gtk.Button(tooltip_text=f"Página {n + 1}")
+            b.add_css_class("pag")
+            b.connect("clicked", lambda _b, n=n: self.carril.ir(n))
+            self.puntos.append(b)
+        self.marcar(0, False)
+        for n, b in enumerate(self.b_grupos):
+            (b.add_css_class if n == self.grupo and not self.busca.get_text() else b.remove_css_class)("activo")
+        if entrada and self.abierto:
+            self.cascada(lista[:por])
+
+    def cascada(self, lista, antes=0):
+        for n, f in enumerate(lista):
+            # En diagonal desde la esquina de la que nace el cajón
+            f[4].entrar(antes + (n % self.COLUMNAS + n // self.COLUMNAS) * 22)
+
+    def marcar(self, n, anima=True):
+        h, i = self.puntos.get_first_child(), 0
+        while h:
+            (h.add_css_class if i == n else h.remove_css_class)("activa")
+            h, i = h.get_next_sibling(), i + 1
+        if anima:
+            por = self.COLUMNAS * self.FILAS
+            self.cascada(self.visibles()[n * por:(n + 1) * por])
+
+    def elegir_grupo(self, n):
+        self.grupo = n
+        if self.busca.get_text():
+            self.busca.set_text("")   # al vaciarlo ya se reparte
+        else:
+            self.repartir()
 
     def primera(self):
-        h = self.rejilla.get_first_child()
-        while h:
-            if self.texto in h.busqueda:
-                self.elegir(h.ident)
-                return
-            h = h.get_next_sibling()
+        lista = self.visibles()
+        if lista:
+            self.elegir(lista[0][0])
 
     def elegir(self, ident):
         self.cerrar()
         self.app.abrir(ident)
 
     def al_abrir(self):
+        self.grupo = 0
         self.busca.set_text("")
+        self.repartir(False)
+        self.cascada(self.visibles()[:self.COLUMNAS * self.FILAS], 40)
         self.busca.grab_focus()
 
 
@@ -586,7 +775,7 @@ class Rapidos(Emergente):
             b.add_css_class("ficha")
             b.connect("clicked", lambda _b, k=k: app.cambiar(lambda c: c.update(estilo=k)))
             self.estilos[k] = b
-            fila.append(b)
+            fila.append(Vivo(b))
         self.vol = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 2)
         self.vol.set_hexpand(True)
         self.vol.update_property([Gtk.AccessibleProperty.LABEL], ["Volumen"])
@@ -601,7 +790,7 @@ class Rapidos(Emergente):
         self.redes = caja(True, 2)
         rejilla = Gtk.Grid(column_spacing=6, row_spacing=6, column_homogeneous=True)
         for i, b in enumerate((self.wifi, self.bt, self.claro, self.temp)):
-            rejilla.attach(b, i % 2, i // 2, 1, 1)
+            rejilla.attach(Vivo(b), i % 2, i // 2, 1, 1)
 
         def hacer(*orden):
             return lambda: (self.cerrar(), lanzar(*orden))
@@ -613,14 +802,21 @@ class Rapidos(Emergente):
                 ("system-shutdown-symbolic", "Apagar", ("systemctl", "poweroff"))):
             b = boton(icono, None, hacer(*orden), ayuda, ("ficha",))
             b.get_child().set_halign(Gtk.Align.CENTER)
-            pie.append(b)
+            pie.append(Vivo(b))
         juego = boton("input-gaming-symbolic", "Modo juego", hacer("vidra-modo", "juego"), clases=("ficha", "activo"), tam=22)
         juego.get_child().set_halign(Gtk.Align.CENTER)
-        panel = caja(True, 14, juego, fila, caja(False, 8, Gtk.Image(icon_name="audio-volume-high-symbolic"), self.vol),
-                     rejilla, self.redes, pie, clases=("panel", "grande"))
+        panel = caja(True, 14, Vivo(juego, 18, alcance=120), fila, caja(False, 8, Gtk.Image(icon_name="audio-volume-high-symbolic"), self.vol),
+                     rejilla, self.redes, pie)
         panel.set_size_request(380, -1)
-        super().__init__(app, "vidra-rapidos", panel, Gtk.Align.END, Gtk.Align.START, 8)
-        panel.set_margin_top(58)
+        super().__init__(app, "vidra-rapidos", panel, lambda: app.barra.b_estado, Gtk.Align.END)
+        self.piezas = []
+
+        def juntar(w):
+            h = w.get_first_child()
+            while h:
+                (self.piezas.append if isinstance(h, Vivo) else juntar)(h)
+                h = h.get_next_sibling()
+        juntar(panel)
 
     def aplicar(self, conf):
         for k, b in self.estilos.items():
@@ -629,6 +825,11 @@ class Rapidos(Emergente):
             (b.add_css_class if si else b.remove_css_class)("activo")
 
     def al_abrir(self):
+        for n, v in enumerate(self.piezas):
+            v.entrar(30 + n * 14)
+        self.leer_estado()
+
+    def leer_estado(self):
         def leer():
             return (leer_volumen(), (salida("nmcli", "radio", "wifi") or "").strip() == "enabled",
                     "Powered: yes" in (salida("bluetoothctl", "show") or ""),
@@ -692,11 +893,11 @@ class Rapidos(Emergente):
 
     def alternar_wifi(self):
         si = not self.wifi.has_css_class("activo")
-        en_hilo(lambda: salida("nmcli", "radio", "wifi", "on" if si else "off"), lambda _r: self.al_abrir())
+        en_hilo(lambda: salida("nmcli", "radio", "wifi", "on" if si else "off"), lambda _r: self.leer_estado())
 
     def alternar_bt(self):
         si = not self.bt.has_css_class("activo")
-        en_hilo(lambda: salida("bluetoothctl", "power", "on" if si else "off"), lambda _r: self.al_abrir())
+        en_hilo(lambda: salida("bluetoothctl", "power", "on" if si else "off"), lambda _r: self.leer_estado())
 
 
 AVISOS_XML = """<node><interface name="org.freedesktop.Notifications">
@@ -713,8 +914,9 @@ AVISOS_XML = """<node><interface name="org.freedesktop.Notifications">
 
 class Avisos(Ventana):
     def __init__(self, app):
-        super().__init__(app, "vidra-avisos", Capa.Layer.OVERLAY, (Capa.Edge.TOP, Capa.Edge.RIGHT), 8)
-        self.lista = caja(True)
+        super().__init__(app, "vidra-avisos", Capa.Layer.OVERLAY, (Capa.Edge.TOP, Capa.Edge.RIGHT), 0)
+        # Sitio alrededor para que puedan pasarse un poco al llegar
+        self.lista = caja(True, margin_top=10, margin_end=8, margin_start=24, margin_bottom=14)
         self.set_child(self.lista)
         self.puestos = {}
         self.ultimo = 0
@@ -772,15 +974,19 @@ class Avisos(Ventana):
             textos.append(botones)
         c = caja(False, 12, img, textos, clases=("panel", "aviso"))
         c.set_size_request(340, -1)
+        vivo = PanelVivo(c)
+        vivo.set_margin_bottom(10)
         g = Gtk.GestureClick()
         g.connect("released", lambda *_: self.accion(n, "default") if any(k == "default" for k, _ in pares)
                   else self.quitar(n, 2))
         c.add_controller(g)
-        self.puestos[n] = c
-        self.lista.append(c)
+        self.puestos[n] = vivo
+        self.lista.append(vivo)
         self.present()
+        # Sale de una píldora en la esquina, bajo los iconos de estado
+        vivo.abrir((270, -24, 90, 20))
         if ms != 0:
-            GLib.timeout_add(ms if ms > 0 else 5500, lambda: self.puestos.get(n) is c and self.quitar(n, 1))
+            GLib.timeout_add(ms if ms > 0 else 5500, lambda: self.puestos.get(n) is vivo and self.quitar(n, 1))
         return n
 
     def accion(self, n, clave):
@@ -792,13 +998,18 @@ class Avisos(Ventana):
     def quitar(self, n, motivo):
         c = self.puestos.pop(n, None)
         if c:
-            self.lista.remove(c)
-            self.set_default_size(-1, -1)
+            def fuera():
+                self.lista.remove(c)
+                self.set_default_size(-1, -1)
+                if not self.lista.get_first_child():
+                    self.set_visible(False)
+            if motivo is None:
+                fuera()
+            else:
+                c.cerrar(fuera)
             if self.bus and motivo:
                 self.bus.emit_signal(None, "/org/freedesktop/Notifications", "org.freedesktop.Notifications",
                                      "NotificationClosed", GLib.Variant("(uu)", (n, motivo)))
-        if not self.puestos:
-            self.set_visible(False)
         return False
 
 
@@ -900,7 +1111,20 @@ class Shell(Gtk.Application):
         nucleo.guardar(conf)
 
     def aplicar(self):
+        p, e = nucleo.paleta(self.conf), self.conf["estilos"][self.conf["estilo"]]
+        Aspecto.estilo = self.conf["estilo"]
+        Aspecto.fuerza = e["expresividad"] / 100
+        Aspecto.panel = (*p["panel"], p["alfa"])
+        Aspecto.radio, Aspecto.acento = p["radio"] + 4, p["acento"]
+        Aspecto.luz = nucleo.color_luz(self.conf)
+        Aspecto.luz_toque = e.get("luz_toque", 100) / 100
+        Aspecto.quieto = not Gtk.Settings.get_default().get_property("gtk-enable-animations")
         self.estilo.load_from_string(nucleo.css(self.conf))
+        for v in (self.menu, self.rapidos):
+            if v.abierto:
+                # Al cambiar de estética con el panel abierto, llega con el gesto de la nueva
+                v.vivo.fis.posar()
+                v.vivo.mover()
         nucleo.aplicar_wayfire(self.conf)
         aj = Gio.Settings.new("org.gnome.desktop.interface")
         aj.set_string("color-scheme", "prefer-light" if self.conf["comun"]["claro"] else "prefer-dark")

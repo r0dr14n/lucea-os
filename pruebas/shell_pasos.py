@@ -95,6 +95,40 @@ print("ventanas", [[x["app-id"], x["geometry"], x["tiled-edges"]] for x in v])
 foto("abierta", .5)
 for x in v:
     c.pedir("window-rules/close-view", id=x["id"])
+def clic(x, y):
+    raton(x, y)
+    time.sleep(.15)
+    c.pedir("stipc/feed_button", combo="BTN_LEFT", mode="full")
+
+
+for est in ("liquido", "blur", "material"):
+    poner(estilo=est)
+    time.sleep(1.5)
+    clic(50, 27)
+    for k in range(5):
+        foto(f"cajon-{est}-abre{k}", .01)
+    foto(f"cajon-{est}", 1)
+    raton(120, 300)
+    time.sleep(.2)
+    c.pedir("stipc/feed_button", combo="BTN_LEFT", mode="press")
+    foto(f"cajon-{est}-pulsa", .1)
+    c.pedir("stipc/feed_button", combo="BTN_LEFT", mode="release")
+    time.sleep(3)
+    clic(50, 27)
+    time.sleep(1.2)
+    clic(ANCHO - 30, ALTO - 200)
+    for k in range(3):
+        foto(f"cajon-{est}-cierra{k}", .01)
+    clic(ANCHO - 40, 27)
+    for k in range(2):
+        foto(f"rapidos-{est}-abre{k}", .02)
+    foto(f"rapidos-{est}", 1)
+    clic(200, ALTO - 200)
+    time.sleep(1)
+    for x in c.ventanas():
+        c.pedir("window-rules/close-view", id=x["id"])
+poner(estilo="liquido")
+time.sleep(2)
 subprocess.Popen(["shelly-ui"], stdout=subprocess.DEVNULL)
 foto("tienda", 14)
 print("tienda", [[x["app-id"], x["title"], x["geometry"]] for x in c.ventanas()])
@@ -107,14 +141,7 @@ foto("ventana", 6)
 print("editor", [[x["app-id"], x["geometry"], x["tiled-edges"]] for x in c.ventanas()])
 for est in ("liquido", "blur", "material"):
     poner(estilo=est)
-    foto(est, 2.5)
-    subprocess.run(["vidra-shell", "menu"], check=False, timeout=15)
-    foto(est + "-menu", 2)
-    subprocess.run(["vidra-shell", "menu"], check=False, timeout=15)
-    subprocess.run(["vidra-shell", "rapidos"], check=False, timeout=15)
-    foto(est + "-rapidos", 2)
-    subprocess.run(["vidra-shell", "rapidos"], check=False, timeout=15)
-    time.sleep(1)
+    time.sleep(2)
     # Minimizar a cámara lenta para ver la animación a medias
     v = c.ventanas()
     if v:
