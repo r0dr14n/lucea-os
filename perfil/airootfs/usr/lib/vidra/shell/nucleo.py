@@ -299,11 +299,11 @@ def degradado(conf):
     else:
         base = (color_del_fondo(conf["comun"]["fondo"]) if e["deg_color"] == "fondo" else None) or p["acento"]
         colores = [mezcla(tinte, base, .5), base, base]
-    detras = (0, 0, 0) if claro else (255, 255, 255)   # el fondo que peor se lo pone al texto
+    fondos = ((0, 0, 0), (128, 128, 128), (255, 255, 255))
 
     def lectura(c, a):
-        return contraste(p["texto"], mezcla(detras, c, a))
-    antes = lectura(p["panel"], p["alfa"])
+        return [contraste(p["texto"], mezcla(d, c, a)) for d in fondos]
+    antes = [min(4.5, x) for x in lectura(p["panel"], p["alfa"])]
     sal = []
     for i in range(9):          # nueve paradas: el cambio se ve continuo, sin escalones
         u = i / 8
@@ -313,8 +313,10 @@ def degradado(conf):
         propio = e["deg_color"] in ("galaxy", "propio")
         luz = (.86 - .08 * u) if claro else (.42 - (.12 if propio else .26) * u)
         c = mezcla(p["panel"], tono(c, luz), min(1, f * 1.15))
+        while contraste(p["texto"], c) < 4.6:       # que se lea aunque el panel sea opaco
+            c = mezcla(c, p["panel"], .08)
         a = min(1, p["alfa"] + (1 - p["alfa"]) * f * (.06 + .56 * u ** 1.4))
-        while a < 1 and lectura(c, a) < antes:
+        while a < 1 and any(x < y for x, y in zip(lectura(c, a), antes)):
             a = min(1, a + .01)
         sal.append((u, c, a))
     return sal
