@@ -18,6 +18,7 @@ import gi  # noqa: E402  pylint: disable=wrong-import-position
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
 gi.require_version("Gtk4LayerShell", "1.0")
+import cairo  # noqa: E402
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 from gi.repository import Gtk4LayerShell as Capa  # noqa: E402
 
@@ -240,30 +241,158 @@ def leer_temperaturas():
     return "  ".join(partes)
 
 
+class Borde(Ventana):
+    """Tira invisible en el canto de la pantalla: al tocarla con el ratón aparece el dock."""
+
+    def __init__(self, app, al_entrar, al_salir):
+        super().__init__(app, "borde-dock")
+        Capa.set_exclusive_zone(self, -1)
+        self.set_child(Gtk.Box())
+        m = Gtk.EventControllerMotion()
+        m.connect("enter", lambda *_: al_entrar())
+        m.connect("leave", lambda *_: al_salir())
+        self.add_controller(m)
+
+    def colocar(self, lado):
+        contrario = {Capa.Edge.BOTTOM: Capa.Edge.TOP, Capa.Edge.LEFT: Capa.Edge.RIGHT, Capa.Edge.RIGHT: Capa.Edge.LEFT}[lado]
+        for i in range(4):
+            Capa.set_anchor(self, Capa.Edge(i), Capa.Edge(i) != contrario)
+        fino = (-1, 2) if lado == Capa.Edge.BOTTOM else (2, -1)
+        self.get_child().set_size_request(*fino)
+        self.set_default_size(*fino)
+
+
 class Dock(Ventana):
+    MARGEN = 8   # separación con el canto de la pantalla
+
     def __init__(self, app):
-        super().__init__(app, "vidra-dock", reservar=True)
+        super().__init__(app, "vidra-dock")
         self.app = app
         self.panel = caja(clases=("panel", "dock"), sep=2)
         self.set_child(self.panel)
         self.botones = {}
+        self.abriendo = {}      # icono -> temporizador que lo para si la aplicación no llega a abrirse
         self.firma = None
         self.lado = None
+        self.oculto = False
+        self.dentro = {"dock": False, "borde": False}
+        self.menus = 0
+        self.espera = 0
+        self.borde = Borde(app, lambda: self.raton("borde", True), lambda: self.raton("borde", False))
+        m = Gtk.EventControllerMotion()
+        m.connect("enter", lambda *_: self.raton("dock", True))
+        m.connect("leave", lambda *_: self.raton("dock", False))
+        self.add_controller(m)
+        self.connect("realize", lambda *_: self.get_surface().connect("layout", lambda *_: GLib.idle_add(self.zona)))
 
     def aplicar(self, conf):
         lado = {"abajo": Capa.Edge.BOTTOM, "izquierda": Capa.Edge.LEFT, "derecha": Capa.Edge.RIGHT}[conf["comun"]["dock"]]
         self.lado = conf["comun"]["dock"]
         for i in range(4):
-            b = Capa.Edge(i)
-            Capa.set_anchor(self, b, b == lado)
-            Capa.set_margin(self, b, 8 if b == lado else 0)
+            Capa.set_anchor(self, Capa.Edge(i), Capa.Edge(i) == lado)
         self.panel.set_orientation(Gtk.Orientation.HORIZONTAL if lado == Capa.Edge.BOTTOM else Gtk.Orientation.VERTICAL)
-        if conf["comun"]["ocultar_dock"]:
-            Capa.set_exclusive_zone(self, 0)
-        else:
-            Capa.auto_exclusive_zone_enable(self)
+        # Hueco invisible hacia dentro, para que los iconos puedan saltar sin cortarse
+        aire = round(conf["comun"]["tam_iconos"] * .6)
+        for nombre, valor in (("bottom", self.MARGEN if self.lado == "abajo" else 0), ("top", aire if self.lado == "abajo" else 0),
+                              ("start", {"izquierda": self.MARGEN, "derecha": aire}.get(self.lado, 0)),
+                              ("end", {"derecha": self.MARGEN, "izquierda": aire}.get(self.lado, 0))):
+            getattr(self.panel, f"set_margin_{nombre}")(valor)
         self.firma = None
         self.actualizar()
+        self.borde.colocar(lado)
+        self.borde.set_visible(conf["comun"]["dock_auto"])
+        if conf["comun"]["dock_auto"]:
+            Capa.set_exclusive_zone(self, 0)
+            # Se enseña un momento, así se ve el cambio al ajustarlo
+            self.asomar(2200)
+        else:
+            alto = self.panel.measure(Gtk.Orientation.VERTICAL if self.lado == "abajo" else Gtk.Orientation.HORIZONTAL, -1)[1]
+            Capa.set_exclusive_zone(self, max(1, alto - aire))
+            self.mostrar()
+
+    # --- ocultar y mostrar
+    def raton(self, donde, dentro):
+        self.dentro[donde] = dentro
+        if dentro:
+            self.mostrar()
+        else:
+            self.esconder_en(380)
+
+    def mostrar(self):
+        self.parar_espera()
+        self.oculto = False
+        self.panel.remove_css_class("oculto")
+        self.zona()
+
+    def esconder_en(self, ms):
+        self.parar_espera()
+        if self.app.conf["comun"]["dock_auto"]:
+            self.espera = GLib.timeout_add(ms, self.esconder)
+
+    def parar_espera(self):
+        if self.espera:
+            GLib.source_remove(self.espera)
+            self.espera = 0
+
+    def esconder(self):
+        self.espera = 0
+        if self.app.conf["comun"]["dock_auto"] and not (any(self.dentro.values()) or self.menus or self.abriendo):
+            self.oculto = True
+            self.panel.add_css_class("oculto")
+            self.zona()
+        return False
+
+    def asomar(self, ms):
+        """Lo enseña un rato aunque el ratón no esté encima."""
+        self.mostrar()
+        self.esconder_en(ms)
+
+    def zona(self):
+        """Solo el panel recibe el ratón: el hueco de los saltos, y el dock escondido, dejan pasar los clics."""
+        s = self.get_surface()
+        w, h = self.get_width(), self.get_height()
+        if not s or not w:
+            return False
+        if self.oculto:
+            z = cairo.Region()
+        else:
+            aire = self.panel.get_margin_top() if self.lado == "abajo" else 0
+            x = self.panel.get_margin_start() if self.lado == "derecha" else 0
+            ancho = w - x - (self.panel.get_margin_end() if self.lado == "izquierda" else 0)
+            z = cairo.Region(cairo.RectangleInt(x, aire, max(1, ancho), max(1, h - aire)))
+        s.set_input_region(z)
+        return False
+
+    # --- iconos
+    def anunciar(self, ident):
+        """Anima el icono hasta que se abra la ventana, o ocho segundos como mucho."""
+        if ident not in self.botones:
+            return
+        self.llegada(ident)
+        self.botones[ident][2].add_css_class("abriendo")
+        self.abriendo[ident] = GLib.timeout_add(8000, lambda: self.llegada(ident, True))
+        self.mostrar()
+
+    def llegada(self, ident, caducado=False):
+        temporizador = self.abriendo.pop(ident, 0)
+        if temporizador:
+            if not caducado:
+                GLib.source_remove(temporizador)
+            if ident in self.botones:
+                self.botones[ident][2].remove_css_class("abriendo")
+            self.esconder_en(450)
+        return False
+
+    def toque(self, ident):
+        icono = self.botones[ident][2]
+        icono.remove_css_class("toque")
+        GLib.idle_add(lambda: icono.add_css_class("toque"))
+        GLib.timeout_add(1600, lambda: icono.remove_css_class("toque"))
+
+    def abierta(self):
+        """Se acaba de abrir una ventana: el dock se aparta aunque el ratón siga encima."""
+        self.dentro = {"dock": False, "borde": False}
+        self.esconder_en(450)
 
     def actualizar(self):
         conf = self.app.conf["comun"]
@@ -280,9 +409,11 @@ class Dock(Ventana):
             self.botones = {}
             for i in orden:
                 self.panel.append(self.crear(i, conf["tam_iconos"]))
+                if i in self.abriendo:
+                    self.botones[i][2].add_css_class("abriendo")
             # Al quitar iconos, la ventana no encoge sola
             self.set_default_size(-1, -1)
-        for i, (b, punto) in self.botones.items():
+        for i, (_b, punto, _icono) in self.botones.items():
             vs = grupos.get(i, [])
             (punto.add_css_class if vs else punto.remove_css_class)("abierta")
             (punto.add_css_class if any(v["activated"] for v in vs) else punto.remove_css_class)("foco")
@@ -291,6 +422,7 @@ class Dock(Ventana):
     def crear(self, ident, tam):
         info = self.app.catalogo.get(ident)
         img = Gtk.Image(pixel_size=tam)
+        img.add_css_class("icono")
         if info and info.get_icon():
             img.set_from_gicon(info.get_icon())
         else:
@@ -298,7 +430,7 @@ class Dock(Ventana):
         nombre = info.get_display_name() if info else ident
         punto = Gtk.Box(halign=Gtk.Align.CENTER)
         punto.add_css_class("punto")
-        b = Gtk.Button(child=caja(True, 3, img, punto), tooltip_text=nombre)
+        b = Gtk.Button(child=caja(True, 3, img, punto, clases=("cascada",)), tooltip_text=nombre)
         b.update_property([Gtk.AccessibleProperty.LABEL], [nombre])
         b.connect("clicked", lambda *_: self.pulsar(ident))
         g = Gtk.GestureClick(button=3)
@@ -307,7 +439,7 @@ class Dock(Ventana):
         medio = Gtk.GestureClick(button=2)
         medio.connect("pressed", lambda *_: self.app.abrir(ident))
         b.add_controller(medio)
-        self.botones[ident] = (b, punto)
+        self.botones[ident] = (b, punto, img)
         return b
 
     def del_grupo(self, ident):
@@ -318,6 +450,7 @@ class Dock(Ventana):
         if not vs:
             self.app.abrir(ident)
             return
+        self.toque(ident)
         activa = next((v for v in vs if v["activated"] and not v["minimized"]), None)
         if activa and len(vs) == 1:
             self.app.orden("wm-actions/set-minimized", view_id=activa["id"], state=True)
@@ -351,20 +484,30 @@ class Dock(Ventana):
             x.connect("clicked", lambda _b, f=f: hacer(f))
             c.append(x)
         pop.set_child(c)
-        pop.connect("closed", lambda p: GLib.idle_add(p.unparent))
+
+        def cerrado(p):
+            self.menus = 0
+            GLib.idle_add(p.unparent)
+            self.esconder_en(380)
+        pop.connect("closed", cerrado)
+        self.menus = 1
         pop.popup()
 
     def destinos(self):
         """Dice a Wayfire dónde está el icono de cada ventana, para que el genio apunte bien."""
         propia = next((v for v in self.app.paneles if v.get("app-id") == "vidra-dock"), None)
         if propia:
-            g = propia["geometry"]
-            for ident, (b, _p) in self.botones.items():
-                ok, r = b.compute_bounds(self)
+            # Se cuenta desde el sitio del panel a la vista, aunque ahora esté escondido o moviéndose
+            g, pw, ph = propia["geometry"], self.panel.get_width(), self.panel.get_height()
+            px = {"abajo": g["x"] + (g["width"] - pw) / 2, "izquierda": g["x"] + self.MARGEN,
+                  "derecha": g["x"] + g["width"] - self.MARGEN - pw}[self.lado]
+            py = g["y"] + (g["height"] - self.MARGEN - ph if self.lado == "abajo" else (g["height"] - ph) / 2)
+            for ident, (b, _punto, _icono) in self.botones.items():
+                ok, r = b.compute_bounds(self.panel)
                 if ok:
                     for v in self.del_grupo(ident):
-                        self.app.orden("vidra/destino", id=v["id"], x=round(g["x"] + r.get_x()),
-                                       y=round(g["y"] + r.get_y()), width=round(r.get_width()),
+                        self.app.orden("vidra/destino", id=v["id"], x=round(px + r.get_x()),
+                                       y=round(py + r.get_y()), width=round(r.get_width()),
                                        height=round(r.get_height()))
         return False
 
@@ -661,6 +804,7 @@ class Shell(Gtk.Application):
         self.conf = nucleo.cargar()
         self.catalogo, self.ventanas, self.paneles = {}, [], []
         self.listo = False
+        self.vistas, self.minimizadas = set(), set()
         self.wf = None
         self.cerrojo = threading.Lock()
 
@@ -782,9 +926,11 @@ class Shell(Gtk.Application):
     def abrir(self, ident):
         info = self.catalogo.get(ident)
         if info:
+            self.dock.anunciar(ident)
             try:
                 info.launch([], Gdk.Display.get_default().get_app_launch_context())
             except GLib.Error as e:
+                self.dock.llegada(ident)
                 self.avisos.poner("No se pudo abrir", f"{info.get_display_name()}: {e.message}", "dialog-error-symbolic")
 
     # --- Wayfire
@@ -813,7 +959,18 @@ class Shell(Gtk.Application):
             self.paneles = [v for v in r if v.get("role") != "toplevel"]
             activa = next((v for v in self.ventanas if v["activated"] and not v["minimized"]), None)
             self.barra.titulo.set_text(activa["title"] if activa else "")
+            nuevas = [v for v in self.ventanas if v["id"] not in self.vistas]
+            minimizadas = {v["id"] for v in self.ventanas if v["minimized"]}
             self.dock.actualizar()
+            if nuevas:
+                for v in nuevas:
+                    self.dock.llegada(self.id_de(v["app-id"]))
+                self.dock.abierta()
+            elif minimizadas != self.minimizadas:
+                # Al minimizar o restaurar se asoma, para que se vea a dónde va la ventana
+                self.dock.asomar(1100)
+            self.vistas = {v["id"] for v in self.ventanas}
+            self.minimizadas = minimizadas
         return True
 
     def escuchar(self):

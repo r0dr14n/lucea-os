@@ -25,6 +25,13 @@ ANIMACIONES = {
     "ninguna": ("Ninguna", "none"),
 }
 # El genio necesita un icono de destino: solo tiene sentido al minimizar
+# Cómo aparece el dock al bajar el ratón
+DOCK_ANIM = {"muelle": "Muelle", "deslizar": "Deslizar", "gota": "Gota", "zoom": "Zoom",
+             "cascada": "Cascada", "desvanecer": "Desvanecer", "ninguna": "Ninguna"}
+# Qué hace el icono al pulsarlo, hasta que se abre la aplicación
+ICONO_ANIM = {"rebote": "Rebote", "gelatina": "Gelatina", "pulso": "Pulso", "giro": "Giro",
+              "destello": "Destello", "balanceo": "Balanceo", "ninguna": "Ninguna"}
+VENTANAS = {"maximizada": "Maximizadas", "completa": "A pantalla completa, sin barra", "normal": "En su tamaño normal"}
 ANIM_ABRIR = [a for a in ANIMACIONES if a != "genio"]
 
 DEFECTO = {
@@ -33,7 +40,8 @@ DEFECTO = {
     "comun": {
         "dock": "abajo",
         "tam_iconos": 48,
-        "ocultar_dock": False,
+        "dock_auto": True,
+        "ventanas": "maximizada",
         "fijadas": ["vidra-modo-juego", "steam", "firefox", "org.gnome.Nautilus",
                     "org.gnome.Console", "vidra-ajustes"],
         "fondo": "/usr/share/backgrounds/vidra/cristal.jpg",
@@ -43,16 +51,19 @@ DEFECTO = {
     "estilos": {
         "liquido": {
             "transparencia": 78, "tinte": "#cfeaf5", "grosor": 100, "desenfoque": 22, "gelatina": True,
-            "abrir": "muelle", "cerrar": "zoom", "minimizar": "genio", "velocidad": 100, "rebote": 45,
+            "abrir": "muelle", "cerrar": "zoom", "minimizar": "genio",
+            "dock": "muelle", "icono": "rebote", "velocidad": 100, "rebote": 45,
         },
         "blur": {
             "transparencia": 45, "tinte": "#3a404c", "desenfoque": 60, "luz": "#b9a2ff", "luz_borde": 55,
             "gelatina": False,
-            "abrir": "zoom", "cerrar": "zoom", "minimizar": "zoom", "velocidad": 100, "rebote": 45,
+            "abrir": "zoom", "cerrar": "zoom", "minimizar": "zoom",
+            "dock": "zoom", "icono": "pulso", "velocidad": 100, "rebote": 45,
         },
         "material": {
             "color": "fondo", "tinte": "#4f8f9f", "redondez": 60, "gelatina": False,
             "abrir": "desvanecer", "cerrar": "desvanecer", "minimizar": "desvanecer",
+            "dock": "deslizar", "icono": "destello",
             "velocidad": 100, "rebote": 45,
         },
     },
@@ -94,6 +105,8 @@ def validar(conf):
     c = conf["comun"]
     if c["dock"] not in ("abajo", "izquierda", "derecha"):
         c["dock"] = "abajo"
+    if c["ventanas"] not in VENTANAS:
+        c["ventanas"] = "maximizada"
     c["tam_iconos"] = min(96, max(28, int(c["tam_iconos"])))
     c["fijadas"] = [x for x in c["fijadas"] if isinstance(x, str)]
     for nombre, e in conf["estilos"].items():
@@ -110,6 +123,9 @@ def validar(conf):
                 e[clave] = base[clave]
         for clave in ("abrir", "cerrar", "minimizar"):
             validas = ANIMACIONES if clave == "minimizar" else ANIM_ABRIR
+            if e[clave] not in validas:
+                e[clave] = base[clave]
+        for clave, validas in (("dock", DOCK_ANIM), ("icono", ICONO_ANIM)):
             if e[clave] not in validas:
                 e[clave] = base[clave]
     return conf
@@ -270,7 +286,9 @@ window.vidra {{ background: transparent; color: {t}; font-family: "Adwaita Sans"
 .panel button.activo {{ background-color: {a}; color: {rgba(p['sobre'], 1)}; }}
 .panel button.activo label, .panel button.activo image {{ color: {rgba(p['sobre'], 1)}; text-shadow: none; }}
 .dock button {{ padding: 5px; }}
-.dock button:hover {{ transform: scale(1.12); background: transparent; }}
+.panel.dock button:hover, .panel.dock button:active {{ transform: none; background: transparent; }}
+.dock button .icono {{ transition: transform 220ms cubic-bezier(.34,1.6,.5,1); }}
+.dock button:hover .icono {{ transform: scale(1.12); }}
 .dock .punto {{ min-width: 5px; min-height: 5px; border-radius: 3px; background-color: transparent; }}
 .dock .punto.abierta {{ background-color: {rgba(p['texto'], .65)}; }}
 .dock .punto.foco {{ background-color: {a}; min-width: 14px; }}
@@ -286,7 +304,62 @@ window.vidra {{ background: transparent; color: {t}; font-family: "Adwaita Sans"
 .panel flowboxchild {{ padding: 0; background: transparent; }}
 .panel scrolledwindow, .panel list, .panel row {{ background: transparent; }}
 .aviso {{ padding: 13px 15px; margin-bottom: 10px; }}
+""" + css_dock(conf)
+
+
+def css_dock(conf):
+    """Movimientos del dock y de sus iconos. El sentido depende del lado en el que esté."""
+    e = conf["estilos"][conf["estilo"]]
+    c = conf["comun"]
+    v = e["velocidad"]
+    lejos = c["tam_iconos"] + 60
+
+    def mover(px):
+        """Desplazamiento hacia fuera de la pantalla (px > 0) o hacia dentro (px < 0)."""
+        return {"abajo": f"translateY({px:.0f}px)", "izquierda": f"translateX({-px:.0f}px)",
+                "derecha": f"translateX({px:.0f}px)"}[c["dock"]]
+    rebote = f"cubic-bezier(.3,{1 + e['rebote'] / 100 * 1.2:.2f},.5,1)"
+    suave = "cubic-bezier(.2,.8,.2,1)"
+    oculto, curva, ms = {
+        "muelle": (f"transform: {mover(lejos)};", rebote, 420),
+        "deslizar": (f"transform: {mover(lejos)};", suave, 280),
+        "gota": (f"transform: {mover(lejos)} scale(.35,1.5); opacity: .4;", rebote, 460),
+        "zoom": (f"transform: {mover(lejos * .45)} scale(.4); opacity: 0;", suave, 260),
+        "cascada": ("opacity: 0;", suave, 200),
+        "desvanecer": ("opacity: 0;", "ease-out", 240),
+        "ninguna": ("opacity: 0;", "linear", 0),
+    }[e["dock"]]
+    ms = round(ms * 100 / v)
+    s = f"""
+.panel.dock {{ transition: transform {ms}ms {curva}, opacity {round(ms * .7)}ms ease-out; }}
+.panel.dock.oculto {{ {oculto} transition: transform {round(ms * .65)}ms ease-in, opacity {round(ms * .6)}ms ease-in; }}
 """
+    if e["dock"] == "cascada":
+        s += f".dock .cascada {{ transition: transform {_ms(380, v)}ms {rebote}; }}\n"
+        s += f".dock.oculto .cascada {{ transform: {mover(lejos)}; transition: transform {_ms(160, v)}ms ease-in; }}\n"
+        s += "".join(f".dock button:nth-child({i + 1}) .cascada {{ transition-delay: {round(i * 4500 / v)}ms; }}\n"
+                     for i in range(1, 16))
+        s += ".dock.oculto button .cascada { transition-delay: 0ms; }\n"
+    cuadros, ms, ritmo = {
+        "rebote": (f"0% {{ transform: none; animation-timing-function: cubic-bezier(.2,.7,.4,1); }}"
+                   f" 45% {{ transform: {mover(-c['tam_iconos'] * .5)}; animation-timing-function: cubic-bezier(.6,0,.8,.4); }}"
+                   " 90% { transform: none; } 100% { transform: none; }", 620, "ease"),
+        "gelatina": ("0% { transform: none; } 20% { transform: scale(1.22,.78); } 42% { transform: scale(.84,1.2); }"
+                     " 62% { transform: scale(1.1,.92); } 80% { transform: scale(.97,1.04); } 100% { transform: none; }", 700, "ease-in-out"),
+        "pulso": ("0% { transform: none; opacity: 1; } 50% { transform: scale(1.2); opacity: .75; } 100% { transform: none; opacity: 1; }",
+                  760, "ease-in-out"),
+        "giro": ("0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); }", 720, "cubic-bezier(.5,0,.3,1)"),
+        "destello": ("0% { filter: brightness(1); transform: none; } 35% { filter: brightness(1.55); transform: scale(1.08); }"
+                     " 100% { filter: brightness(1); transform: none; }", 720, "ease-out"),
+        "balanceo": ("0% { transform: none; } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } 100% { transform: none; }",
+                     560, "ease-in-out"),
+        "ninguna": ("0% { opacity: 1; } 100% { opacity: 1; }", 400, "linear"),
+    }[e["icono"]]
+    # Dos nombres iguales: cambiar de uno a otro reinicia la animación
+    s += f"@keyframes vidra-icono {{ {cuadros} }}\n@keyframes vidra-toque {{ {cuadros} }}\n"
+    s += f".dock .icono.abriendo {{ animation: vidra-icono {_ms(ms, v)}ms {ritmo} infinite; }}\n"
+    s += f".dock .icono.toque {{ animation: vidra-toque {_ms(ms, v)}ms {ritmo} 1; }}\n"
+    return s
 
 
 # ---------------------------------------------------------------- Wayfire
@@ -317,6 +390,7 @@ def wayfire_ini(conf):
     else:
         cristal = {"para": "none", "lente": "0", "ancho": "4", "borde": "0", "luz": color_wf((255, 255, 255))}
         desenfoque = 0
+    cristal["abrir"] = conf["comun"]["ventanas"]
     cristal["muelle"] = f"{_ms(440, v)}ms cubic-bezier 0.34 {rebote:.2f} 0.5 1"
     efecto = {k: ANIMACIONES[e[k]][1] for k in ("abrir", "cerrar", "minimizar")}
     complementos = ("animate autostart command decoration expo fast-switcher foreign-toplevel grid gtk-shell idle "

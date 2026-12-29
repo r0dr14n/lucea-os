@@ -160,6 +160,9 @@ class Ajustes(Adw.PreferencesWindow):
             self.grupo(f"Ventanas en {nombre}", self.lista(e, "abrir", "Al abrir", abrir),
                        self.lista(e, "cerrar", "Al cerrar", abrir), self.lista(e, "minimizar", "Al minimizar y restaurar", todas),
                        nota="Solo cambian en este estilo."),
+            self.grupo("Dock e iconos", self.lista(e, "dock", "Cómo aparece el dock", nucleo.DOCK_ANIM),
+                       self.lista(e, "icono", "Al pulsar un icono", nucleo.ICONO_ANIM),
+                       nota="El dock se asoma al cambiarlo, para que veas cómo queda."),
             self.grupo("Movimiento", self.barra(e, "velocidad", "Velocidad", 25, 300, 5),
                        self.barra(e, "rebote", "Rebote", 0, 100, nota="Para el muelle y la gelatina"),
                        self.interruptor(e, "gelatina", "Ventanas de gelatina", "Se deforman al moverlas")),
@@ -185,8 +188,9 @@ class Ajustes(Adw.PreferencesWindow):
             self.grupo("Fondo", fondo, muestras),
             self.grupo("Dock", self.lista(c, "dock", "Posición", {"abajo": "Abajo", "izquierda": "Izquierda", "derecha": "Derecha"}),
                        self.barra(c, "tam_iconos", "Tamaño de los iconos", 28, 96, 2, " px"),
-                       self.interruptor(c, "ocultar_dock", "Dejar que las ventanas lo tapen"),
+                       self.interruptor(c, "dock_auto", "Esconder automáticamente", "Aparece al llevar el ratón a su borde"),
                        nota="Es igual en los tres estilos."),
+            self.grupo("Ventanas", self.lista(c, "ventanas", "Al abrir una aplicación", nucleo.VENTANAS)),
             self.grupo("Barra", self.interruptor(c, "temperaturas", "Mostrar temperaturas", "Procesador y gráfica NVIDIA")))
 
     def copia(self):
