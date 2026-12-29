@@ -6,6 +6,8 @@ mkdir -p "$ESTADO"
 export XDG_CURRENT_DESKTOP=Vidra:Wayfire XDG_SESSION_DESKTOP=vidra XDG_SESSION_TYPE=wayland
 export QT_QPA_PLATFORM="wayland;xcb" MOZ_ENABLE_WAYLAND=1 ELECTRON_OZONE_PLATFORM_HINT=auto
 export XCURSOR_THEME=Adwaita XCURSOR_SIZE=24
+# Para que lo instalado con Flatpak salga en el menú
+[ -r /etc/profile.d/flatpak.sh ] && . /etc/profile.d/flatpak.sh
 python3 /usr/lib/vidra/shell/preparar.py
 INI="${XDG_CONFIG_HOME:-$HOME/.config}/vidra/wayfire.ini"
 for _ in 1 2; do

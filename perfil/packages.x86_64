@@ -81,6 +81,10 @@ noto-fonts
 noto-fonts-emoji
 adwaita-fonts
 ttf-liberation
+# Tienda de aplicaciones (los paquetes shelly los crea tienda/empaquetar.sh)
+flatpak
+shelly-bin
+shelly-flatpak-backend-bin
 # Juegos
 steam
 gamescope

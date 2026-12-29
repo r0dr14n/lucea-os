@@ -9,8 +9,19 @@ TRABAJO="${TRABAJO:-/var/tmp/vidra-trabajo}"
 pacman -Sy --noconfirm archlinux-keyring
 pacman -Su --noconfirm --needed archiso
 
+echo "== Preparo la tienda de aplicaciones"
+REPO=/var/tmp/vidra-paquetes
+rm -rf "$REPO"
+"$AQUI/tienda/empaquetar.sh" "$REPO"
+repo-add -q "$REPO/vidra-local.db.tar.gz" "$REPO"/*.pkg.tar.*
+
+PERFIL=/var/tmp/vidra-perfil
+rm -rf "$PERFIL"; cp -a "$AQUI/perfil" "$PERFIL"
+# Repositorio solo para montar la ISO: el sistema final no lo lleva
+printf '\n[vidra-local]\nSigLevel = Optional TrustAll\nServer = file://%s\n' "$REPO" >> "$PERFIL/pacman.conf"
+
 echo "== Compruebo que existen todos los paquetes"
-conf=$(mktemp); cp "$AQUI/perfil/pacman.conf" "$conf"
+conf=$(mktemp); cp "$PERFIL/pacman.conf" "$conf"
 bd=$(mktemp -d)
 pacman --config "$conf" --dbpath "$bd" -Sy >/dev/null
 faltan=0
@@ -24,8 +35,6 @@ rm -rf "$bd" "$conf"
 
 echo "== Compilo el complemento de Wayfire"
 pacman -S --noconfirm --needed base-devel wayfire glm yyjson
-PERFIL=/var/tmp/vidra-perfil
-rm -rf "$PERFIL"; cp -a "$AQUI/perfil" "$PERFIL"
 "$AQUI/complemento/compilar.sh" "$PERFIL/airootfs"
 
 rm -rf "$TRABAJO"; mkdir -p "$TRABAJO" "$SALIDA"
