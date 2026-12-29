@@ -1,24 +1,30 @@
 #!/usr/bin/env python3
-"""Crea los tres paquetes de iconos de Vidra OS: Vidra-Liquido, Vidra-Blur y Vidra-Material.
+"""Crea los paquetes de iconos de Vidra OS: Vidra-Liquido, Vidra-Blur, Vidra-Material y Vidra-Puntos.
 
-Uso: generar.py carpeta    (necesita python-shapely, solo para los símbolos)
+Uso: generar.py carpeta    (necesita python-shapely, python-pillow y rsvg-convert)
 
 Las formas y la luz son las de Vidra Launcher:
   Líquido   esquinas continuas, color de cristal, canto con luz y agua en el fondo, como la gota de su icono.
   Blur      la forma de One UI, color vivo con luz Galaxy y símbolos en dos capas, una de ellas esmerilada.
   Material  círculos, flores y galletas de color plano, con el símbolo en el mismo tono.
+Y aparte:
+  Puntos    blanco y negro, lo de detrás hecho con puntos y un solo detalle en rojo.
 """
 import colorsys
+import functools
+import io
 import math
 import os
+import re
 import shutil
+import subprocess
 import sys
 
-from dibujos import APPS, ARCHIVOS, CARPETAS, D
+from dibujos import APPS, ARCHIVOS, CARPETAS, D, ROJO
 import simbolos
 
-ESTILOS = {"liquido": "Vidra-Liquido", "blur": "Vidra-Blur", "material": "Vidra-Material"}
-NOMBRES = {"liquido": "Vidra Líquido", "blur": "Vidra Blur", "material": "Vidra Material"}
+ESTILOS = {"liquido": "Vidra-Liquido", "blur": "Vidra-Blur", "material": "Vidra-Material", "puntos": "Vidra-Puntos"}
+NOMBRES = {"liquido": "Vidra Líquido", "blur": "Vidra Blur", "material": "Vidra Material", "puntos": "Vidra Puntos"}
 
 
 def hx(h, s, l):
@@ -87,6 +93,57 @@ def en_bandeja(dentro):
     return f'<g transform="translate(8 6) scale(1.12)">{dentro}</g>'
 
 
+TINTA, PAPEL, ACENTO = "#1b1b1d", "#f1f1ee", "#ef3329"
+
+
+@functools.lru_cache(None)
+def mascara(dibujo, papeles):
+    """Dónde pinta un dibujo con esas piezas, a cuatro píxeles por unidad."""
+    from PIL import Image
+    d = D[dibujo]
+    for k in "ABH":
+        d = d.replace("{" + k + "}", "#fff" if k in papeles else "none")
+    t = f'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 100 100">{d}</svg>'
+    r = subprocess.run(["rsvg-convert"], input=t.encode(), capture_output=True, check=True)
+    return Image.open(io.BytesIO(r.stdout)).convert("RGBA").getchannel("A")
+
+
+def matriz(dibujo, tinta, fondo, detras, paso=8.2, r=2.75):
+    """El dibujo con su capa de detrás hecha de puntos y su detalle en rojo."""
+    cuerpo = ""
+    for i, pieza in enumerate(re.findall(r"<[^>]+>", D[dibujo])):
+        papel = re.search(r"\{([ABH])\}", pieza)[1]
+        if i in ROJO.get(dibujo, ()):
+            cuerpo += pieza.replace("{" + papel + "}", ACENTO)
+        elif papel != "B":
+            cuerpo += pieza.replace("{" + papel + "}", tinta if papel == "A" else fondo)
+    si, no = mascara(dibujo, "B"), mascara(dibujo, "AH")
+    puntos = ""
+    n = int(100 / paso)
+    for j in range(n + 1):
+        for i in range(n + 1):
+            x, y = 50 + (i - n / 2) * paso, 50 + (j - n / 2) * paso
+            if not (r < x < 100 - r and r < y < 100 - r) or si.getpixel((int(x * 4), int(y * 4))) < 128:
+                continue
+            borde = [(x + (r + 1.1) * math.sin(a), y + (r + 1.1) * math.cos(a)) for a in (k * math.pi / 4 for k in range(8))]
+            if any(no.getpixel((min(399, max(0, int(u * 4))), min(399, max(0, int(v * 4))))) > 90 for u, v in (*borde, (x, y))):
+                continue
+            puntos += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}"/>'
+    return f'<g fill="{detras}">{puntos}</g>{cuerpo}'
+
+
+def degradado_puntos(x0, y0, ancho, alto, color, paso=6.5):
+    """Trama de puntos que crece hacia la esquina de abajo a la derecha."""
+    s = ""
+    for j in range(int(alto / paso)):
+        for i in range(int(ancho / paso)):
+            u = (i * paso / ancho + j * paso / alto) / 2
+            r = 2.3 * max(0, (u - .42) / .5)
+            if r > .45:
+                s += f'<circle cx="{x0 + (i + .5) * paso:.1f}" cy="{y0 + (j + .5) * paso:.1f}" r="{min(2.3, r):.2f}"/>'
+    return f'<g fill="{color}">{s}</g>'
+
+
 def simbolo(dentro, lado, x=50, y=50, mas=""):
     k = lado / 100
     return f'<g transform="translate({x - 50 * k:.2f} {y - 50 * k:.2f}) scale({k:.3f})"{mas}>{dentro}</g>'
@@ -118,6 +175,13 @@ def app(est, dibujo, h, h2, forma):
              f'<path d="{SQUIRCLE}" fill="url(#t)"/><path d="{SQUIRCLE}" fill="url(#l1)"/><path d="{SQUIRCLE}" fill="url(#l2)"/>'
              + simbolo(pintar(dibujo, "#ffffff", "url(#b)", hx((h * 2 + h2) / 3 if abs(h - h2) < 180 else h, .85, .5)), 62))
         return svg(defs, en_bandeja(c))
+    if est == "puntos":
+        f = redondeado(esquina=.31) if forma == "galleta" else CIRCULO
+        # Unos pocos van al revés, en blanco, para que se encuentren de un vistazo
+        tinta, fondo = (TINTA, PAPEL) if forma == "flor" else (PAPEL, TINTA)
+        c = (f'<path d="{f}" fill="{fondo}"/><path d="{f}" transform="translate(.6 .6) scale(.988)" fill="none" stroke="{tinta}" stroke-opacity=".20" stroke-width="1.200"/>'
+             + simbolo(matriz(dibujo, tinta, fondo, "#9a9a97" if fondo == TINTA else "#7e7e7c"), 62))
+        return svg("", en_bandeja(c))
     f = FORMAS[forma]
     tinta = hx(h, .62, .22)
     c = (f'<path d="{f}" fill="{hx(h, .86, .84)}"/>'
@@ -146,6 +210,11 @@ def carpeta(est, dibujo, h, abierta=False):
                 + lineal("d", [(0, hx(h, .95, .72), .97), (1, hx(h + 6, .9, .56), .97)], 0, 36, 0, 90) + radial("l", 90, 92, 62, hx(h + 60, 1, .76), .7))
         c = f'<path d="{CARPETA_FONDO}" fill="url(#f)"/><path d="{frente}" fill="url(#d)"/><path d="{frente}" fill="url(#l)"/>'
         s = ("#ffffff", "#ffffff80", hx(h, .85, .6))
+    elif est == "puntos":
+        c = (f'<path d="{CARPETA_FONDO}" fill="#77777a"/><path d="{frente}" fill="{PAPEL}"/>'
+             + (simbolo(matriz(dibujo, TINTA, PAPEL, "#8a8a88"), 36, 50, 62.5) if dibujo else
+                "" if abierta else degradado_puntos(8, 40, 84, 46, "#b9b9b5") + f'<circle cx="16" cy="48.500" r="3.200" fill="{ACENTO}"/>'))
+        return svg("", en_bandeja(c))
     else:
         defs = ""
         c = f'<path d="{CARPETA_FONDO}" fill="{hx(h, .55, .50)}"/><path d="{frente}" fill="{hx(h, .80, .80)}"/>'
@@ -171,6 +240,9 @@ def archivo(est, dibujo, h):
         c = (f'<path d="{HOJA}" transform="translate(0 2)" fill="#000" fill-opacity=".13"/><path d="{HOJA}" fill="url(#t)"/>'
              f'<path d="{DOBLEZ}" fill="{hx(h, .85, .78)}"/>')
         s = ("url(#s)", hx(h, .85, .82), hx(h, .65, .95))
+    elif est == "puntos":
+        c = f'<path d="{HOJA}" fill="{PAPEL}"/><path d="{DOBLEZ}" fill="{ACENTO if dibujo in ("lineas", "pagina", "hoja") else "#8f8f8c"}"/>'
+        return svg("", en_bandeja(c + simbolo(matriz(dibujo, TINTA, PAPEL, "#8a8a88"), 46, 50, 61)))
     else:
         defs = ""
         c = f'<path d="{HOJA}" fill="{hx(h, .75, .87)}"/><path d="{DOBLEZ}" fill="{hx(h, .55, .62)}"/>'
@@ -180,7 +252,7 @@ def archivo(est, dibujo, h):
 
 def bandeja(est, pieza):
     """Con lo que la shell viste los iconos de las demás aplicaciones: bandeja clara u oscura, forma para recortar y luz de encima."""
-    f = {"liquido": redondeado(), "blur": SQUIRCLE, "material": CIRCULO}[est]
+    f = {"liquido": redondeado(), "blur": SQUIRCLE, "material": CIRCULO, "puntos": CIRCULO}[est]
     if pieza == "forma":
         return svg("", en_bandeja(f'<path d="{f}" fill="#fff"/>'))
     canto = (lineal("canto", [(0, "#fff", 1), (.5, "#fff" if pieza != "bandeja" else "#9fb6c6", .25), (1, "#fff", .8)], 8, 0, 92, 100)
@@ -188,9 +260,9 @@ def bandeja(est, pieza):
     borde = f'<g clip-path="url(#r)"><path d="{f}" fill="none" stroke="url(#canto)" stroke-width="4.400"/></g>'
     if pieza == "luz":
         return svg(canto, en_bandeja(borde)) if est == "liquido" else svg("", "")
-    claros = {"liquido": ("#ffffff", "#d9e8f2"), "blur": ("#ffffff", "#ecedf1"), "material": ("#f1f3f8", "#f1f3f8")}[est]
-    c1, c2 = claros if pieza == "bandeja" else ("#5c6270", "#363a44")
-    sombra = "" if est == "material" else f'<path d="{f}" transform="translate(0 2.500)" fill="#000" fill-opacity=".14"/>'
+    claros = {"liquido": ("#ffffff", "#d9e8f2"), "blur": ("#ffffff", "#ecedf1"), "material": ("#f1f3f8", "#f1f3f8"), "puntos": (PAPEL, PAPEL)}[est]
+    c1, c2 = claros if pieza == "bandeja" else (TINTA, TINTA) if est == "puntos" else ("#5c6270", "#363a44")
+    sombra = "" if est in ("material", "puntos") else f'<path d="{f}" transform="translate(0 2.500)" fill="#000" fill-opacity=".14"/>'
     return svg(lineal("t", [(0, c1, 1), (1, c2, 1)]) + canto, en_bandeja(f'{sombra}<path d="{f}" fill="url(#t)"/>' + (borde if est == "liquido" else "")))
 
 

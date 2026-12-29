@@ -93,7 +93,7 @@ with tempfile.TemporaryDirectory() as t:
     with open(t + "/extra.ini", "w", encoding="utf-8") as f:
         f.write("[input]\nxkb_layout = us\n")
     assert "xkb_layout = us" in nuc.ini_texto(nuc.wayfire_ini(c), t + "/extra.ini")
-serie = {"liquido": "squeezimize", "blur": "zoom", "material": "fade"}
+serie = {"liquido": "squeezimize", "blur": "zoom", "material": "fade", "puntos": "puntos"}
 for est, efecto in serie.items():
     for claro in (False, True):
         for transparencia in (0, 50, 100):
@@ -124,12 +124,28 @@ for claro in (False, True):
                 assert nuc.css(c).count("{") == nuc.css(c).count("}")
 assert not nuc.degradado(nuc.validar({"estilo": "blur"}))
 
+# Todos los estilos tienen todo lo suyo, y cada lista de opciones se corresponde con algo que existe
+for est, e in nuc.DEFECTO["estilos"].items():
+    assert est in nuc.ESTILOS and e["iconos"] == est
+    for clave, validas in (("abrir", nuc.ANIM_ABRIR), ("dock", nuc.DOCK_ANIM), ("icono", nuc.ICONO_ANIM)):
+        assert e[clave] in validas
+        for x in validas:
+            nuc.css(nuc.validar({"estilo": est, "estilos": {est: {clave: x}}}))
+assert set(nuc.DEFECTO["estilos"]) == set(nuc.ESTILOS)
+for claro in (False, True):
+    ruta = nuc.fondo(nuc.validar({"estilo": "puntos", "comun": {"claro": claro}}))
+    assert os.path.exists(AIR + ruta), ruta
+for c in ("#ef3329", "#000000", "#ffffff"):
+    for claro in (False, True):
+        p = nuc.paleta(nuc.validar({"estilo": "puntos", "comun": {"claro": claro}, "estilos": {"puntos": {"acento": c}}}))
+        assert nuc.contraste(p["marca"], p["panel"]) >= 3
+
 # mkarchiso no admite comentarios ni espacios detrás del nombre de un paquete
 with open(os.path.join(os.path.dirname(AIR), "packages.x86_64"), encoding="utf-8") as f:
     for linea in f.read().splitlines():
         assert not linea or linea[0] == "#" or re.fullmatch(r"[a-z0-9@._+-]+", linea), repr(linea)
 
-# Los tres paquetes de iconos: completos, sin enlaces rotos y con todos los que pide la shell
+# Los paquetes de iconos: completos, sin enlaces rotos y con todos los que pide la shell
 import glob  # noqa: E402
 import xml.dom.minidom  # noqa: E402
 usados = set()
@@ -138,7 +154,7 @@ for ruta in glob.glob(AIR + "/usr/lib/vidra/shell/*.py"):
         usados |= set(re.findall(r'"([a-z][a-z-]+-symbolic)"', f.read()))
 usados |= {f"audio-volume-{x}-symbolic" for x in ("low", "medium", "high")}
 listas = []
-for tema in ("Vidra-Liquido", "Vidra-Blur", "Vidra-Material"):
+for tema in ("Vidra-Liquido", "Vidra-Blur", "Vidra-Material", "Vidra-Puntos"):
     base, hay = f"{AIR}/usr/share/icons/{tema}", set()
     assert os.path.exists(base + "/index.theme")
     for ruta in glob.glob(base + "/*/*/*.svg"):
@@ -149,7 +165,7 @@ for tema in ("Vidra-Liquido", "Vidra-Blur", "Vidra-Material"):
     listas.append(hay)
     faltan = {u for u in usados if f"symbolic/status/{u}.svg" not in hay}
     assert not faltan, (tema, faltan)
-assert listas[0] == listas[1] == listas[2] and set(nuc.TEMA_ICONOS) == set(nuc.ICONOS)
+assert all(x == listas[0] for x in listas) and set(nuc.TEMA_ICONOS) == set(nuc.ICONOS)
 
 # Física: cada pulsación se nota, y siempre acaba quieta y en su sitio
 import movimiento as mv  # noqa: E402

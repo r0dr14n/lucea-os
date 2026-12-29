@@ -19,6 +19,9 @@ class Aspecto:
     panel = (20, 40, 50, .3)  # color del panel: r, g, b de 0 a 255 y opacidad
     degradado = ()          # paradas (sitio, color, opacidad) del cristal, o vacío si es liso
     deg_forma = "diagonal"
+    trama = 0.0             # fuerza de los puntos del fondo, en el estilo Puntos
+    marca = (239, 51, 41)
+    texto = (244, 244, 241)
     radio = 24
     acento = (120, 220, 240)
     luz = None              # color fijo de la luz de Blur, o None para la de Galaxy
@@ -168,6 +171,9 @@ class Fisica:
             v = max(-.10, min(.10, self.vp * .0035 * f))
             hundido = (.05 + .13 * f) * self.p * self.mueve
             x, y = v - hundido, -v - hundido
+        elif e == "puntos":
+            # Se hunde recto, como una tecla
+            x = y = -(.03 + .11 * f) * self.p * self.mueve
         else:
             x = (.12 + .32 * f) * .62 * self.p * self.mueve
             y = (.02 + .05 * f) * 2 * self.p * self.mueve
@@ -224,6 +230,16 @@ if Gtk:
         """Fondo de un panel: liso o con su degradado, que se estira con él igual que el de la hoja de estilos."""
         if not Aspecto.degradado:
             s.append_color(color(Aspecto.panel[:3], Aspecto.panel[3] * vis), marco)
+            if Aspecto.trama:
+                p0, p1, p2 = Gsk.ColorStop(), Gsk.ColorStop(), Gsk.ColorStop()
+                fuerza = .30 * Aspecto.trama * vis
+                p0.offset, p0.color = 0, color(Aspecto.texto, fuerza)
+                p1.offset, p1.color = .66, color(Aspecto.texto, fuerza)
+                p2.offset, p2.color = 1, color(Aspecto.texto, 0)
+                pieza = rect(marco.get_x(), marco.get_y(), 8, 8)
+                s.push_repeat(marco, pieza)
+                s.append_radial_gradient(pieza, punto(marco.get_x() + 4, marco.get_y() + 4), 1.2, 1.2, 0, 1, [p0, p1, p2])
+                s.pop()
             return
         paradas = []
         for u, c, a in Aspecto.degradado:
@@ -378,6 +394,18 @@ if Gtk:
                 s.pop()
             s.restore()
 
+        def _matriz(self, s, w, h, x, y, n, resto):
+            """Una matriz de luces: se encienden bajo el dedo y una onda las recorre al soltar."""
+            paso = max(7.0, math.sqrt(w * h / 420))
+            onda = (1 - resto) * math.hypot(w, h) * 1.15 if not self.fis.pulsado else 0.0
+            for j in range(int(h / paso) + 1):
+                for i in range(int(w / paso) + 1):
+                    px, py = (i + .5) * paso, (j + .5) * paso
+                    d = math.hypot(px - x, py - y)
+                    f = n * math.exp(-(d / 26) ** 2) + resto * math.exp(-((d - onda) / 9) ** 2)
+                    if f > .06:
+                        s.append_color(color(Aspecto.marca, min(1.0, f)), rect(px - 1.4, py - 1.4, 2.8, 2.8))
+
         def _luz(self, s, w, h):
             n, resto, cerca = self.fis.cantidad(), self.fis.brillo, self.encima.v
             if not self.brilla or (n <= .01 and resto <= .01 and cerca <= .01):
@@ -397,6 +425,8 @@ if Gtk:
                     mancha(s, zona, self.raton[0], self.raton[1], alcance * 1.15, tinte, min(.9, .34 * cerca * f))
                 mancha(s, zona, x, y, alcance, tinte, min(.95, .55 * f * resto * resto))
                 mancha(s, zona, x, y, alcance, (255, 255, 255), min(.4, .26 * n * f))
+            elif Aspecto.estilo == "puntos":
+                self._matriz(s, w, h, x, y, n, resto)
             else:
                 s.append_color(color(Aspecto.acento, .30 * n), zona)
             s.pop()

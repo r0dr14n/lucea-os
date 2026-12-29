@@ -1,4 +1,4 @@
-# Vidra OS 0.2.4 (imagen de prueba)
+# Vidra OS 0.2.5 (imagen de prueba)
 
 Sistema basado en Arch Linux para usar el PC como consola, con mando, o como ordenador normal con Vidra Shell, un escritorio propio sobre Wayfire.
 Esta versión arranca desde un USB y **no se instala ni toca los discos**. Sirve para saber si el Modo juego funciona en tu PC.
@@ -16,7 +16,7 @@ Si gamescope falla dos veces, pasa solo al modo compatible. Si se queda la panta
 
 ## Vidra Shell
 
-Tres estéticas (**Líquido**, **Blur** y **Material**), cada una con sus ajustes y animaciones guardados aparte. Se cambian en los ajustes rápidos (arriba a la derecha) o en **Ajustes de Vidra**.
+Cuatro estéticas (**Líquido**, **Blur**, **Material** y **Puntos**), cada una con sus ajustes y animaciones guardados aparte. Se cambian en los ajustes rápidos (arriba a la derecha) o en **Ajustes de Vidra**.
 
 | Atajo | Qué hace |
 |---|---|
@@ -39,7 +39,9 @@ El cajón, los ajustes rápidos y los avisos salen del botón que los abre y vue
 
 En **Líquido**, el cristal lleva un degradado con nivel (de «Sin» a «Máximo»), dirección y colores a elegir en **Ajustes de Vidra > Estética > Degradado**.
 
-**Iconos:** hay tres paquetes, Vidra Líquido, Vidra Blur y Vidra Material, y cada estilo empieza con el suyo. Se cambian en **Ajustes de Vidra > Estética > Iconos**. Los de otras aplicaciones se ponen en la misma forma sin tocar su dibujo. Se dibujan en `iconos/`; para volver a crearlos: `python3 iconos/generar.py perfil/airootfs/usr/share/icons` (necesita python-shapely).
+**Puntos** es blanco y negro con matriz de puntos y un solo color para señalar. Su letra es [Doto](https://github.com/oliverlalan/Doto), con licencia libre SIL OFL. Es un diseño propio, sin relación con ninguna marca.
+
+**Iconos:** hay cuatro paquetes, Vidra Líquido, Vidra Blur, Vidra Material y Vidra Puntos, y cada estilo empieza con el suyo. Se cambian en **Ajustes de Vidra > Estética > Iconos**. Los de otras aplicaciones se ponen en la misma forma sin tocar su dibujo. Se dibujan en `iconos/`; para volver a crearlos: `python3 iconos/generar.py perfil/airootfs/usr/share/icons` (necesita python-shapely, python-pillow y librsvg).
 
 **Tienda** es [Shelly](https://github.com/Seafoam-Labs/Shelly-ALPM): instala aplicaciones de Flathub y paquetes de Arch. El AUR viene apagado. En esta imagen de prueba no pide contraseña para instalar, y lo instalado desaparece al apagar.
 
@@ -57,7 +59,7 @@ Todo se puede hacer también con el ratón. Si Wayfire no arrancara, se abre GNO
 1. Que A entra en el Modo juego y Steam se maneja entero con el mando. La primera vez tarda, porque Steam se descarga.
 2. Un juego pequeño.
 3. «Cambiar al escritorio» desde el menú de apagado de Steam, y volver con el icono **Modo juego**.
-4. Las tres estéticas y sus animaciones, con **Ajustes de Vidra > Animaciones > Verla ahora**.
+4. Las cuatro estéticas y sus animaciones, con **Ajustes de Vidra > Animaciones > Verla ahora**.
 5. En el escritorio, abre **Diagnóstico de Vidra** y haz una foto o copia del texto.
 
 ## Límites de esta versión

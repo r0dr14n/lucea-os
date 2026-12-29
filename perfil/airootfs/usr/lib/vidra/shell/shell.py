@@ -175,7 +175,7 @@ class Fondo(Ventana):
         self.ruta = None
 
     def aplicar(self, conf):
-        ruta = conf["comun"]["fondo"]
+        ruta = nucleo.fondo(conf)
         if ruta != self.ruta:
             self.ruta = ruta
             self.foto.set_filename(ruta if os.path.exists(ruta) else nucleo.DEFECTO["comun"]["fondo"])
@@ -1121,6 +1121,8 @@ class Shell(Gtk.Application):
         Aspecto.panel = (*p["panel"], p["alfa"])
         Aspecto.degradado, Aspecto.deg_forma = nucleo.degradado(self.conf), e.get("deg_forma", "diagonal")
         Aspecto.radio, Aspecto.acento = p["radio"] + 4, p["acento"]
+        Aspecto.trama = e.get("trama", 0) / 100
+        Aspecto.marca, Aspecto.texto = p.get("marca", p["acento"]), p["texto"]
         Aspecto.luz = nucleo.color_luz(self.conf)
         Aspecto.luz_toque = e.get("luz_toque", 100) / 100
         Aspecto.quieto = not Gtk.Settings.get_default().get_property("gtk-enable-animations")
@@ -1133,7 +1135,7 @@ class Shell(Gtk.Application):
         nucleo.aplicar_wayfire(self.conf)
         aj = Gio.Settings.new("org.gnome.desktop.interface")
         tema = nucleo.TEMA_ICONOS[e["iconos"]]
-        if self.iconos.poner_tema(tema, e["iconos_apps"]):
+        if self.iconos.poner_tema(tema, e["iconos_apps"], e.get("iconos_grises", False)):
             # El ajuste es para todos los programas; en este se cambia ya, sin esperar
             aj.set_string("icon-theme", tema)
             Gtk.Settings.get_default().set_property("gtk-icon-theme-name", tema)
@@ -1141,6 +1143,7 @@ class Shell(Gtk.Application):
                 self.menu.rellenar()
                 self.dock.firma = None
         aj.set_string("color-scheme", "prefer-light" if self.conf["comun"]["claro"] else "prefer-dark")
+        aj.set_string("accent-color", "red" if self.conf["estilo"] == "puntos" else "teal")
         self.fondo.aplicar(self.conf)
         self.rapidos.aplicar(self.conf)
         self.barra.estado()

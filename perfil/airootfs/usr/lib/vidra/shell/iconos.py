@@ -1,6 +1,6 @@
 """Iconos de las aplicaciones con la forma del estilo activo, como hace Vidra Launcher.
 
-Los programas del sistema tienen su dibujo en los paquetes Vidra-Liquido, Vidra-Blur y Vidra-Material. A los demás no se
+Los programas del sistema tienen su dibujo en los paquetes Vidra-Liquido, Vidra-Blur, Vidra-Material y Vidra-Puntos. A los demás no se
 les cambia el dibujo: se ajusta de tamaño y se pone en la bandeja del estilo. Se hace una vez y se guarda.
 """
 import hashlib
@@ -48,9 +48,13 @@ def mirar(img):
             "claro": min(media) > 205}
 
 
-def vestir(img, tema, material=False):
-    """Pone el icono en la bandeja del tema. No cambia sus colores."""
+def vestir(img, tema, material=False, gris=False):
+    """Pone el icono en la bandeja del tema. No cambia su dibujo; con gris, le quita el color."""
     from PIL import Image, ImageChops
+    if gris:
+        alfa = img.getchannel("A")
+        img = img.convert("L").convert("RGBA")
+        img.putalpha(alfa)
     m = mirar(img)
     if not m:
         return None
@@ -82,15 +86,15 @@ class Iconos:
     """Pone a cada Gtk.Image el icono que le toca. Lo que hay que preparar se hace aparte, sin parar la interfaz."""
 
     def __init__(self):
-        self.tema, self.adaptar = "", True
+        self.tema, self.adaptar, self.gris = "", True, False
         self.cola = queue.Queue()
         self.cache = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "vidra", "iconos")
         threading.Thread(target=self.trabajar, daemon=True).start()
 
-    def poner_tema(self, tema, adaptar):
+    def poner_tema(self, tema, adaptar, gris=False):
         """Devuelve si ha cambiado algo."""
-        cambia = (tema, adaptar) != (self.tema, self.adaptar)
-        self.tema, self.adaptar = tema, adaptar
+        cambia = (tema, adaptar, gris) != (self.tema, self.adaptar, self.gris)
+        self.tema, self.adaptar, self.gris = tema, adaptar, gris
         return cambia
 
     def poner(self, img, gicon):
@@ -117,20 +121,20 @@ class Iconos:
         if not ruta or not os.path.exists(ruta):
             return
         clave = hashlib.sha1(f"{VERSION}|{ruta}|{os.path.getmtime(ruta)}".encode()).hexdigest()[:20]
-        sal = os.path.join(self.cache, self.tema, clave + ".png")
+        sal = os.path.join(self.cache, self.tema + ("-gris" if self.gris else ""), clave + ".png")
         if os.path.exists(sal):
             img.set_from_file(sal)
             return
         img.pedido = sal
-        self.cola.put((img, ruta, carpeta, sal))
+        self.cola.put((img, ruta, carpeta, sal, self.gris))
 
     def trabajar(self):
         from gi.repository import GLib
         while True:
-            img, ruta, tema, sal = self.cola.get()
+            img, ruta, tema, sal, gris = self.cola.get()
             try:
                 if not os.path.exists(sal):
-                    r = vestir(leer(ruta), tema, tema.endswith("Material"))
+                    r = vestir(leer(ruta), tema, tema.endswith(("Material", "Puntos")), gris)
                     if r is None:
                         continue
                     os.makedirs(os.path.dirname(sal), exist_ok=True)

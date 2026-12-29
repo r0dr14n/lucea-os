@@ -152,6 +152,12 @@ class Ajustes(Adw.PreferencesWindow):
                      *([self.color(e, "luz", "Luz a medida")] if e["luz_tipo"] == "propia" else []),
                      self.barra(e, "luz_toque", "Luz que sigue al ratón", 0, 200, 5, nota="En los botones de Vidra. A 0 se apaga"),
                      self.barra(e, "luz_borde", "Luz del borde", 0, 200, 5)]
+        elif est == "puntos":
+            filas = [self.color(e, "acento", "Color para señalar", "El foco, los avisos y el frente de las animaciones"),
+                     self.barra(e, "trama", "Trama de puntos", 0, 100, 5, nota="Los del fondo de los paneles. A 0 se quita"),
+                     self.barra(e, "transparencia", "Transparencia", 0, 100),
+                     self.interruptor(e, "letra", "Letra de puntos", "En la hora y los títulos"),
+                     self.interruptor(e, "fondo_propio", "Fondo de pantalla a juego", "Cambia con el modo claro")]
         else:
             filas = [self.lista(e, "color", "Color", {"fondo": "Del fondo de pantalla", "propio": "A medida"},
                                 lambda: self.montar(0))]
@@ -162,7 +168,8 @@ class Ajustes(Adw.PreferencesWindow):
         muestra = self.muestra_iconos(nucleo.TEMA_ICONOS[e["iconos"]])
         if muestra:
             ico += [self.interruptor(e, "iconos_apps", "Adaptar los de otras aplicaciones",
-                                     "Se ponen en la misma forma, sin cambiarles el dibujo"), muestra]
+                                     "Se ponen en la misma forma, sin cambiarles el dibujo"),
+                    *([self.interruptor(e, "iconos_grises", "Otras aplicaciones en blanco y negro")] if "iconos_grises" in e else []), muestra]
         extra.append(self.grupo("Iconos", *ico, nota="Cualquier paquete va con cualquier estilo."))
         filas.append(self.accion(f"Valores de serie de {nombre}", "Restablecer", self.restablecer))
         return self.pagina("Estética", "applications-graphics-symbolic", elegir, *extra, self.grupo(nombre, *filas))
@@ -200,7 +207,7 @@ class Ajustes(Adw.PreferencesWindow):
 
     def escritorio(self):
         c = self.conf["comun"]
-        fondo = Adw.ActionRow(title="Imagen", subtitle=os.path.basename(c["fondo"]))
+        fondo = Adw.ActionRow(title="Imagen", subtitle=os.path.basename(nucleo.fondo(self.conf)))
         b = Gtk.Button(label="Elegir", valign=Gtk.Align.CENTER)
         b.connect("clicked", lambda *_: self.elegir_fondo())
         fondo.add_suffix(b)
@@ -218,7 +225,7 @@ class Ajustes(Adw.PreferencesWindow):
             self.grupo("Dock", self.lista(c, "dock", "Posición", {"abajo": "Abajo", "izquierda": "Izquierda", "derecha": "Derecha"}),
                        self.barra(c, "tam_iconos", "Tamaño de los iconos", 28, 96, 2, " px"),
                        self.interruptor(c, "dock_auto", "Esconder automáticamente", "Aparece al llevar el ratón a su borde"),
-                       nota="Es igual en los tres estilos."),
+                       nota="Es igual en todos los estilos."),
             self.grupo("Ventanas", self.lista(c, "ventanas", "Al abrir una aplicación", nucleo.VENTANAS)),
             self.grupo("Barra", self.interruptor(c, "temperaturas", "Mostrar temperaturas", "Procesador y gráfica NVIDIA")))
 
@@ -243,7 +250,7 @@ class Ajustes(Adw.PreferencesWindow):
         self.montar(0)
 
     def restablecer_todo(self):
-        d = Adw.AlertDialog(heading="¿Restablecer todo?", body="Se pierden los ajustes de los tres estilos, el dock y el fondo.")
+        d = Adw.AlertDialog(heading="¿Restablecer todo?", body="Se pierden los ajustes de todos los estilos, el dock y el fondo.")
         d.add_response("no", "Cancelar")
         d.add_response("si", "Restablecer")
         d.set_response_appearance("si", Adw.ResponseAppearance.DESTRUCTIVE)
@@ -293,6 +300,9 @@ class Ajustes(Adw.PreferencesWindow):
 
     def poner_fondo(self, ruta):
         self.conf["comun"]["fondo"] = ruta
+        e = self.conf["estilos"][self.conf["estilo"]]
+        if "fondo_propio" in e:
+            e["fondo_propio"] = False
         self.ahora()
         self.montar(2)
 

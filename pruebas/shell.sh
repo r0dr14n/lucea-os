@@ -16,6 +16,7 @@ flatpak remotes --columns=name,url; ls /etc/flatpak/remotes.d /usr/share/flatpak
 cp -a "$AQUI/perfil/airootfs/usr/lib/vidra" /usr/lib/
 mkdir -p /usr/local/share && cp -a "$AQUI/perfil/airootfs/usr/local/share/applications" /usr/local/share/
 cp -a "$AQUI"/perfil/airootfs/usr/bin/vidra-* /usr/bin/; chmod +x /usr/bin/vidra-* /usr/lib/vidra/shell/*
+mkdir -p /usr/share/fonts; cp -a "$AQUI/perfil/airootfs/usr/share/fonts/vidra" /usr/share/fonts/; fc-cache -f
 cp -a "$AQUI/perfil/airootfs/usr/share/icons" "$AQUI/perfil/airootfs/usr/share/backgrounds" "$AQUI/perfil/airootfs/usr/share/applications" /usr/share/
 export XDG_RUNTIME_DIR=/tmp/rt HOME=/tmp/casa LANG=C.UTF-8 XDG_CURRENT_DESKTOP=Vidra:Wayfire
 mkdir -p /tmp/casa && cp -a "$AQUI/perfil/airootfs/etc/skel/." /tmp/casa/
@@ -41,6 +42,6 @@ echo "Pantalla virtual: ${WLR_DRM_DEVICES:?falta vkms}"
 SEATD_VTBOUND=0 seatd -u prueba >/tmp/seatd.log 2>&1 &
 export LIBSEAT_BACKEND=seatd SEATD_VTBOUND=0
 export SAL
-setpriv --reuid prueba --regid prueba --clear-groups timeout -k 5 460 dbus-run-session -- python3 -u "$AQUI/pruebas/shell_pasos.py"
+setpriv --reuid prueba --regid prueba --clear-groups timeout -k 5 560 dbus-run-session -- python3 -u "$AQUI/pruebas/shell_pasos.py"
 cp "$HOME/.local/state/vidra/shell.log" /tmp/wayfire.log "$SAL/" 2>/dev/null
 tail -60 "$SAL/shell.log"; grep -aE '^(EE|WW)|vidra' "$SAL/wayfire.log" | tail -40

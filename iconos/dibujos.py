@@ -202,3 +202,13 @@ ARCHIVOS = {
     "application-x-cd-image": ("disco", 196, "application-x-iso9660-image"), "application-certificate": ("escudo", 160, ""),
 }
 D["lineas"] = L("M12 22 H88 M12 50 H88 M12 78 H56", 11)
+
+# Estilo Puntos: qué piezas de cada dibujo van en rojo, por su orden. Los que no salen aquí no llevan rojo
+ROJO = {
+    "gota": (1,), "terminal": (2,), "editor": (2,), "pulso": (1,), "lupa_pulso": (3,), "rueda": (1,), "deslizadores": (3,), "mando": (3,),
+    "bolsa": (2,), "calendario": (8,), "reloj": (2,), "tiempo": (0,), "pin": (2,), "camara": (3,), "nota": (0,), "disco": (2,),
+    "video": (1,), "calculadora": (10,), "foto": (1,), "disco_duro": (2,), "cremallera": (3,), "captura": (2,), "burbuja": (3,), "codigo": (1,),
+    "ayuda": (2,), "info": (1,), "actualizar": (1,), "teclado": (11,), "raton": (2,), "wifi": (2,), "altavoz": (1,), "rayo": (1,), "colores": (3,),
+    "microfono": (0,), "escudo": (1,), "cuadros": (3,), "candado": (2, 3), "tele": (3,), "movil": (2,), "servidor": (2,), "usb": (3,),
+    "accesible": (1,), "corazon": (0,), "personas": (1,), "llave": (0,), "presenta": (2,), "pincel": (0,), "play": (0,), "bajar": (1,), "casa": (1,),
+}
