@@ -633,7 +633,7 @@ class Carril(Gtk.ScrolledWindow, Animado):
 
 class Menu(Emergente):
     """Cajón de aplicaciones por páginas, con buscador y grupos."""
-    COLUMNAS, FILAS, ANCHO, ALTO = 5, 4, 604, 436
+    COLUMNAS, FILAS, ANCHO, ALTO = 5, 4, 636, 436
 
     def __init__(self, app):
         self.app = app
@@ -679,7 +679,7 @@ class Menu(Emergente):
             self.app.iconos.poner(img, info.get_icon())
             nombre = info.get_display_name()
             b = Gtk.Button(child=caja(True, 6, img, Gtk.Label(
-                label=nombre, wrap=True, lines=2, justify=Gtk.Justification.CENTER, max_width_chars=10,
+                label=nombre, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, lines=2, justify=Gtk.Justification.CENTER, max_width_chars=10,
                 ellipsize=Pango.EllipsizeMode.END)), tooltip_text=info.get_description() or nombre)
             b.add_css_class("app")
             b.connect("clicked", lambda _b, i=ident: self.elegir(i))
