@@ -35,6 +35,10 @@ Tres estéticas (**Líquido**, **Blur** y **Material**), cada una con sus ajuste
 
 El dock se esconde solo y aparece al llevar el ratón al borde de la pantalla. Las aplicaciones se abren maximizadas. Las dos cosas se cambian en **Ajustes de Vidra > Escritorio**, y sus animaciones en **Animaciones**, por estilo.
 
+El cajón, los ajustes rápidos y los avisos salen del botón que los abre y vuelven a él, y los botones se deforman al pulsarlos según el estilo. Cuánto, se elige en **Ajustes de Vidra > Animaciones > Expresividad**.
+
+**Tienda** es [Shelly](https://github.com/Seafoam-Labs/Shelly-ALPM): instala aplicaciones de Flathub y paquetes de Arch. El AUR viene apagado. En esta imagen de prueba no pide contraseña para instalar, y lo instalado desaparece al apagar.
+
 Todo se puede hacer también con el ratón. Si Wayfire no arrancara, se abre GNOME en su lugar.
 
 ## Grabarla en un USB desde Windows
