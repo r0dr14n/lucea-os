@@ -42,7 +42,7 @@ DEFECTO = {
         "tam_iconos": 48,
         "dock_auto": True,
         "ventanas": "maximizada",
-        "fijadas": ["vidra-modo-juego", "steam", "firefox", "org.gnome.Nautilus",
+        "fijadas": ["vidra-modo-juego", "steam", "com.shellyorg.shelly", "firefox", "org.gnome.Nautilus",
                     "org.gnome.Console", "vidra-ajustes"],
         "fondo": "/usr/share/backgrounds/vidra/cristal.jpg",
         "temperaturas": False,

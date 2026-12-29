@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, trabajo]
-    paths: ['complemento/**', 'pruebas/shell*', 'perfil/airootfs/usr/lib/vidra/shell/**', '.github/workflows/shell.yml']
+    paths: ['tienda/**', 'complemento/**', 'pruebas/shell*', 'perfil/airootfs/usr/lib/vidra/shell/**', '.github/workflows/shell.yml']
 permissions:
   contents: write   # para dejar las capturas en la rama «capturas-shell»
 concurrency:
