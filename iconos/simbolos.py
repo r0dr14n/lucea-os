@@ -250,8 +250,7 @@ S = {
     "changes-allow": (lambda t: t.linea((4.9, 7.4), *arco(8, 4.6, 3.1, -90, 70)).cuerpo(caja(2.6, 6.8, 10.8, 8.2, 2.2)).detalle(disco(8, 10.9, 1.15)), "channel-insecure"),
     "network-wired": (lambda t: t.cuerpo(caja(4.9, .9, 6.2, 5, 1.5)).cuerpo(caja(.8, 10.4, 5.4, 4.7, 1.5)).cuerpo(caja(9.8, 10.4, 5.4, 4.7, 1.5))
                       .linea((8, 5.6), (8, 8.2)).linea((3.5, 10.8), (3.5, 8.2), (12.5, 8.2), (12.5, 10.8)), "network-transmit-receive network-workgroup"),
-    "network-offline": (lambda t: t.cuerpo(disco(8, 8, 7.1)).detalle(affinity.scale(disco(8, 8, 1), 1, 1)).barra() if False else redondo(t).detalle([(5.6, 5.6), (10.4, 10.4)]).detalle([(10.4, 5.6), (5.6, 10.4)]),
-                        "network-wired-disconnected network-error"),
+    "network-offline": (lambda t: S["network-wired"][0](t).barra(), "network-wired-disconnected network-error network-wired-offline"),
     "network-vpn": (lambda t: escudo(t).detalle([(5.6, 8), (7.4, 9.8), (10.6, 6)]), "security-high"),
     "bluetooth-active": (lambda t: t.linea((3.9, 4.8), (11.4, 11.1), (8, 14.4), (8, 1.6), (11.4, 4.9), (3.9, 11.2)), "bluetooth"),
     "bluetooth-disabled": (lambda t: t.linea((3.9, 4.8), (11.4, 11.1), (8, 14.4), (8, 1.6), (11.4, 4.9), (3.9, 11.2)).barra(), "bluetooth-disconnected"),
