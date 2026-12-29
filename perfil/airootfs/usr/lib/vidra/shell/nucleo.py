@@ -57,7 +57,7 @@ DEFECTO = {
     "estilos": {
         "liquido": {
             "transparencia": 78, "tinte": "#cfeaf5", "grosor": 100, "desenfoque": 22, "gelatina": True,
-            "deg_nivel": "medio", "deg_forma": "diagonal", "deg_color": "cristal", "deg_a": "#7fd8ff", "deg_b": "#7a5cff",
+            "deg_nivel": "intenso", "deg_forma": "diagonal", "deg_color": "cristal", "deg_a": "#7fd8ff", "deg_b": "#7a5cff",
             "abrir": "muelle", "cerrar": "zoom", "minimizar": "genio",
             "dock": "muelle", "icono": "rebote", "velocidad": 100, "rebote": 45, "expresividad": 65,
         },
@@ -298,7 +298,9 @@ def degradado(conf):
         colores = [rgb(e["deg_a"]), rgb(e["deg_b"])]
     else:
         base = (color_del_fondo(conf["comun"]["fondo"]) if e["deg_color"] == "fondo" else None) or p["acento"]
-        colores = [mezcla(tinte, base, .5), base, base]
+        hondo = mezcla(base, (24, 52, 140), .55)     # hacia lo hondo tira a azul, como el agua
+        colores = ([tono(tinte, .9), tono(base, .84), mezcla(tono(base, .78), (150, 170, 255), .4)] if claro else
+                   [mezcla(tinte, base, .35), tono(base, .40), tono(hondo, .17)])
     fondos = ((0, 0, 0), (128, 128, 128), (255, 255, 255))
 
     def lectura(c, a):
@@ -310,12 +312,11 @@ def degradado(conf):
         x = u * (len(colores) - 1)
         n = min(len(colores) - 2, int(x))
         c = mezcla(colores[n], colores[n + 1], x - n)
-        propio = e["deg_color"] in ("galaxy", "propio")
-        luz = (.86 - .08 * u) if claro else (.42 - (.12 if propio else .26) * u)
-        c = mezcla(p["panel"], tono(c, luz), min(1, f * 1.15))
-        while contraste(p["texto"], c) < 4.6:       # que se lea aunque el panel sea opaco
-            c = mezcla(c, p["panel"], .08)
-        a = min(1, p["alfa"] + (1 - p["alfa"]) * f * (.06 + .56 * u ** 1.4))
+        # Que el texto se lea aunque el panel sea opaco. Hacia negro o blanco puro, para no apagar el color
+        while contraste(p["texto"], c) < 4.8:
+            c = mezcla(c, (255, 255, 255) if claro else (0, 0, 0), .05)
+        c = mezcla(p["panel"], c, f ** .7)
+        a = min(1, p["alfa"] + (1 - p["alfa"]) * f * (.10 + .68 * u ** 1.4))
         while a < 1 and any(x < y for x, y in zip(lectura(c, a), antes)):
             a = min(1, a + .01)
         sal.append((u, c, a))
