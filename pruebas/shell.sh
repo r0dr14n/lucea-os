@@ -6,7 +6,7 @@ AQUI="$(cd "$(dirname "$0")/.." && pwd)"; SAL="$1"; mkdir -p "$SAL"
 sed -i "/^NoExtract/d" /etc/pacman.conf
 pacman -Syu --noconfirm --needed base-devel wayfire glm yyjson gtk4-layer-shell libadwaita python-gobject python-cairo python-pillow \
   grim adwaita-fonts adwaita-icon-theme gnome-text-editor gnome-console gsettings-desktop-schemas dbus mesa networkmanager \
-  xorg-xwayland wireplumber seatd >/tmp/pacman.log 2>&1 || { tail -20 /tmp/pacman.log; exit 1; }
+  librsvg nautilus xorg-xwayland wireplumber seatd >/tmp/pacman.log 2>&1 || { tail -20 /tmp/pacman.log; exit 1; }
 "$AQUI/complemento/compilar.sh" / || exit 1
 "$AQUI/tienda/empaquetar.sh" /tmp/tienda || exit 1
 pacman -U --noconfirm /tmp/tienda/shelly-*.pkg.tar.*  2>&1 | tail -4
@@ -16,11 +16,20 @@ flatpak remotes --columns=name,url; ls /etc/flatpak/remotes.d /usr/share/flatpak
 cp -a "$AQUI/perfil/airootfs/usr/lib/vidra" /usr/lib/
 mkdir -p /usr/local/share && cp -a "$AQUI/perfil/airootfs/usr/local/share/applications" /usr/local/share/
 cp -a "$AQUI"/perfil/airootfs/usr/bin/vidra-* /usr/bin/; chmod +x /usr/bin/vidra-* /usr/lib/vidra/shell/*
-cp -a "$AQUI/perfil/airootfs/usr/share/backgrounds" "$AQUI/perfil/airootfs/usr/share/applications" /usr/share/
+cp -a "$AQUI/perfil/airootfs/usr/share/icons" "$AQUI/perfil/airootfs/usr/share/backgrounds" "$AQUI/perfil/airootfs/usr/share/applications" /usr/share/
 export XDG_RUNTIME_DIR=/tmp/rt HOME=/tmp/casa LANG=C.UTF-8 XDG_CURRENT_DESKTOP=Vidra:Wayfire
 mkdir -p /tmp/casa && cp -a "$AQUI/perfil/airootfs/etc/skel/." /tmp/casa/
 pacman -S --noconfirm glibc >/dev/null 2>&1   # la imagen de Docker viene sin idiomas
 sed -i "s/^#es_ES.UTF-8/es_ES.UTF-8/" /etc/locale.gen; locale-gen >/dev/null; export LANG=es_ES.UTF-8
+# Tres aplicaciones ajenas inventadas: una con icono cuadrado, otra redondo y otra con una silueta clara
+python3 - <<'PY'
+from PIL import Image, ImageDraw
+for n, f in {"cuadrada": lambda d: (d.rounded_rectangle((20, 20, 236, 236), 40, "#d8412f"), d.ellipse((90, 90, 166, 166), "white")),
+             "redonda": lambda d: (d.ellipse((12, 12, 244, 244), "#1b2c4a"), d.rectangle((100, 70, 156, 186), "#8fd0ff")),
+             "clara": lambda d: d.polygon([(128, 30), (226, 220), (30, 220)], "white")}.items():
+    i = Image.new("RGBA", (256, 256)); f(ImageDraw.Draw(i)); i.save(f"/usr/share/pixmaps/ajena-{n}.png")
+    open(f"/usr/share/applications/ajena-{n}.desktop", "w").write(f"[Desktop Entry]\nType=Application\nName=Ajena {n}\nExec=true\nIcon=ajena-{n}\n")
+PY
 useradd -M -d "$HOME" prueba; mkdir -p "$XDG_RUNTIME_DIR" "$HOME"; chmod 700 "$XDG_RUNTIME_DIR"
 chown -R prueba "$XDG_RUNTIME_DIR" "$HOME" "$SAL"; chmod a+rw /dev/dri/* 2>/dev/null
 export WLR_BACKENDS=drm WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=gles2 WLR_RENDERER_ALLOW_SOFTWARE=1 GSK_RENDERER=cairo

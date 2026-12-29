@@ -1,0 +1,34 @@
+[Icon Theme]
+Name=Vidra Líquido
+Comment=Iconos de Vidra OS, estilo Líquido
+Inherits=Adwaita,hicolor
+Example=folder
+Directories=scalable/apps,scalable/places,scalable/mimetypes,symbolic/status
+
+[scalable/apps]
+Context=Applications
+Size=128
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[scalable/places]
+Context=Places
+Size=128
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[scalable/mimetypes]
+Context=MimeTypes
+Size=128
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[symbolic/status]
+Context=Status
+Size=16
+MinSize=8
+MaxSize=512
+Type=Scalable
