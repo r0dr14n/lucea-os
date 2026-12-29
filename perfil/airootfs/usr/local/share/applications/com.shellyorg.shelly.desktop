@@ -2,7 +2,7 @@
 Name=Tienda
 GenericName=Tienda de aplicaciones
 Comment=Instala, actualiza y quita aplicaciones (Shelly)
-Exec=/usr/bin/shelly-ui %u
+Exec=/usr/bin/shelly-ui --page flatpak-install %u
 Icon=shelly
 Type=Application
 Categories=System;PackageManager;

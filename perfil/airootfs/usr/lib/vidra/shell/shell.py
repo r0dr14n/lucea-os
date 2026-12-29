@@ -207,6 +207,9 @@ class Barra(Ventana):
         boton_reloj.set_tooltip_text("Todas las ventanas")
         boton_reloj.connect("clicked", lambda *_: app.orden("scale/toggle"))
         c.set_end_widget(Vivo(estado, 13))
+        # Que ninguno se estire: los iconos de estado se quedan pegados a su esquina
+        for w in (c.get_start_widget(), c.get_start_widget().get_first_child(), c.get_center_widget(), c.get_end_widget()):
+            w.set_hexpand(False)
         self.set_child(c)
         self.hora()
         self.estado()
@@ -565,6 +568,9 @@ class Dock(Ventana):
         return False
 
 
+# Utilidades técnicas que traen algunos paquetes y que solo estorban en el cajón
+OCULTAS = {"lstopo", "avahi-discover", "bssh", "bvnc", "qv4l2", "qvidcap", "vim", "htop", "cmake-gui",
+           "electron", "org.gnome.Extensions", "org.freedesktop.Xwayland", "wayfire-config-manager"}
 GRUPOS = (
     ("Todas", None), ("Juegos", {"Game"}), ("Internet", {"Network", "WebBrowser", "Chat", "Email"}),
     ("Multimedia", {"AudioVideo", "Audio", "Video", "Graphics", "Player"}),
@@ -669,7 +675,7 @@ class Menu(Emergente):
     def rellenar(self):
         self.fichas = []
         for ident, info in sorted(self.app.catalogo.items(), key=lambda p: sin_tildes(p[1].get_display_name())):
-            if not info.should_show():
+            if not info.should_show() or ident in OCULTAS:
                 continue
             img = Gtk.Image(pixel_size=54)
             if info.get_icon():

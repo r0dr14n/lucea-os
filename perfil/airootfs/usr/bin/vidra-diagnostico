@@ -4,7 +4,7 @@ D=$(xdg-user-dir DOWNLOAD 2>/dev/null); D="${D:-$HOME}"; mkdir -p "$D"
 F="$D/vidra-diagnostico.txt"
 ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/vidra"
 {
-  echo "VIDRA OS 0.2.1 - $(date '+%d/%m/%Y %H:%M') - núcleo $(uname -r)"
+  echo "VIDRA OS 0.2.2 - $(date '+%d/%m/%Y %H:%M') - núcleo $(uname -r)"
   echo; echo "MODO: $(cat /run/vidra/modo 2>/dev/null)"
   [ -e "$ESTADO/gamescope-fallo" ] && echo "gamescope: HA FALLADO, se usó el modo compatible"
   echo; echo "GRÁFICA"; lspci -k | grep -A3 -E 'VGA|3D' | grep -E 'VGA|3D|in use'

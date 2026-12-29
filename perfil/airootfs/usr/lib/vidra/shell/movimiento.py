@@ -262,10 +262,8 @@ if Gtk:
             m.connect("motion", self._entra)
             m.connect("leave", lambda *_: (self.encima.ir(0.0), self.fis.subir(), self.mover()))
             self.add_controller(m)
-            # Se mira antes que el botón y sin quedarse con el clic
-            e = Gtk.EventControllerLegacy(propagation_phase=Gtk.PropagationPhase.CAPTURE)
-            e.connect("event", self._evento)
-            self.add_controller(e)
+            # El propio botón dice cuándo está pulsado: con ratón, con el dedo o con el teclado
+            hijo.connect("state-flags-changed", self._estado)
 
         def _entra(self, _c, x, y):
             self.raton = (x, y)
@@ -273,18 +271,19 @@ if Gtk:
                 self.encima.ir(1.0)
                 self.mover()
 
-        def _evento(self, _c, ev):
-            t = ev.get_event_type()
-            if t in (Gdk.EventType.BUTTON_PRESS, Gdk.EventType.TOUCH_BEGIN):
+        def _estado(self, hijo, antes):
+            pulsado = bool(hijo.get_state_flags() & Gtk.StateFlags.ACTIVE)
+            if pulsado == bool(antes & Gtk.StateFlags.ACTIVE):
+                return
+            if pulsado:
                 w, h = max(1, self.get_width()), max(1, self.get_height())
-                self.fis.bajar(min(1, max(0, self.raton[0] / w)), min(1, max(0, self.raton[1] / h)))
-                self.mover()
+                x, y = self.raton if self.raton != (0.0, 0.0) else (w / 2, h / 2)
+                self.fis.bajar(min(1, max(0, x / w)), min(1, max(0, y / h)))
                 if self.ondas:
                     self._onda()
-            elif t in (Gdk.EventType.BUTTON_RELEASE, Gdk.EventType.TOUCH_END, Gdk.EventType.TOUCH_CANCEL):
+            else:
                 self.fis.subir()
-                self.mover()
-            return False
+            self.mover()
 
         def _onda(self):
             """Empuja un poco a los que tiene cerca, como las teclas vecinas del teclado."""

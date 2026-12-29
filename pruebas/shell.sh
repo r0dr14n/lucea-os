@@ -3,12 +3,15 @@
 # Uso (como root, en Arch): shell.sh carpeta_de_capturas
 set -uo pipefail
 AQUI="$(cd "$(dirname "$0")/.." && pwd)"; SAL="$1"; mkdir -p "$SAL"
+sed -i "/^NoExtract/d" /etc/pacman.conf
 pacman -Syu --noconfirm --needed base-devel wayfire glm yyjson gtk4-layer-shell libadwaita python-gobject python-cairo python-pillow \
   grim adwaita-fonts adwaita-icon-theme gnome-text-editor gnome-console gsettings-desktop-schemas dbus mesa networkmanager \
   xorg-xwayland wireplumber seatd >/tmp/pacman.log 2>&1 || { tail -20 /tmp/pacman.log; exit 1; }
 "$AQUI/complemento/compilar.sh" / || exit 1
 "$AQUI/tienda/empaquetar.sh" /tmp/tienda || exit 1
 pacman -U --noconfirm /tmp/tienda/shelly-*.pkg.tar.*  2>&1 | tail -4
+mkdir -p /run/dbus && dbus-daemon --system --fork
+flatpak update --appstream 2>&1 | tail -3
 flatpak remotes --columns=name,url; ls /etc/flatpak/remotes.d /usr/share/flatpak/remotes.d 2>&1
 cp -a "$AQUI/perfil/airootfs/usr/lib/vidra" /usr/lib/
 mkdir -p /usr/local/share && cp -a "$AQUI/perfil/airootfs/usr/local/share/applications" /usr/local/share/
@@ -16,6 +19,7 @@ cp -a "$AQUI"/perfil/airootfs/usr/bin/vidra-* /usr/bin/; chmod +x /usr/bin/vidra
 cp -a "$AQUI/perfil/airootfs/usr/share/backgrounds" "$AQUI/perfil/airootfs/usr/share/applications" /usr/share/
 export XDG_RUNTIME_DIR=/tmp/rt HOME=/tmp/casa LANG=C.UTF-8 XDG_CURRENT_DESKTOP=Vidra:Wayfire
 mkdir -p /tmp/casa && cp -a "$AQUI/perfil/airootfs/etc/skel/." /tmp/casa/
+pacman -S --noconfirm glibc >/dev/null 2>&1   # la imagen de Docker viene sin idiomas
 sed -i "s/^#es_ES.UTF-8/es_ES.UTF-8/" /etc/locale.gen; locale-gen >/dev/null; export LANG=es_ES.UTF-8
 useradd -M -d "$HOME" prueba; mkdir -p "$XDG_RUNTIME_DIR" "$HOME"; chmod 700 "$XDG_RUNTIME_DIR"
 chown -R prueba "$XDG_RUNTIME_DIR" "$HOME" "$SAL"; chmod a+rw /dev/dri/* 2>/dev/null
