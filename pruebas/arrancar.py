@@ -42,10 +42,15 @@ try:
     qmp("qmp_capabilities")
     inicio = time.time()
     pulsada = False
+    cola = []
     for n in range(48):  # 4 minutos, una captura cada 5 s
         time.sleep(5)
         t = int(time.time() - inicio)
         print(t, qmp("screendump", filename=f"{salida}/{t:03d}.png", format="png"), flush=True)
+        if cola and t >= cola[0][0]:
+            for k in cola.pop(0)[1]:
+                qmp("send-key", keys=[{"type": "qcode", "data": k}])
+                time.sleep(.25)
         if con_tecla and not pulsada:
             # El selector se reconoce por el botón verde de la A
             from PIL import Image
@@ -53,6 +58,8 @@ try:
             if sum(1 for p in img.getdata() if abs(p[0] - 76) + abs(p[1] - 175) + abs(p[2] - 80) < 40) > 20:
                 qmp("send-key", keys=[{"type": "qcode", "data": "ret"}])
                 pulsada = True
+                # Ya en el escritorio: abre el cajón, busca la tienda y la abre
+                cola = [(t + 55, ["meta_l"]), (t + 65, list("tienda")), (t + 75, ["ret"])]
                 print("Selector visto: Enter", flush=True)
 finally:
     vm.kill()

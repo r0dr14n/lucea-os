@@ -367,7 +367,7 @@ class Dock(Ventana):
             tam = 1.0
             if raton and not self.oculto:
                 ok, r = v.compute_bounds(self)
-                if ok:
+                if ok and r.get_width() > 0:
                     d = (raton[0] - r.get_x() - r.get_width() / 2 if self.lado == "abajo"
                          else raton[1] - r.get_y() - r.get_height() / 2)
                     tam += fuerza * 2.718 ** -((d / (r.get_width() * .95)) ** 2)
@@ -635,7 +635,7 @@ class Carril(Gtk.ScrolledWindow, Animado):
 
 class Menu(Emergente):
     """Cajón de aplicaciones por páginas, con buscador y grupos."""
-    COLUMNAS, FILAS, ANCHO, ALTO = 5, 4, 580, 424
+    COLUMNAS, FILAS, ANCHO, ALTO = 5, 4, 604, 436
 
     def __init__(self, app):
         self.app = app
@@ -689,7 +689,7 @@ class Menu(Emergente):
             b.add_css_class("app")
             b.connect("clicked", lambda _b, i=ident: self.elegir(i))
             v = Vivo(b, 18, alcance=90)
-            v.set_size_request(self.ANCHO // self.COLUMNAS - 6, self.ALTO // self.FILAS - 4)
+            v.set_size_request(110, 102)
             texto = sin_tildes(" ".join([nombre, info.get_generic_name() or "", ident.split(".")[-1],
                                          *(info.get_keywords() or [])]))
             cats = set((info.get_categories() or "").split(";"))
@@ -714,7 +714,8 @@ class Menu(Emergente):
         por = self.COLUMNAS * self.FILAS
         paginas = []
         for i in range(0, max(1, len(lista)), por):
-            g = Gtk.Grid(column_spacing=6, row_spacing=4, valign=Gtk.Align.START)
+            g = Gtk.Grid(column_spacing=6, row_spacing=4, valign=Gtk.Align.START,
+                         margin_start=14, margin_end=14, margin_top=8)   # sitio para estirarse sin cortarse
             for n, f in enumerate(lista[i:i + por]):
                 g.attach(f[4], n % self.COLUMNAS, n // self.COLUMNAS, 1, 1)
             paginas.append(g)

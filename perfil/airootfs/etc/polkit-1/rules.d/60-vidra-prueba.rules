@@ -1,0 +1,8 @@
+// SOLO para la imagen de prueba, donde nada se guarda y sudo tampoco pide contraseña.
+// El instalador NO debe copiarla: en el sistema instalado, la tienda tiene que pedir la contraseña.
+polkit.addRule(function(action, subject) {
+    if ((action.id.indexOf("com.shellyorg.shelly.") == 0 || action.id.indexOf("org.freedesktop.Flatpak.") == 0) &&
+        subject.local && subject.active && subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+    }
+});
