@@ -3,6 +3,7 @@ sources=[('xkb', 'es')]
 
 [org.gnome.desktop.interface]
 color-scheme='prefer-dark'
+icon-theme='Vidra-Liquido'
 accent-color='teal'
 
 [org.gnome.desktop.wm.preferences]

@@ -124,6 +124,28 @@ for claro in (False, True):
                 assert nuc.css(c).count("{") == nuc.css(c).count("}")
 assert not nuc.degradado(nuc.validar({"estilo": "blur"}))
 
+# Los tres paquetes de iconos: completos, sin enlaces rotos y con todos los que pide la shell
+import glob  # noqa: E402
+import xml.dom.minidom  # noqa: E402
+usados = set()
+for ruta in glob.glob(AIR + "/usr/lib/vidra/shell/*.py"):
+    with open(ruta, encoding="utf-8") as f:
+        usados |= set(re.findall(r'"([a-z][a-z-]+-symbolic)"', f.read()))
+usados |= {f"audio-volume-{x}-symbolic" for x in ("low", "medium", "high")}
+listas = []
+for tema in ("Vidra-Liquido", "Vidra-Blur", "Vidra-Material"):
+    base, hay = f"{AIR}/usr/share/icons/{tema}", set()
+    assert os.path.exists(base + "/index.theme")
+    for ruta in glob.glob(base + "/*/*/*.svg"):
+        assert os.path.exists(ruta), "enlace roto: " + ruta
+        if not os.path.islink(ruta):
+            xml.dom.minidom.parse(ruta)
+        hay.add(os.path.relpath(ruta, base))
+    listas.append(hay)
+    faltan = {u for u in usados if f"symbolic/status/{u}.svg" not in hay}
+    assert not faltan, (tema, faltan)
+assert listas[0] == listas[1] == listas[2] and set(nuc.TEMA_ICONOS) == set(nuc.ICONOS)
+
 # Física: cada pulsación se nota, y siempre acaba quieta y en su sitio
 import movimiento as mv  # noqa: E402
 for est in nuc.ESTILOS:

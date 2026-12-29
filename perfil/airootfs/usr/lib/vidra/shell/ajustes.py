@@ -158,8 +158,24 @@ class Ajustes(Adw.PreferencesWindow):
             if e["color"] == "propio":
                 filas.append(self.color(e, "tinte", "Color base"))
             filas.append(self.barra(e, "redondez", "Redondez", 0, 100))
+        ico = [self.lista(e, "iconos", "Paquete de iconos", nucleo.ICONOS, lambda: self.montar(0))]
+        muestra = self.muestra_iconos(nucleo.TEMA_ICONOS[e["iconos"]])
+        if muestra:
+            ico += [self.interruptor(e, "iconos_apps", "Adaptar los de otras aplicaciones",
+                                     "Se ponen en la misma forma, sin cambiarles el dibujo"), muestra]
+        extra.append(self.grupo("Iconos", *ico, nota="Cualquier paquete va con cualquier estilo."))
         filas.append(self.accion(f"Valores de serie de {nombre}", "Restablecer", self.restablecer))
         return self.pagina("Estética", "applications-graphics-symbolic", elegir, *extra, self.grupo(nombre, *filas))
+
+    def muestra_iconos(self, tema):
+        fila = Gtk.Box(homogeneous=True, margin_top=12)
+        for n in ("apps/preferences-desktop-theme", "apps/org.gnome.Nautilus", "apps/input-gaming", "apps/shelly",
+                  "apps/org.gnome.Settings", "places/folder-pictures", "mimetypes/audio-x-generic"):
+            ruta = f"/usr/share/icons/{tema}/scalable/{n}.svg"
+            if not os.path.exists(ruta):
+                return None
+            fila.append(Gtk.Image(file=ruta, pixel_size=52))
+        return fila
 
     def animaciones(self):
         e = self.conf["estilos"][self.conf["estilo"]]

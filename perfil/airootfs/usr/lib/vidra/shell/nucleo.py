@@ -37,6 +37,8 @@ DEG_NIVEL = {"sin": "Sin degradado", "suave": "Suave", "medio": "Medio", "intens
 DEG_FUERZA = {"sin": 0.0, "suave": .25, "medio": .5, "intenso": .75, "maximo": 1.0}
 DEG_FORMA = {"diagonal": "En diagonal, desde la luz", "caida": "De arriba abajo", "centro": "Del centro a los bordes"}
 DEG_COLOR = {"cristal": "Del tinte del cristal", "fondo": "Del fondo de pantalla", "galaxy": "Galaxy", "propio": "A medida"}
+ICONOS = {"liquido": "Vidra Líquido", "blur": "Vidra Blur", "material": "Vidra Material", "sistema": "Los de GNOME"}
+TEMA_ICONOS = {"liquido": "Vidra-Liquido", "blur": "Vidra-Blur", "material": "Vidra-Material", "sistema": "Adwaita"}
 VENTANAS = {"maximizada": "Maximizadas", "completa": "A pantalla completa, sin barra", "normal": "En su tamaño normal"}
 ANIM_ABRIR = [a for a in ANIMACIONES if a != "genio"]
 
@@ -56,18 +58,21 @@ DEFECTO = {
     },
     "estilos": {
         "liquido": {
+            "iconos": "liquido", "iconos_apps": True,
             "transparencia": 78, "tinte": "#cfeaf5", "grosor": 100, "desenfoque": 22, "gelatina": True,
             "deg_nivel": "intenso", "deg_forma": "diagonal", "deg_color": "cristal", "deg_a": "#7fd8ff", "deg_b": "#7a5cff",
             "abrir": "muelle", "cerrar": "zoom", "minimizar": "genio",
             "dock": "muelle", "icono": "rebote", "velocidad": 100, "rebote": 45, "expresividad": 65,
         },
         "blur": {
+            "iconos": "blur", "iconos_apps": True,
             "transparencia": 45, "tinte": "#3a404c", "desenfoque": 60, "luz_tipo": "galaxy", "luz": "#b9a2ff", "luz_borde": 55, "luz_toque": 100,
             "gelatina": False,
             "abrir": "zoom", "cerrar": "zoom", "minimizar": "zoom",
             "dock": "zoom", "icono": "pulso", "velocidad": 100, "rebote": 45, "expresividad": 65,
         },
         "material": {
+            "iconos": "material", "iconos_apps": True,
             "color": "fondo", "tinte": "#4f8f9f", "redondez": 60, "gelatina": False,
             "abrir": "desvanecer", "cerrar": "desvanecer", "minimizar": "desvanecer",
             "dock": "deslizar", "icono": "destello",
@@ -134,7 +139,7 @@ def validar(conf):
                 e[clave] = base[clave]
         if e.get("luz_tipo", "propia") not in LUCES:
             e["luz_tipo"] = "galaxy"
-        for clave, validas in (("dock", DOCK_ANIM), ("icono", ICONO_ANIM), ("deg_nivel", DEG_NIVEL),
+        for clave, validas in (("dock", DOCK_ANIM), ("icono", ICONO_ANIM), ("iconos", ICONOS), ("deg_nivel", DEG_NIVEL),
                                ("deg_forma", DEG_FORMA), ("deg_color", DEG_COLOR)):
             if clave in e and e[clave] not in validas:
                 e[clave] = base[clave]

@@ -148,8 +148,20 @@ def degradado(nombre, claro=False, **deg):
     time.sleep(.8)
 
 
-for nivel in nucleo.DEG_NIVEL:
-    degradado(nivel, deg_nivel=nivel)
+for est in ("liquido", "blur", "material"):
+    poner(estilo=est)
+    time.sleep(3)
+    degradado(f"iconos-{est}")
+    clic(ANCHO - 40, 27)
+    foto(f"iconos-{est}-rapidos", 1.5)
+    clic(200, ALTO - 200)
+    time.sleep(1)
+    subprocess.Popen(["nautilus", "--new-window", "/tmp/casa"])
+    foto(f"iconos-{est}-archivos", 6)
+    subprocess.run(["nautilus", "-q"], check=False)
+    time.sleep(1)
+poner(estilo="liquido")
+time.sleep(2)
 degradado("caida", deg_nivel="intenso", deg_forma="caida")
 degradado("centro", deg_forma="centro")
 degradado("galaxy", deg_forma="diagonal", deg_color="galaxy")

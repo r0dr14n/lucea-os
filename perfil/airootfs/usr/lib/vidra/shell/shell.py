@@ -25,6 +25,7 @@ from gi.repository import Gtk4LayerShell as Capa  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nucleo  # noqa: E402
+from iconos import Iconos  # noqa: E402
 from movimiento import Animado, Aspecto, Muelle, PanelVivo, Vivo  # noqa: E402
 
 DIAS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
@@ -478,10 +479,7 @@ class Dock(Ventana):
         info = self.app.catalogo.get(ident)
         img = Gtk.Image(pixel_size=tam)
         img.add_css_class("icono")
-        if info and info.get_icon():
-            img.set_from_gicon(info.get_icon())
-        else:
-            img.set_from_icon_name("application-x-executable")
+        self.app.iconos.poner(img, info.get_icon() if info else None)
         nombre = info.get_display_name() if info else ident
         punto = Gtk.Box(halign=Gtk.Align.CENTER)
         punto.add_css_class("punto")
@@ -678,10 +676,7 @@ class Menu(Emergente):
             if not info.should_show() or ident in OCULTAS:
                 continue
             img = Gtk.Image(pixel_size=54)
-            if info.get_icon():
-                img.set_from_gicon(info.get_icon())
-            else:
-                img.set_from_icon_name("application-x-executable")
+            self.app.iconos.poner(img, info.get_icon())
             nombre = info.get_display_name()
             b = Gtk.Button(child=caja(True, 6, img, Gtk.Label(
                 label=nombre, wrap=True, lines=2, justify=Gtk.Justification.CENTER, max_width_chars=12,
@@ -1027,6 +1022,7 @@ class Shell(Gtk.Application):
         super().__init__(application_id="es.vidra.Shell", flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         self.conf = nucleo.cargar()
         self.catalogo, self.ventanas, self.paneles = {}, [], []
+        self.iconos = Iconos()
         self.listo = False
         self.vistas, self.minimizadas = set(), set()
         self.wf = None
@@ -1135,6 +1131,14 @@ class Shell(Gtk.Application):
                 v.vivo.mover()
         nucleo.aplicar_wayfire(self.conf)
         aj = Gio.Settings.new("org.gnome.desktop.interface")
+        tema = nucleo.TEMA_ICONOS[e["iconos"]]
+        if self.iconos.poner_tema(tema, e["iconos_apps"]):
+            # El ajuste es para todos los programas; en este se cambia ya, sin esperar
+            aj.set_string("icon-theme", tema)
+            Gtk.Settings.get_default().set_property("gtk-icon-theme-name", tema)
+            if self.catalogo:
+                self.menu.rellenar()
+                self.dock.firma = None
         aj.set_string("color-scheme", "prefer-light" if self.conf["comun"]["claro"] else "prefer-dark")
         self.fondo.aplicar(self.conf)
         self.rapidos.aplicar(self.conf)
