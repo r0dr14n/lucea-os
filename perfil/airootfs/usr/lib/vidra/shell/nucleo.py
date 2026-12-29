@@ -371,10 +371,7 @@ def css_puntos(conf, p):
     trama = "" if not e["trama"] else f"""
 .panel {{ background-image: radial-gradient(circle at center, {rgba(p['texto'], .30 * e['trama'] / 100)} 0.8px, {rgba(p['texto'], 0)} 1.2px);
   background-size: 8px 8px; }}"""
-    letra = "" if not e["letra"] else """
-.reloj, .titulo, .panel button.marca label { font-family: "Doto", "Adwaita Mono", monospace; font-weight: 900; font-size: 17px; }
-.titulo { font-size: 23px; }"""
-    return f"""{trama}{letra}
+    return f"""{trama}
 .panel {{ box-shadow: inset 0 0 0 1px {rgba(p['texto'], .16)}; }}
 .panel.grande, .panel.aviso {{ border-radius: {r + 4}px; }}
 .panel button.ficha {{ box-shadow: inset 0 0 0 1px {rgba(p['texto'], .10)}; }}

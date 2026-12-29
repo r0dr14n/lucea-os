@@ -179,7 +179,7 @@ def app(est, dibujo, h, h2, forma):
         f = redondeado(esquina=.31) if forma == "galleta" else CIRCULO
         # Unos pocos van al revés, en blanco, para que se encuentren de un vistazo
         tinta, fondo = (TINTA, PAPEL) if forma == "flor" else (PAPEL, TINTA)
-        c = (f'<path d="{f}" fill="{fondo}"/><path d="{f}" transform="translate(.6 .6) scale(.988)" fill="none" stroke="{tinta}" stroke-opacity=".20" stroke-width="1.200"/>'
+        c = (f'<path d="{f}" fill="{fondo}"/><path d="{f}" transform="translate(.6 .6) scale(.988)" fill="none" stroke="{tinta}" stroke-opacity="{.20 if fondo == TINTA else .34}" stroke-width="{1.2 if fondo == TINTA else 1.8}"/>'
              + simbolo(matriz(dibujo, tinta, fondo, "#9a9a97" if fondo == TINTA else "#7e7e7c"), 62))
         return svg("", en_bandeja(c))
     f = FORMAS[forma]
@@ -263,7 +263,9 @@ def bandeja(est, pieza):
     claros = {"liquido": ("#ffffff", "#d9e8f2"), "blur": ("#ffffff", "#ecedf1"), "material": ("#f1f3f8", "#f1f3f8"), "puntos": (PAPEL, PAPEL)}[est]
     c1, c2 = claros if pieza == "bandeja" else (TINTA, TINTA) if est == "puntos" else ("#5c6270", "#363a44")
     sombra = "" if est in ("material", "puntos") else f'<path d="{f}" transform="translate(0 2.500)" fill="#000" fill-opacity=".14"/>'
-    return svg(lineal("t", [(0, c1, 1), (1, c2, 1)]) + canto, en_bandeja(f'{sombra}<path d="{f}" fill="url(#t)"/>' + (borde if est == "liquido" else "")))
+    if est == "puntos":    # un filo, para que no se pierda sobre un panel de su mismo color
+        borde = f'<path d="{f}" transform="translate(.9 .9) scale(.982)" fill="none" stroke="{TINTA if pieza == "bandeja" else PAPEL}" stroke-opacity=".32" stroke-width="1.800"/>'
+    return svg(lineal("t", [(0, c1, 1), (1, c2, 1)]) + canto, en_bandeja(f'{sombra}<path d="{f}" fill="url(#t)"/>' + (borde if est in ("liquido", "puntos") else "")))
 
 
 def escribir(ruta, texto):
