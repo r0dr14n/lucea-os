@@ -131,6 +131,33 @@ for est in ("liquido", "blur", "material"):
         c.pedir("window-rules/close-view", id=x["id"])
 poner(estilo="liquido")
 time.sleep(2)
+
+
+def degradado(nombre, claro=False, **deg):
+    x = nucleo.cargar()
+    x["comun"]["claro"] = claro
+    x["estilos"]["liquido"].update(deg)
+    nucleo.guardar(x)
+    time.sleep(1.2)
+    clic(50, 27)
+    time.sleep(1.2)
+    raton(ANCHO // 2, ALTO - 1)
+    foto(f"deg-{nombre}", 1.2)
+    raton(ANCHO - 60, ALTO // 2)
+    c.pedir("stipc/feed_button", combo="BTN_LEFT", mode="full")
+    time.sleep(.8)
+
+
+for nivel in nucleo.DEG_NIVEL:
+    degradado(nivel, deg_nivel=nivel)
+degradado("caida", deg_nivel="intenso", deg_forma="caida")
+degradado("centro", deg_forma="centro")
+degradado("galaxy", deg_forma="diagonal", deg_color="galaxy")
+degradado("fondo", deg_color="fondo")
+degradado("propio", deg_color="propio")
+degradado("claro", claro=True, deg_color="cristal")
+degradado("claro-galaxy", claro=True, deg_color="galaxy")
+degradado("serie", deg_nivel="medio", deg_color="cristal")
 subprocess.Popen(["shelly-ui"], stdout=subprocess.DEVNULL)
 foto("tienda", 14)
 print("tienda", [[x["app-id"], x["title"], x["geometry"]] for x in c.ventanas()])

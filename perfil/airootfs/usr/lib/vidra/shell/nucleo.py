@@ -32,6 +32,11 @@ DOCK_ANIM = {"muelle": "Muelle", "deslizar": "Deslizar", "gota": "Gota", "zoom":
 ICONO_ANIM = {"rebote": "Rebote", "gelatina": "Gelatina", "pulso": "Pulso", "giro": "Giro",
               "destello": "Destello", "balanceo": "Balanceo", "ninguna": "Ninguna"}
 LUCES = {"galaxy": "Galaxy, según la zona", "fondo": "Del fondo de pantalla", "propia": "A medida"}
+# Degradado del cristal líquido: cuánto, hacia dónde y con qué colores
+DEG_NIVEL = {"sin": "Sin degradado", "suave": "Suave", "medio": "Medio", "intenso": "Intenso", "maximo": "Máximo"}
+DEG_FUERZA = {"sin": 0.0, "suave": .25, "medio": .5, "intenso": .75, "maximo": 1.0}
+DEG_FORMA = {"diagonal": "En diagonal, desde la luz", "caida": "De arriba abajo", "centro": "Del centro a los bordes"}
+DEG_COLOR = {"cristal": "Del tinte del cristal", "fondo": "Del fondo de pantalla", "galaxy": "Galaxy", "propio": "A medida"}
 VENTANAS = {"maximizada": "Maximizadas", "completa": "A pantalla completa, sin barra", "normal": "En su tamaño normal"}
 ANIM_ABRIR = [a for a in ANIMACIONES if a != "genio"]
 
@@ -52,6 +57,7 @@ DEFECTO = {
     "estilos": {
         "liquido": {
             "transparencia": 78, "tinte": "#cfeaf5", "grosor": 100, "desenfoque": 22, "gelatina": True,
+            "deg_nivel": "medio", "deg_forma": "diagonal", "deg_color": "cristal", "deg_a": "#7fd8ff", "deg_b": "#7a5cff",
             "abrir": "muelle", "cerrar": "zoom", "minimizar": "genio",
             "dock": "muelle", "icono": "rebote", "velocidad": 100, "rebote": 45, "expresividad": 65,
         },
@@ -119,7 +125,7 @@ def validar(conf):
         if "grosor" in e:
             e["grosor"] = min(250, max(20, e["grosor"]))
         e["velocidad"] = min(300, max(25, e["velocidad"]))
-        for clave in ("tinte", "luz"):
+        for clave in ("tinte", "luz", "deg_a", "deg_b"):
             if clave in e and not es_color(e[clave]):
                 e[clave] = base[clave]
         for clave in ("abrir", "cerrar", "minimizar"):
@@ -128,8 +134,9 @@ def validar(conf):
                 e[clave] = base[clave]
         if e.get("luz_tipo", "propia") not in LUCES:
             e["luz_tipo"] = "galaxy"
-        for clave, validas in (("dock", DOCK_ANIM), ("icono", ICONO_ANIM)):
-            if e[clave] not in validas:
+        for clave, validas in (("dock", DOCK_ANIM), ("icono", ICONO_ANIM), ("deg_nivel", DEG_NIVEL),
+                               ("deg_forma", DEG_FORMA), ("deg_color", DEG_COLOR)):
+            if clave in e and e[clave] not in validas:
                 e[clave] = base[clave]
     return conf
 
@@ -276,6 +283,56 @@ def paleta(conf):
             "acento": acento, "sobre": sobre, "radio": 24}
 
 
+def degradado(conf):
+    """Paradas (sitio, color, opacidad) del cristal líquido, de la parte clara a la densa. Vacío si no lleva.
+    Donde el color aclararía el panel se le da más cuerpo, para que el texto se lea al menos igual que sin degradado."""
+    e = conf["estilos"][conf["estilo"]]
+    f = DEG_FUERZA.get(e.get("deg_nivel"), 0)
+    if not f:
+        return []
+    claro, p = conf["comun"]["claro"], paleta(conf)
+    tinte = rgb(e["tinte"])
+    if e["deg_color"] == "galaxy":
+        colores = [(180, 140, 255), (108, 140, 255), (63, 169, 255), (55, 214, 192)]
+    elif e["deg_color"] == "propio":
+        colores = [rgb(e["deg_a"]), rgb(e["deg_b"])]
+    else:
+        base = (color_del_fondo(conf["comun"]["fondo"]) if e["deg_color"] == "fondo" else None) or p["acento"]
+        colores = [mezcla(tinte, base, .5), base, base]
+    detras = (0, 0, 0) if claro else (255, 255, 255)   # el fondo que peor se lo pone al texto
+
+    def lectura(c, a):
+        return contraste(p["texto"], mezcla(detras, c, a))
+    antes = lectura(p["panel"], p["alfa"])
+    sal = []
+    for i in range(9):          # nueve paradas: el cambio se ve continuo, sin escalones
+        u = i / 8
+        x = u * (len(colores) - 1)
+        n = min(len(colores) - 2, int(x))
+        c = mezcla(colores[n], colores[n + 1], x - n)
+        propio = e["deg_color"] in ("galaxy", "propio")
+        luz = (.86 - .08 * u) if claro else (.42 - (.12 if propio else .26) * u)
+        c = mezcla(p["panel"], tono(c, luz), min(1, f * 1.15))
+        a = min(1, p["alfa"] + (1 - p["alfa"]) * f * (.06 + .56 * u ** 1.4))
+        while a < 1 and lectura(c, a) < antes:
+            a = min(1, a + .01)
+        sal.append((u, c, a))
+    return sal
+
+
+def css_degradado(conf):
+    paradas = ", ".join(f"{rgba(c, a)} {u * 100:.1f}%" for u, c, a in degradado(conf))
+    if not paradas:
+        return ""
+    forma = {"diagonal": "linear-gradient(to bottom right, ", "caida": "linear-gradient(to bottom, ",
+             "centro": "radial-gradient(ellipse farthest-corner at center, "}[conf["estilos"][conf["estilo"]]["deg_forma"]]
+    f = DEG_FUERZA[conf["estilos"][conf["estilo"]]["deg_nivel"]]
+    # Los botones llevan el suyo, muy leve: luz arriba y sombra abajo
+    return f""".panel {{ background: {forma}{paradas}); }}
+.panel button.ficha {{ background-image: linear-gradient(to bottom, rgba(255,255,255,{.16 * f:.3f}), rgba(255,255,255,0) 55%, rgba(0,0,0,{.10 * f:.3f})); }}
+"""
+
+
 def css(conf):
     p = paleta(conf)
     est = conf["estilo"]
@@ -288,7 +345,7 @@ def css(conf):
 window.vidra {{ background: transparent; color: {t}; font-family: "Adwaita Sans", "Noto Sans", sans-serif; }}
 .casi-nada {{ background-color: rgba(0,0,0,.01); }}
 .panel {{ background-color: {rgba(p['panel'], p['alfa'])}; border-radius: {r}px; color: {t}; }}
-.panel label, .panel image {{ text-shadow: {sombra}; }}
+{css_degradado(conf)}.panel label, .panel image {{ text-shadow: {sombra}; }}
 .panel.barra {{ border-radius: {min(r, 20)}px; padding: 3px 6px; }}
 .panel.dock {{ padding: 7px; }}
 .panel.grande {{ padding: 18px; background: transparent; }}

@@ -1122,6 +1122,7 @@ class Shell(Gtk.Application):
         Aspecto.estilo = self.conf["estilo"]
         Aspecto.fuerza = e["expresividad"] / 100
         Aspecto.panel = (*p["panel"], p["alfa"])
+        Aspecto.degradado, Aspecto.deg_forma = nucleo.degradado(self.conf), e.get("deg_forma", "diagonal")
         Aspecto.radio, Aspecto.acento = p["radio"] + 4, p["acento"]
         Aspecto.luz = nucleo.color_luz(self.conf)
         Aspecto.luz_toque = e.get("luz_toque", 100) / 100
