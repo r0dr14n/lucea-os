@@ -63,12 +63,14 @@ def dock_en_pantalla():
 
 foto("inicio", 5)
 print(json.dumps([[v["app-id"], v["bbox"]] for v in c.pedir("window-rules/list-views")]))
+fondo = [v for v in c.pedir("window-rules/list-views") if v["app-id"] == "fondo"][0]["bbox"]
+ANCHO, ALTO = int(fondo["width"]), int(fondo["height"])
 raton(512, 300)
 foto("dock-escondido", 3)
 for est in ("liquido", "blur", "material"):
     poner(estilo=est)
     time.sleep(3.2)
-    raton(300, 767)          # fuera del ancho del dock: vale cualquier punto del borde
+    raton(300, ALTO - 1)          # fuera del ancho del dock: vale cualquier punto del borde
     for k in range(4):
         foto(f"{est}-dock{k}", .02)
     raton(512, 300)
@@ -76,14 +78,14 @@ for est in ("liquido", "blur", "material"):
 poner(estilo="liquido")
 time.sleep(3)
 # Abrir la terminal pulsando su icono
-raton(512, 767)
+raton(ANCHO // 2, ALTO - 1)
 time.sleep(1.2)
 d = dock_en_pantalla()["geometry"]
 print("dock", d)
-raton(512, 720)
+raton(ANCHO // 2, ALTO - 48)
 foto("encima", .4)
 x = d["x"] + 8 + (d["width"] - 16) * .5
-raton(int(x), 720)
+raton(int(x) - 24, ALTO - 48)
 c.pedir("stipc/feed_button", combo="BTN_LEFT", mode="full")
 for k in range(5):
     foto(f"pulsado{k}", .02)
