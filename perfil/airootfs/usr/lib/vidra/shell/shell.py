@@ -602,7 +602,8 @@ class Carril(Gtk.ScrolledWindow, Animado):
         while (h := self.pista.get_first_child()):
             self.pista.remove(h)
         for p in paginas:
-            p.set_size_request(self.ancho, -1)
+            # GTK suma los márgenes aparte: sin restarlos, cada página se sale de su hueco
+            p.set_size_request(self.ancho - p.get_margin_start() - p.get_margin_end(), -1)
             self.pista.append(p)
         self.total, self.pagina = len(paginas), 0
         self.sitio.v = self.sitio.vel = self.sitio.meta = 0.0
