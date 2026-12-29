@@ -26,7 +26,7 @@ from gi.repository import Gtk4LayerShell as Capa  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nucleo  # noqa: E402
 from iconos import Iconos  # noqa: E402
-from movimiento import Animado, Aspecto, Muelle, PanelVivo, Vivo  # noqa: E402
+from movimiento import Animado, Aspecto, Matriz, Muelle, PanelVivo, Vivo  # noqa: E402
 
 DIAS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
 MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
@@ -203,8 +203,13 @@ class Barra(Ventana):
         c.add_css_class("barra")
         self.b_menu = boton("view-app-grid-symbolic", "Vidra", app.menu.alternar, "Aplicaciones", ("marca",))
         self.b_estado = estado
+        # En el estilo Puntos, el nombre y la hora van hechos de luces
+        self.marca_luces, self.hora_luces = Matriz("Vidra"), Matriz("0:00")
+        self.marca_luces.set_margin_start(3)
+        self.b_menu.get_child().append(self.marca_luces)
+        self.marca_texto = self.b_menu.get_child().get_first_child().get_next_sibling()
         c.set_start_widget(caja(False, 4, Vivo(self.b_menu, 13), self.titulo))
-        c.set_center_widget(Vivo(boton_reloj := Gtk.Button(child=self.reloj), 13))
+        c.set_center_widget(Vivo(boton_reloj := Gtk.Button(child=caja(False, 14, self.reloj, self.hora_luces)), 13))
         boton_reloj.set_tooltip_text("Todas las ventanas")
         boton_reloj.connect("clicked", lambda *_: app.orden("scale/toggle"))
         c.set_end_widget(Vivo(estado, 13))
@@ -219,10 +224,19 @@ class Barra(Ventana):
 
     def hora(self):
         t = time.localtime()
-        texto = f"{DIAS[t.tm_wday]} {t.tm_mday} {MESES[t.tm_mon - 1]}   {t.tm_hour}:{t.tm_min:02d}"
+        fecha, hora = f"{DIAS[t.tm_wday]} {t.tm_mday} {MESES[t.tm_mon - 1]}", f"{t.tm_hour}:{t.tm_min:02d}"
+        self.hora_luces.set_text(hora)
+        texto = fecha if self.hora_luces.get_visible() else f"{fecha}   {hora}"
         if texto != self.reloj.get_text():
             self.reloj.set_text(texto)
         return True
+
+    def aspecto(self, conf):
+        si = bool(conf["estilos"][conf["estilo"]].get("letra"))
+        self.marca_luces.set_visible(si)
+        self.hora_luces.set_visible(si)
+        self.marca_texto.set_visible(not si)
+        self.hora()
 
     def estado(self):
         temperaturas = self.app.conf["comun"]["temperaturas"]
@@ -1146,6 +1160,7 @@ class Shell(Gtk.Application):
         aj.set_string("accent-color", "red" if self.conf["estilo"] == "puntos" else "teal")
         self.fondo.aplicar(self.conf)
         self.rapidos.aplicar(self.conf)
+        self.barra.aspecto(self.conf)
         self.barra.estado()
         self.dock.aplicar(self.conf)
 

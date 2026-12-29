@@ -21,6 +21,8 @@ class Ajustes(Adw.PreferencesWindow):
         super().__init__(application=app, title="Ajustes de Vidra", default_width=700, default_height=600,
                          search_enabled=False)
         self.conf = nucleo.cargar()
+        self.hoja = Gtk.CssProvider()
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), self.hoja, Gtk.STYLE_PROVIDER_PRIORITY_USER)
         self.guardado = 0
         self.paginas = []
         self.montar()
@@ -34,10 +36,20 @@ class Ajustes(Adw.PreferencesWindow):
         def ya():
             self.guardado = 0
             nucleo.guardar(self.conf)
+            self.pintar()
             return False
         self.guardado = GLib.timeout_add(120, ya)
 
+    def pintar(self):
+        """El color de los interruptores y selecciones de esta ventana, a juego con el estilo."""
+        p = nucleo.paleta(self.conf)
+        c = p.get("marca", p["acento"])
+        sobre = max(((255, 255, 255), (12, 14, 18)), key=lambda x: nucleo.contraste(x, c))
+        self.hoja.load_from_string(f":root {{ --accent-bg-color: {nucleo.rgba(c, 1)}; --accent-fg-color: {nucleo.rgba(sobre, 1)};"
+                                   f" --accent-color: {nucleo.rgba(c, 1)}; }}")
+
     def montar(self, visible=None):
+        self.pintar()
         for p in self.paginas:
             self.remove(p)
         self.paginas = [self.estetica(), self.animaciones(), self.escritorio(), self.copia()]
@@ -156,7 +168,7 @@ class Ajustes(Adw.PreferencesWindow):
             filas = [self.color(e, "acento", "Color para señalar", "El foco, los avisos y el frente de las animaciones"),
                      self.barra(e, "trama", "Trama de puntos", 0, 100, 5, nota="Los del fondo de los paneles. A 0 se quita"),
                      self.barra(e, "transparencia", "Transparencia", 0, 100),
-                     self.interruptor(e, "letra", "Letra de puntos", "En la hora y los títulos"),
+                     self.interruptor(e, "letra", "Letra de puntos", "En la hora y el nombre de la barra"),
                      self.interruptor(e, "fondo_propio", "Fondo de pantalla a juego", "Cambia con el modo claro")]
         else:
             filas = [self.lista(e, "color", "Color", {"fondo": "Del fondo de pantalla", "propio": "A medida"},

@@ -16,7 +16,6 @@ flatpak remotes --columns=name,url; ls /etc/flatpak/remotes.d /usr/share/flatpak
 cp -a "$AQUI/perfil/airootfs/usr/lib/vidra" /usr/lib/
 mkdir -p /usr/local/share && cp -a "$AQUI/perfil/airootfs/usr/local/share/applications" /usr/local/share/
 cp -a "$AQUI"/perfil/airootfs/usr/bin/vidra-* /usr/bin/; chmod +x /usr/bin/vidra-* /usr/lib/vidra/shell/*
-mkdir -p /usr/share/fonts; cp -a "$AQUI/perfil/airootfs/usr/share/fonts/vidra" /usr/share/fonts/; fc-cache -f
 cp -a "$AQUI/perfil/airootfs/usr/share/icons" "$AQUI/perfil/airootfs/usr/share/backgrounds" "$AQUI/perfil/airootfs/usr/share/applications" /usr/share/
 export XDG_RUNTIME_DIR=/tmp/rt HOME=/tmp/casa LANG=C.UTF-8 XDG_CURRENT_DESKTOP=Vidra:Wayfire
 mkdir -p /tmp/casa && cp -a "$AQUI/perfil/airootfs/etc/skel/." /tmp/casa/

@@ -39,6 +39,29 @@ def galaxy(x):
     return tuple(p + (q - p) * t for p, q in zip(a, b))
 
 
+# Letras de luces, de cinco por siete. Solo las que hacen falta en la barra
+LUCES = {
+    "0": "01110 10001 10001 10001 10001 10001 01110", "1": "00100 01100 00100 00100 00100 00100 01110",
+    "2": "01110 10001 00001 00110 01000 10000 11111", "3": "11110 00001 00001 01110 00001 00001 11110",
+    "4": "00010 00110 01010 10010 11111 00010 00010", "5": "11111 10000 11110 00001 00001 10001 01110",
+    "6": "01110 10000 10000 11110 10001 10001 01110", "7": "11111 00001 00010 00010 00100 00100 00100",
+    "8": "01110 10001 10001 01110 10001 10001 01110", "9": "01110 10001 10001 01111 00001 00001 01110",
+    ":": "0 0 1 0 1 0 0", "V": "10001 10001 10001 10001 01010 01010 00100", "i": "1 0 1 1 1 1 1",
+    "d": "00001 00001 01101 10011 10001 10011 01101", "r": "0000 0000 1011 1100 1000 1000 1000",
+    "a": "00000 00000 01110 00001 01111 10001 01111",
+}
+
+
+def luces(texto):
+    """Columna, fila y letra de cada luz encendida, y cuántas columnas ocupa todo."""
+    sal, x = [], 0
+    for letra in texto:
+        filas = LUCES[letra].split()
+        sal += [(x + i, j, letra) for j, fila in enumerate(filas) for i, v in enumerate(fila) if v == "1"]
+        x += len(filas[0]) + 1
+    return sal, max(0, x - 1)
+
+
 class Muelle:
     def __init__(self, valor=0.0, amort=.8, rigidez=500.0):
         self.v, self.vel, self.meta = valor, 0.0, valor
@@ -430,6 +453,32 @@ if Gtk:
             else:
                 s.append_color(color(Aspecto.acento, .30 * n), zona)
             s.pop()
+
+    class Matriz(Gtk.Widget):
+        """Texto hecho de luces, con los dos puntos en el color de señalar."""
+        __gtype_name__ = "VidraMatriz"
+        PASO, LUZ = 3, 2
+
+        def __init__(self, texto=""):
+            super().__init__(valign=Gtk.Align.CENTER, accessible_role=Gtk.AccessibleRole.IMG)
+            self.texto = None
+            self.set_text(texto)
+
+        def set_text(self, texto):
+            if texto != self.texto:
+                self.texto = texto
+                self.puntos, self.columnas = luces(texto)
+                self.update_property([Gtk.AccessibleProperty.LABEL], [texto])
+                self.queue_resize()
+
+        def do_measure(self, orientacion, _para):
+            n = (self.columnas if orientacion == Gtk.Orientation.HORIZONTAL else 7) * self.PASO
+            return n, n, -1, -1
+
+        def do_snapshot(self, s):
+            tinta, marca = self.get_color(), color(Aspecto.marca, 1)
+            for i, j, letra in self.puntos:
+                s.append_color(marca if letra == ":" else tinta, rect(i * self.PASO, j * self.PASO, self.LUZ, self.LUZ))
 
     class PanelVivo(Gtk.Box, Animado):
         """Panel de cristal que sale de un origen y vuelve a él. El contenido viaja dentro."""

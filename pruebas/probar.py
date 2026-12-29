@@ -185,6 +185,9 @@ for est in nuc.ESTILOS:
                 break
         assert not sigue and f.escala(50, 50) == (1, 1), (est, fuerza)
         assert fuerza == 0 or cambio > .04, (est, fuerza, cambio)
+for letra, filas in mv.LUCES.items():
+    assert len(filas.split()) == 7 and len({len(x) for x in filas.split()}) == 1, letra
+assert all(mv.luces(f"{h}:{m:02d}")[1] < 32 for h in range(24) for m in range(60)) and mv.luces("Vidra")[0]
 m = mv.Muelle(0, .78, 480)
 m.ir(1, impulso=5)
 tope = 0
