@@ -52,10 +52,50 @@ def poner(**estilo):
 
 c = nucleo.Wayfire()
 c.s.settimeout(10)
-foto("inicio", 8)
+def raton(x, y):
+    c.pedir("stipc/move_cursor", x=x, y=y)
+
+
+def dock_en_pantalla():
+    """Zona del panel del dock que recibe el ratón: vacía cuando está escondido."""
+    return [v for v in c.pedir("window-rules/list-views") if v["app-id"] == "vidra-dock"][0]
+
+
+foto("inicio", 5)
 print(json.dumps([[v["app-id"], v["bbox"]] for v in c.pedir("window-rules/list-views")]))
+raton(512, 300)
+foto("dock-escondido", 3)
+for est in ("liquido", "blur", "material"):
+    poner(estilo=est)
+    time.sleep(3.2)
+    raton(300, 767)          # fuera del ancho del dock: vale cualquier punto del borde
+    for k in range(4):
+        foto(f"{est}-dock{k}", .02)
+    raton(512, 300)
+    time.sleep(1.2)
+poner(estilo="liquido")
+time.sleep(3)
+# Abrir la terminal pulsando su icono
+raton(512, 767)
+time.sleep(1.2)
+d = dock_en_pantalla()["geometry"]
+print("dock", d)
+raton(512, 720)
+foto("encima", .4)
+x = d["x"] + 8 + (d["width"] - 16) * .5
+raton(int(x), 720)
+c.pedir("stipc/feed_button", combo="BTN_LEFT", mode="full")
+for k in range(5):
+    foto(f"pulsado{k}", .02)
+time.sleep(4)
+v = c.ventanas()
+print("ventanas", [[x["app-id"], x["geometry"], x["tiled-edges"]] for x in v])
+foto("abierta", .5)
+for x in v:
+    c.pedir("window-rules/close-view", id=x["id"])
 subprocess.Popen(["gnome-text-editor"])
 foto("ventana", 6)
+print("editor", [[x["app-id"], x["geometry"], x["tiled-edges"]] for x in c.ventanas()])
 for est in ("liquido", "blur", "material"):
     poner(estilo=est)
     foto(est, 2.5)
@@ -88,7 +128,7 @@ subprocess.run(["gdbus", "call", "--session", "--dest", "org.freedesktop.Notific
 foto("aviso", 1.5)
 subprocess.run(["pkill", "-f", "ajustes.py"], check=False)
 subprocess.Popen(["vidra-ajustes", "--prueba"])
-for i in range(9):
-    foto(f"verla-ahora{i}", .35)
+for i in range(4):
+    foto(f"verla-ahora{i}", .7)
 print("Wayfire sigue abierto:", wf.poll() is None)
 wf.terminate()

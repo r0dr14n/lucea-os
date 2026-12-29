@@ -10,5 +10,7 @@
 		<option name="borde" type="double"><_short>Luz del borde</_short><default>0.5</default><min>0</min><max>2</max></option>
 		<option name="luz" type="color"><_short>Color de la luz</_short><default>#ffffffff</default></option>
 		<option name="muelle" type="animation"><_short>Duración del muelle</_short><default>420ms cubic-bezier 0.34 1.5 0.5 1</default></option>
+		<option name="abrir" type="string"><_short>Cómo se abren las ventanas</_short><default>maximizada</default></option>
+		<option name="excepto" type="string"><_short>Ventanas que se abren en su tamaño</_short><default>app_id is "es.vidra.Prueba" | app_id is "es.vidra.Ajustes"</default></option>
 	</plugin>
 </wayfire>

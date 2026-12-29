@@ -51,6 +51,7 @@ wayfire
 gtk4-layer-shell
 libadwaita
 python-gobject
+python-cairo
 polkit-gnome
 grim
 xdg-desktop-portal-gtk

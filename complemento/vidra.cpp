@@ -34,6 +34,7 @@
 #include <wayfire/util/duration.hpp>
 #include <wayfire/view-transform.hpp>
 #include <wayfire/view.hpp>
+#include <wayfire/window-manager.hpp>
 
 static const char *cristal_vertex_shader =
     R"(
@@ -625,6 +626,8 @@ class vidra_plugin_t : public wf::plugin_interface_t
     wf::view_matcher_t para{"vidra/para"};
     wf::option_wrapper_t<std::string> para_texto{"vidra/para"};
     wf::option_wrapper_t<wf::animation_description_t> muelle{"vidra/muelle"};
+    wf::option_wrapper_t<std::string> abrir{"vidra/abrir"};
+    wf::view_matcher_t excepto{"vidra/excepto"};
     std::unique_ptr<cristal_t> cristal;
     wf::wl_idle_call revisar;
 
@@ -640,7 +643,35 @@ class vidra_plugin_t : public wf::plugin_interface_t
     wf::signal::connection_t<wf::view_mapped_signal> al_abrir = [=, this] (wf::view_mapped_signal *ev)
     {
         ajustar(ev->view);
+        agrandar(wf::toplevel_cast(ev->view));
     };
+
+    /* Las ventanas principales se abren maximizadas o a pantalla completa, según se elija.
+     * Los diálogos y las ventanas de tamaño fijo se quedan como están. */
+    void agrandar(wayfire_toplevel_view view)
+    {
+        std::string modo = abrir;
+        if ((modo == "normal") || !view || view->parent || !view->get_output() ||
+            view->pending_fullscreen() || excepto.matches(view))
+        {
+            return;
+        }
+
+        auto min = view->toplevel()->get_min_size();
+        auto max = view->toplevel()->get_max_size();
+        if ((max.width > 0) && (max.height > 0) && (max.width <= min.width) && (max.height <= min.height))
+        {
+            return;
+        }
+
+        if (modo == "completa")
+        {
+            wf::get_core().default_wm->fullscreen_request(view, view->get_output(), true);
+        } else if (view->pending_tiled_edges() != wf::TILED_EDGES_ALL)
+        {
+            wf::get_core().default_wm->tile_request(view, wf::TILED_EDGES_ALL);
+        }
+    }
 
     void ajustar(wayfire_view view)
     {
@@ -680,6 +711,7 @@ class vidra_plugin_t : public wf::plugin_interface_t
             .default_duration = [=, this] () -> std::optional<wf::animation_description_t> { return muelle.value(); },
         });
 
+        wf::get_core().connect(&al_abrir);
         if (!wf::get_core().is_gles2())
         {
             LOGE("vidra: el cristal necesita GLES2");
@@ -688,7 +720,6 @@ class vidra_plugin_t : public wf::plugin_interface_t
 
         cristal = std::make_unique<cristal_t>();
         wf::get_core().connect(&al_pintar);
-        wf::get_core().connect(&al_abrir);
         para_texto.set_callback([=, this] () { revisar.run_once([=, this] () { ajustar_todas(); }); });
         ajustar_todas();
     }
