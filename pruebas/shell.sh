@@ -7,7 +7,8 @@ pacman -Syu --noconfirm --needed base-devel wayfire glm yyjson gtk4-layer-shell 
   grim adwaita-fonts adwaita-icon-theme gnome-text-editor gnome-console gsettings-desktop-schemas dbus mesa networkmanager \
   xorg-xwayland wireplumber seatd >/tmp/pacman.log 2>&1 || { tail -20 /tmp/pacman.log; exit 1; }
 "$AQUI/complemento/compilar.sh" / || exit 1
-"$AQUI/tienda/empaquetar.sh" /tmp/tienda && pacman -U --noconfirm /tmp/tienda/shelly-*.pkg.tar.* >/tmp/tienda.log 2>&1 || tail -20 /tmp/tienda.log
+"$AQUI/tienda/empaquetar.sh" /tmp/tienda || exit 1
+pacman -U --noconfirm /tmp/tienda/shelly-*.pkg.tar.*  2>&1 | tail -4
 flatpak remotes --columns=name,url; ls /etc/flatpak/remotes.d /usr/share/flatpak/remotes.d 2>&1
 cp -a "$AQUI/perfil/airootfs/usr/lib/vidra" /usr/lib/
 mkdir -p /usr/local/share && cp -a "$AQUI/perfil/airootfs/usr/local/share/applications" /usr/local/share/
