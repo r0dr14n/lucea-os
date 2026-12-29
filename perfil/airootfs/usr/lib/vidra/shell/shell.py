@@ -247,7 +247,8 @@ class Borde(Ventana):
     def __init__(self, app, al_entrar, al_salir):
         super().__init__(app, "borde-dock")
         Capa.set_exclusive_zone(self, -1)
-        self.set_child(Gtk.Box())
+        # GTK no enseña una ventana vacía: este color es inapreciable, pero cuenta como contenido
+        self.set_child(caja(clases=("casi-nada",)))
         m = Gtk.EventControllerMotion()
         m.connect("enter", lambda *_: al_entrar())
         m.connect("leave", lambda *_: al_salir())
@@ -269,7 +270,12 @@ class Dock(Ventana):
         super().__init__(app, "vidra-dock")
         self.app = app
         self.panel = caja(clases=("panel", "dock"), sep=2)
-        self.set_child(self.panel)
+        # Sin este punto, al esconderse del todo GTK dejaría puesto el último cuadro de la animación
+        punto = caja(clases=("casi-nada",), halign=Gtk.Align.START, valign=Gtk.Align.START, can_target=False)
+        punto.set_size_request(1, 1)
+        encima = Gtk.Overlay(child=self.panel)
+        encima.add_overlay(punto)
+        self.set_child(encima)
         self.botones = {}
         self.abriendo = {}      # icono -> temporizador que lo para si la aplicación no llega a abrirse
         self.firma = None

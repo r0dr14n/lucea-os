@@ -271,6 +271,7 @@ def css(conf):
     sombra = "none" if est == "material" else f"0 1px 3px {rgba((255, 255, 255) if claro else (0, 0, 0), .45)}"
     return f"""
 window.vidra {{ background: transparent; color: {t}; font-family: "Adwaita Sans", "Noto Sans", sans-serif; }}
+.casi-nada {{ background-color: rgba(0,0,0,.01); }}
 .panel {{ background-color: {rgba(p['panel'], p['alfa'])}; border-radius: {r}px; color: {t}; }}
 .panel label, .panel image {{ text-shadow: {sombra}; }}
 .panel.barra {{ border-radius: {min(r, 20)}px; padding: 3px 6px; }}
@@ -341,9 +342,9 @@ def css_dock(conf):
                      for i in range(1, 16))
         s += ".dock.oculto button .cascada { transition-delay: 0ms; }\n"
     cuadros, ms, ritmo = {
-        "rebote": (f"0% {{ transform: none; animation-timing-function: cubic-bezier(.2,.7,.4,1); }}"
-                   f" 45% {{ transform: {mover(-c['tam_iconos'] * .5)}; animation-timing-function: cubic-bezier(.6,0,.8,.4); }}"
-                   " 90% { transform: none; } 100% { transform: none; }", 620, "ease"),
+        # Salto con gravedad: la altura sigue una parábola, y luego descansa un instante
+        "rebote": (" ".join(f"{k}% {{ transform: {mover(-c['tam_iconos'] * .5 * 4 * (k / 85) * (1 - k / 85))}; }}"
+                            for k in range(0, 86, 5)) + " 100% { transform: none; }", 640, "linear"),
         "gelatina": ("0% { transform: none; } 20% { transform: scale(1.22,.78); } 42% { transform: scale(.84,1.2); }"
                      " 62% { transform: scale(1.1,.92); } 80% { transform: scale(.97,1.04); } 100% { transform: none; }", 700, "ease-in-out"),
         "pulso": ("0% { transform: none; opacity: 1; } 50% { transform: scale(1.2); opacity: .75; } 100% { transform: none; opacity: 1; }",
