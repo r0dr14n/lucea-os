@@ -124,6 +124,11 @@ for claro in (False, True):
                 assert nuc.css(c).count("{") == nuc.css(c).count("}")
 assert not nuc.degradado(nuc.validar({"estilo": "blur"}))
 
+# mkarchiso no admite comentarios ni espacios detrás del nombre de un paquete
+with open(os.path.join(os.path.dirname(AIR), "packages.x86_64"), encoding="utf-8") as f:
+    for linea in f.read().splitlines():
+        assert not linea or linea[0] == "#" or re.fullmatch(r"[a-z0-9@._+-]+", linea), repr(linea)
+
 # Los tres paquetes de iconos: completos, sin enlaces rotos y con todos los que pide la shell
 import glob  # noqa: E402
 import xml.dom.minidom  # noqa: E402

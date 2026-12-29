@@ -49,7 +49,7 @@ vulkan-tools
 # Vidra Shell
 wayfire
 gtk4-layer-shell
-librsvg          # iconos: rsvg-convert
+librsvg
 libadwaita
 python-gobject
 python-cairo
