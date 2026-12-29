@@ -106,6 +106,24 @@ for est, efecto in serie.items():
             assert nuc.contraste(p["sobre"], p["acento"]) >= 4.5, (est, claro, nuc.contraste(p["sobre"], p["acento"]))
             assert nuc.css(c).count("{") == nuc.css(c).count("}")
 
+# El degradado nunca deja el texto peor que el cristal liso, con cualquier fondo
+for claro in (False, True):
+    for transparencia in (0, 78, 100):
+        for nivel in nuc.DEG_NIVEL:
+            for col in nuc.DEG_COLOR:
+                c = nuc.validar({"estilo": "liquido", "comun": {"claro": claro}, "estilos": {"liquido": {
+                    "transparencia": transparencia, "deg_nivel": nivel, "deg_color": col,
+                    "deg_a": "#ffffff", "deg_b": "#ffe000"}}})
+                p, paradas = nuc.paleta(c), nuc.degradado(c)
+                assert bool(paradas) == (nivel != "sin")
+                for detras in ((0, 0, 0), (128, 128, 128), (255, 255, 255)):
+                    liso = nuc.contraste(p["texto"], nuc.mezcla(detras, p["panel"], p["alfa"]))
+                    for u, color, a in paradas:
+                        nota = nuc.contraste(p["texto"], nuc.mezcla(detras, color, a))
+                        assert nota >= min(4.5, liso) - .01, (claro, transparencia, nivel, col, u, detras, nota, liso)
+                assert nuc.css(c).count("{") == nuc.css(c).count("}")
+assert not nuc.degradado(nuc.validar({"estilo": "blur"}))
+
 # Física: cada pulsación se nota, y siempre acaba quieta y en su sitio
 import movimiento as mv  # noqa: E402
 for est in nuc.ESTILOS:

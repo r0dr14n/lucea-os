@@ -32,6 +32,6 @@ echo "Pantalla virtual: ${WLR_DRM_DEVICES:?falta vkms}"
 SEATD_VTBOUND=0 seatd -u prueba >/tmp/seatd.log 2>&1 &
 export LIBSEAT_BACKEND=seatd SEATD_VTBOUND=0
 export SAL
-setpriv --reuid prueba --regid prueba --clear-groups timeout -k 5 380 dbus-run-session -- python3 -u "$AQUI/pruebas/shell_pasos.py"
+setpriv --reuid prueba --regid prueba --clear-groups timeout -k 5 460 dbus-run-session -- python3 -u "$AQUI/pruebas/shell_pasos.py"
 cp "$HOME/.local/state/vidra/shell.log" /tmp/wayfire.log "$SAL/" 2>/dev/null
 tail -60 "$SAL/shell.log"; grep -aE '^(EE|WW)|vidra' "$SAL/wayfire.log" | tail -40

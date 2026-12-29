@@ -17,6 +17,8 @@ class Aspecto:
     estilo = "liquido"
     fuerza = USUAL          # expresividad, de 0 a 1
     panel = (20, 40, 50, .3)  # color del panel: r, g, b de 0 a 255 y opacidad
+    degradado = ()          # paradas (sitio, color, opacidad) del cristal, o vacío si es liso
+    deg_forma = "diagonal"
     radio = 24
     acento = (120, 220, 240)
     luz = None              # color fijo de la luz de Blur, o None para la de Galaxy
@@ -217,6 +219,27 @@ if Gtk:
             p.offset, p.color = donde, color(c, fuerza * cuanto)
             paradas.append(p)
         s.append_radial_gradient(zona, punto(x, y), radio, radio, 0, 1, paradas)
+
+    def cristal(s, marco, vis):
+        """Fondo de un panel: liso o con su degradado, que se estira con él igual que el de la hoja de estilos."""
+        if not Aspecto.degradado:
+            s.append_color(color(Aspecto.panel[:3], Aspecto.panel[3] * vis), marco)
+            return
+        paradas = []
+        for u, c, a in Aspecto.degradado:
+            p = Gsk.ColorStop()
+            p.offset, p.color = u, color(c, a * vis)
+            paradas.append(p)
+        w, h = max(1.0, marco.get_width()), max(1.0, marco.get_height())
+        cx, cy = marco.get_x() + w / 2, marco.get_y() + h / 2
+        if Aspecto.deg_forma == "centro":
+            s.append_radial_gradient(marco, punto(cx, cy), w * .7071, h * .7071, 0, 1, paradas)
+            return
+        dx, dy = 0.0, h / 2
+        if Aspecto.deg_forma == "diagonal":
+            k = w * h / (w * w + h * h)
+            dx, dy = h * k, w * k
+        s.append_linear_gradient(marco, punto(cx - dx, cy - dy), punto(cx + dx, cy + dy), paradas)
 
     class Animado:
         """Pone en marcha el reloj de fotogramas solo mientras avanzar() diga que queda movimiento."""
@@ -440,11 +463,10 @@ if Gtk:
             if t <= .001 or not w or not h:
                 return
             x, y, an, al, radio = self._contorno(w, h)
-            r, g, b, alfa = Aspecto.panel
             marco = rect(x, y, an, al)
             s.push_rounded_clip(redondo(marco, radio))
             # Junto a su origen se desvanece, para no taparlo de golpe
-            s.append_color(color((r, g, b), alfa * min(1.0, t * 5)), marco)
+            cristal(s, marco, min(1.0, t * 5))
             ve = max(0.0, min(1.0, (t - .35) / .4))
             if ve > 0:
                 # El contenido viaja con el cristal y aparece cuando ya hay sitio para leerlo

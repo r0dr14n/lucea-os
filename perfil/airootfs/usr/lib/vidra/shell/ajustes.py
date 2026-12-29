@@ -133,10 +133,18 @@ class Ajustes(Adw.PreferencesWindow):
             "Estética", self.lista(self.conf, "estilo", "Estilo", nucleo.ESTILOS, lambda: self.montar(0)),
             self.interruptor(self.conf["comun"], "claro", "Modo claro"),
             nota="Cada estilo recuerda sus propios ajustes y animaciones.")
+        extra = []
         if est == "liquido":
             filas = [self.barra(e, "transparencia", "Transparencia", 0, 100),
                      self.barra(e, "grosor", "Grosor del cristal", 20, 250, 5, nota="Ancho del borde y cuánto dobla el fondo"),
                      self.barra(e, "desenfoque", "Desenfoque", 0, 100), self.color(e, "tinte", "Tinte")]
+            deg = [self.lista(e, "deg_nivel", "Nivel", nucleo.DEG_NIVEL, lambda: self.montar(0))]
+            if e["deg_nivel"] != "sin":
+                deg += [self.lista(e, "deg_forma", "Dirección", nucleo.DEG_FORMA),
+                        self.lista(e, "deg_color", "Colores", nucleo.DEG_COLOR, lambda: self.montar(0))]
+                if e["deg_color"] == "propio":
+                    deg += [self.color(e, "deg_a", "Color del principio"), self.color(e, "deg_b", "Color del final")]
+            extra = [self.grupo("Degradado", *deg, nota="Da profundidad al cristal: más claro por un lado y más denso por el otro.")]
         elif est == "blur":
             filas = [self.barra(e, "desenfoque", "Intensidad del blur", 0, 100),
                      self.barra(e, "transparencia", "Transparencia", 0, 100), self.color(e, "tinte", "Tinte"),
@@ -151,7 +159,7 @@ class Ajustes(Adw.PreferencesWindow):
                 filas.append(self.color(e, "tinte", "Color base"))
             filas.append(self.barra(e, "redondez", "Redondez", 0, 100))
         filas.append(self.accion(f"Valores de serie de {nombre}", "Restablecer", self.restablecer))
-        return self.pagina("Estética", "applications-graphics-symbolic", elegir, self.grupo(nombre, *filas))
+        return self.pagina("Estética", "applications-graphics-symbolic", elegir, *extra, self.grupo(nombre, *filas))
 
     def animaciones(self):
         e = self.conf["estilos"][self.conf["estilo"]]
