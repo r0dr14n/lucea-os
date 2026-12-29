@@ -4,7 +4,7 @@ iso_name="vidra-os"
 iso_label="VIDRA_02"
 iso_publisher="Vidra OS (basado en Arch Linux)"
 iso_application="Vidra OS, imagen de prueba"
-iso_version="0.2.1.$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m%d)"
+iso_version="0.2.2.$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m%d)"
 install_dir="arch"
 bootmodes=('bios.syslinux' 'uefi.systemd-boot')
 pacman_conf="pacman.conf"

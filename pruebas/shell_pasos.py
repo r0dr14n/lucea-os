@@ -95,6 +95,8 @@ print("ventanas", [[x["app-id"], x["geometry"], x["tiled-edges"]] for x in v])
 foto("abierta", .5)
 for x in v:
     c.pedir("window-rules/close-view", id=x["id"])
+
+
 def clic(x, y):
     raton(x, y)
     time.sleep(.15)
@@ -133,7 +135,7 @@ subprocess.Popen(["shelly-ui"], stdout=subprocess.DEVNULL)
 foto("tienda", 14)
 print("tienda", [[x["app-id"], x["title"], x["geometry"]] for x in c.ventanas()])
 subprocess.Popen(["shelly-ui", "--page", "flatpak-install"], stdout=subprocess.DEVNULL)
-foto("tienda-flatpak", 12)
+foto("tienda-flatpak", 25)
 subprocess.run(["pkill", "shelly-ui"], check=False)
 time.sleep(1.5)
 subprocess.Popen(["gnome-text-editor"])
