@@ -47,7 +47,7 @@ ANIM_ABRIR = [a for a in ANIMACIONES if a != "genio"]
 
 DEFECTO = {
     "version": 1,
-    "estilo": "liquido",
+    "estilo": "puntos",
     "comun": {
         "dock": "abajo",
         "tam_iconos": 48,
@@ -56,7 +56,7 @@ DEFECTO = {
         "fijadas": ["lucea-modo-juego", "steam", "com.shellyorg.shelly", "firefox", "org.gnome.Nautilus",
                     "org.gnome.Console", "lucea-ajustes"],
         "fondo": "/usr/share/backgrounds/lucea/cristal.jpg",
-        "temperaturas": False,
+        "temperaturas": True,
         "claro": False,
     },
     "estilos": {

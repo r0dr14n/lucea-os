@@ -1,6 +1,6 @@
 <p align="center"><img src="marca/lucea-completo.png" width="380" alt="Lucea OS"></p>
 
-# Lucea OS 0.3.3
+# Lucea OS 0.3.4
 
 *Play. Focus. Enjoy.*
 
@@ -20,7 +20,7 @@ Si gamescope falla dos veces, pasa solo al modo compatible. Si se queda la panta
 
 ## Lucea Shell
 
-Cuatro estéticas (**Líquido**, **Blur**, **Material** y **Puntos**), cada una con sus ajustes y animaciones guardados aparte. Se cambian en los ajustes rápidos (arriba a la derecha) o en **Ajustes de Lucea**.
+Cuatro estéticas, **Puntos** (la de serie), **Líquido**, **Blur** y **Material**, cada una con sus ajustes y animaciones guardados aparte. Se cambian en los ajustes rápidos (arriba a la derecha) o en **Ajustes de Lucea**.
 
 | Atajo | Qué hace |
 |---|---|
@@ -49,7 +49,7 @@ En **Líquido**, el cristal lleva un degradado con nivel (de «Sin» a «Máximo
 
 **Capturas:** `Impr Pant` guarda la pantalla, `Mayús + Impr Pant` una zona o una ventana, y `Super + R` empieza y para una grabación con el sonido del PC. También están en los ajustes rápidos.
 
-**Iconos:** hay cinco paquetes. Lucea Líquido, Blur, Material y Puntos son los de cada estilo. **Lucea Esencia** los reúne y va con cualquiera: casi sin color, con los planos de Material, el canto de luz de Líquido, la capa esmerilada de Blur y el detalle único de Puntos, en el lila del logo. Se cambian en **Ajustes de Lucea > Estética > Iconos**. Los de otras aplicaciones se ponen en la misma forma sin tocar su dibujo. Se dibujan en `iconos/`; para volver a crearlos: `python3 iconos/generar.py perfil/airootfs/usr/share/icons` (necesita python-shapely, python-pillow y librsvg).
+**Iconos:** hay cinco paquetes. Lucea Líquido, Blur, Material y Puntos son los de cada estilo. **Lucea Esencia** los reúne y va con cualquiera: casi sin color, con los planos de Material, el canto de luz de Líquido, la capa esmerilada de Blur y el detalle único de Puntos, en lila. Se cambian en **Ajustes de Lucea > Estética > Iconos**. Los de otras aplicaciones se ponen en la misma forma sin tocar su dibujo. Se dibujan en `iconos/`; para volver a crearlos: `python3 iconos/generar.py perfil/airootfs/usr/share/icons` (necesita python-shapely, python-pillow y librsvg).
 
 **Tienda** es [Shelly](https://github.com/Seafoam-Labs/Shelly-ALPM): instala aplicaciones de Flathub y paquetes de Arch. El AUR viene apagado. En esta imagen de prueba no pide contraseña para instalar, y lo instalado desaparece al apagar.
 
@@ -57,7 +57,7 @@ Todo se puede hacer también con el ratón. Si Wayfire no arrancara, se abre GNO
 
 ## Grabarla en un USB desde Windows
 
-1. Descarga `lucea-os-iso` de la pestaña Actions y descomprímelo.
+1. Descarga todos los trozos de la [última versión](https://github.com/r0dr14n/lucea-os/releases/latest) y, con 7-Zip, extrae el que acaba en `.001`: sale la imagen entera.
 2. Grábalo con balenaEtcher o Rufus (en Rufus, elige «modo imagen DD»). **Se borra todo el USB**: comprueba que eliges el correcto.
 3. En la BIOS, desactiva Secure Boot. Antes, si Windows usa BitLocker, guarda la clave de recuperación.
 4. Conecta el monitor a la RTX, pon el adaptador del mando y arranca desde el USB. Mejor con cable de red.

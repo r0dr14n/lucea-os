@@ -174,14 +174,18 @@ class Pantalla:
     def _fondo(self):
         from PIL import Image, ImageDraw, ImageFilter
         w, h, u = self.w, self.h, self.u
-        # Las manchas de luz se calculan en pequeño: arranca antes y salen más suaves
-        pw, ph = 480, max(1, round(480 * h / w))
-        img = Image.new("RGB", (pw, ph), (10, 10, 17))
+        # Como el estilo Puntos: una rejilla de luces apagadas que se encienden hacia las esquinas de abajo
+        img = Image.new("RGB", (w, h), (6, 6, 7))
         d = ImageDraw.Draw(img)
-        d.ellipse((-pw * .12, -ph * .35, pw * .42, ph * .62), fill=(74, 46, 130))
-        d.ellipse((pw * .60, ph * .30, pw * 1.18, ph * 1.30), fill=(40, 84, 140))
-        d.ellipse((pw * .30, ph * .72, pw * .70, ph * 1.30), fill=(46, 42, 98))
-        img = img.filter(ImageFilter.GaussianBlur(pw * .09)).resize((w, h), Image.BICUBIC)
+        paso = max(8, 20 * u)
+        for j in range(int(h / paso) + 1):
+            for i in range(int(w / paso) + 1):
+                x, y = (i + .5) * paso, (j + .5) * paso
+                lejos = abs(x / w - .5) * 2
+                v = max(0, lejos * 1.25 + y / h - 1.35)
+                r = paso * (.07 + .26 * min(1, v))
+                c = int(54 + 150 * min(1, v))
+                d.ellipse((x - r, y - r, x + r, y + r), fill=(c, c, c))
 
         def centrado(d, x, y, texto, f, color):
             d.text((x, y), texto, font=f, fill=color, anchor="mm")
@@ -194,8 +198,8 @@ class Pantalla:
 
         for x in (x1, x2):  # paneles de cristal
             caja = (x, y0, x + cw, y0 + ch)
-            trozo = img.crop(caja).filter(ImageFilter.GaussianBlur(18 * u))
-            trozo = Image.blend(trozo, Image.new("RGB", trozo.size, (208, 206, 240)), .13)
+            trozo = img.crop(caja).filter(ImageFilter.GaussianBlur(26 * u))
+            trozo = Image.blend(trozo, Image.new("RGB", trozo.size, (230, 230, 230)), .07)
             masc = Image.new("L", trozo.size, 0)
             ImageDraw.Draw(masc).rounded_rectangle((0, 0, cw - 1, ch - 1), radio, fill=255)
             img.paste(trozo, caja[:2], masc)
@@ -205,10 +209,10 @@ class Pantalla:
                 (0, 0, cw - 1, ch - 1), radio, outline=255, width=max(2, int(3 * u)))
             deg = Image.linear_gradient("L").resize(trozo.size).point(lambda v: int(190 - v * .6))
             from PIL import ImageChops
-            img.paste((236, 230, 255), caja[:2], ImageChops.multiply(canto, deg))
+            img.paste((240, 240, 238), caja[:2], ImageChops.multiply(canto, deg))
 
         d = ImageDraw.Draw(img)
-        blanco, tenue = (244, 250, 253), (196, 196, 218)
+        blanco, tenue = (244, 250, 253), (188, 188, 186)
         try:
             with Image.open(LOGO) as logo:
                 alto = max(1, int(150 * u))
@@ -222,7 +226,7 @@ class Pantalla:
             d.rounded_rectangle((cx - 1.7 * a, cy - .8 * a, cx + 1.7 * a, cy + .55 * a), int(.65 * a), fill=blanco)
             for s in (-1, 1):
                 d.ellipse((cx + s * 1.2 * a - .62 * a, cy - .35 * a, cx + s * 1.2 * a + .62 * a, cy + 1.1 * a), fill=blanco)
-            osc, g = (44, 38, 78), int(.13 * a)
+            osc, g = (20, 20, 22), int(.13 * a)
             px, py, b = cx - .95 * a, cy - .1 * a, .36 * a
             d.rectangle((px - b, py - g, px + b, py + g), fill=osc)
             d.rectangle((px - g, py - b, px + g, py + b), fill=osc)
@@ -291,8 +295,8 @@ class Pantalla:
         c, r = img.size[0] / 2, self.r * esc
         g = max(4, int(9 * self.u * esc))
         caja = (c - r, c - r, c + r, c + r)
-        d.arc(caja, 0, 360, fill=(66, 62, 98), width=g)
-        d.arc(caja, -90, -90 + 360 * max(0, queda) / total, fill=(172, 160, 240), width=g)
+        d.arc(caja, 0, 360, fill=(58, 58, 60), width=g)
+        d.arc(caja, -90, -90 + 360 * max(0, queda) / total, fill=(239, 51, 41), width=g)
         d.text((c, c), str(max(0, -int(-queda // 1))), font=fuente(int(50 * self.u * esc), True),
                fill=(244, 250, 253), anchor="mm")
         return img.resize(lado), self.caja[:2]

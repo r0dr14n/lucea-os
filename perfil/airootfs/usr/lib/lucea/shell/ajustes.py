@@ -223,14 +223,14 @@ class Ajustes(Adw.PreferencesWindow):
         b = Gtk.Button(label="Elegir", valign=Gtk.Align.CENTER)
         b.connect("clicked", lambda *_: self.elegir_fondo())
         fondo.add_suffix(b)
-        muestras = Gtk.Box(spacing=8, homogeneous=True, margin_top=10)
-        for f in sorted(os.listdir(FONDOS)) if os.path.isdir(FONDOS) else []:
+        muestras = Gtk.Grid(row_spacing=8, column_spacing=8, column_homogeneous=True, margin_top=10)
+        for n, f in enumerate(sorted(os.listdir(FONDOS)) if os.path.isdir(FONDOS) else []):
             ruta = os.path.join(FONDOS, f)
             foto = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, height_request=92)
             foto.set_filename(ruta)
-            x = Gtk.Button(child=foto, tooltip_text=os.path.splitext(f)[0].capitalize(), overflow=Gtk.Overflow.HIDDEN)
+            x = Gtk.Button(child=foto, tooltip_text=os.path.splitext(f)[0].replace("-", " ").capitalize(), overflow=Gtk.Overflow.HIDDEN)
             x.connect("clicked", lambda _b, r=ruta: self.poner_fondo(r))
-            muestras.append(x)
+            muestras.attach(x, n % 4, n // 4, 1, 1)
         return self.pagina(
             "Escritorio", "user-desktop-symbolic",
             self.grupo("Fondo", fondo, muestras),
