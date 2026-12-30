@@ -5,6 +5,7 @@ Pantalla previa al inicio de sesión. Decide lo primero que se toque:
   A o Start en el mando -> Modo juego
   X en el mando         -> modo compatible (Big Picture sobre GNOME)
   teclado o clic        -> Escritorio
+  B en el mando, tecla W -> Windows, si está instalado al lado
   nada                  -> lo que diga /etc/vidra/arranque.conf
 """
 import fcntl
@@ -20,13 +21,13 @@ MODOS = ("juego", "compatible", "escritorio")
 
 # Códigos de linux/input-event-codes.h
 EV_KEY, EV_REL = 1, 2
-KEY_ENTER, KEY_A = 28, 30
+KEY_ENTER, KEY_A, KEY_W = 28, 30, 17
 BTN_LEFT, BTN_RIGHT = 0x110, 0x111
-BTN_SOUTH, BTN_X, BTN_START = 0x130, 0x133, 0x13B
+BTN_SOUTH, BTN_EAST, BTN_X, BTN_START = 0x130, 0x131, 0x133, 0x13B
 
 
 def leer_conf(ruta=CONF):
-    conf = {"espera": "10", "predeterminado": "juego"}
+    conf = {"espera": "10", "predeterminado": "juego", "windows": "no"}
     try:
         with open(ruta, encoding="utf-8") as f:
             for linea in f:
@@ -64,7 +65,7 @@ def clasificar(teclas):
     return None
 
 
-def decidir(tipo, ev_tipo, codigo, valor):
+def decidir(tipo, ev_tipo, codigo, valor, windows=False):
     """Modo elegido por un evento, o None si no decide nada."""
     if ev_tipo != EV_KEY or valor != 1:
         return None
@@ -73,6 +74,10 @@ def decidir(tipo, ev_tipo, codigo, valor):
             return "juego"
         if codigo == BTN_X:
             return "compatible"
+        if codigo == BTN_EAST and windows:
+            return "windows"
+    elif tipo == "teclado" and codigo == KEY_W and windows:
+        return "windows"
     elif tipo == "teclado" and codigo < 0x100:
         return "escritorio"
     elif tipo == "raton" and codigo in (BTN_LEFT, BTN_RIGHT):
@@ -81,8 +86,9 @@ def decidir(tipo, ev_tipo, codigo, valor):
 
 
 class Entrada:
-    def __init__(self):
+    def __init__(self, windows=False):
         import evdev
+        self.windows = windows
         self.evdev = evdev
         self.abiertos = {}
         self.vistos = set()
@@ -116,7 +122,7 @@ class Entrada:
             d, tipo = self.abiertos[fd]
             try:
                 for ev in d.read():
-                    modo = decidir(tipo, ev.type, ev.code, ev.value)
+                    modo = decidir(tipo, ev.type, ev.code, ev.value, self.windows)
                     if modo:
                         print(f"Elegido con {tipo}: {modo}", flush=True)
                         return modo
@@ -151,9 +157,9 @@ def fuente(tam, negrita=False):
 class Pantalla:
     """Compone la imagen. No sabe nada del framebuffer, así se puede probar aparte."""
 
-    def __init__(self, ancho, alto, predeterminado):
+    def __init__(self, ancho, alto, predeterminado, windows=False):
         self.w, self.h = ancho, alto
-        self.pred = predeterminado
+        self.pred, self.windows = predeterminado, windows
         self.u = min(ancho / 1920, alto / 1080)
         self.fondo = self._fondo()
         u = self.u
@@ -243,6 +249,24 @@ class Pantalla:
         nombre = {"juego": "Modo juego", "compatible": "Modo compatible",
                   "escritorio": "Escritorio"}[self.pred]
         centrado(d, w // 2, int(h * .895), f"Si no tocas nada, se abre: {nombre}", texto, tenue)
+        if self.windows:
+            # Más pequeño que los otros dos: es la salida, no el destino
+            t, f = "Windows:", fuente(int(29 * u), True)
+            partes = [("t", t), ("b", "B"), ("t", "o tecla"), ("b", "W")]
+            largo = sum(d.textlength(x, font=f if i == 0 else texto) if k == "t" else 2 * tb for i, (k, x) in enumerate(partes)) + 3 * 14 * u
+            x, y = w / 2 - largo / 2, int(h * .70)
+            for i, (k, s) in enumerate(partes):
+                if k == "t":
+                    fu = f if i == 0 else texto
+                    d.text((x, y), s, font=fu, fill=blanco if i == 0 else tenue, anchor="lm")
+                    x += d.textlength(s, font=fu) + 14 * u
+                    continue
+                if s == "B":
+                    d.ellipse((x, y - tb, x + 2 * tb, y + tb), fill=(214, 64, 56))
+                else:
+                    d.rounded_rectangle((x, y - tb, x + 2 * tb, y + tb), int(9 * u), outline=tenue, width=max(2, int(3 * u)))
+                centrado(d, x + tb, y, s, fuente(int(27 * u), True), blanco)
+                x += 2 * tb + 14 * u
         centrado(d, w // 2, int(h * .945), "¿Pantalla negra en el Modo juego? Prueba con X, el modo compatible",
                  fuente(int(24 * u)), tenue)
         return img
@@ -333,7 +357,8 @@ class Consola:
 # ---------------------------------------------------------------- programa
 
 def elegir(conf):
-    entrada = Entrada()
+    windows = conf["windows"] == "si"
+    entrada = Entrada(windows)
     consola = None
     try:
         consola = Consola()
@@ -359,7 +384,7 @@ def elegir(conf):
                     fb = None
                     try:
                         fb = Framebuffer()
-                        pantalla = Pantalla(fb.w, fb.h, conf["predeterminado"])
+                        pantalla = Pantalla(fb.w, fb.h, conf["predeterminado"], windows)
                         if consola:
                             consola.graficos(True)
                         fb.pintar(pantalla.fondo)
@@ -372,7 +397,8 @@ def elegir(conf):
                             consola.graficos(False)
                             consola.texto("\033c\n\n   VIDRA OS\n\n   Mando, A ......... Modo juego\n"
                                           "   Mando, X ......... Modo compatible\n"
-                                          "   Teclado o clic ... Escritorio\n")
+                                          "   Teclado o clic ... Escritorio\n"
+                                          + ("   B o tecla W ...... Windows\n" if windows else ""))
                             en_texto = True
             # La cuenta empieza cuando hay algo que ver
             if fin is None and (fb or ahora - inicio > 3):
@@ -418,6 +444,10 @@ def main():
             print("El selector ha fallado:", repr(e), flush=True)
             modo = "escritorio"
     print("Modo:", modo, flush=True)
+    if modo == "windows":
+        if subprocess.run(["/usr/lib/vidra/ir-a-windows"], check=False).returncode == 0:
+            time.sleep(60)      # ya se está reiniciando
+        modo = "escritorio"
     return subprocess.run(["/usr/lib/vidra/poner-modo", modo], check=False).returncode
 
 

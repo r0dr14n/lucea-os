@@ -3,6 +3,7 @@
 set -u
 modo="$1"
 usuario=$(sed -n 's/^usuario=//p' /etc/vidra/arranque.conf)
+[ "$modo" = windows ] && exec /usr/lib/vidra/ir-a-windows
 case "$modo" in juego|compatible|escritorio) ;; *) exit 2 ;; esac
 systemctl stop gdm.service
 loginctl terminate-user "$usuario" 2>/dev/null

@@ -1,7 +1,7 @@
 // El usuario puede cambiar entre Modo juego y Escritorio sin contraseña.
 polkit.addRule(function(action, subject) {
     if (action.id == "org.freedesktop.systemd1.manage-units" &&
-        /^vidra-cambio@(juego|compatible|escritorio)\.service$/.test(action.lookup("unit")) &&
+        /^vidra-cambio@(juego|compatible|escritorio|windows)\.service$/.test(action.lookup("unit")) &&
         action.lookup("verb") == "start" &&
         subject.local && subject.isInGroup("wheel")) {
         return polkit.Result.YES;

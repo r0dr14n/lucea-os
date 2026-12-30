@@ -4,6 +4,12 @@ ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/vidra"
 if [ "$(cat /run/vidra/modo 2>/dev/null)" = compatible ]; then
   exec steam -gamepadui
 fi
+case "$(findmnt -no FSROOT /)" in
+  /@instantaneas/*)
+    zenity --question --title="Vidra" --ok-label="Dejarla fija" --cancel-label="Solo mirar" \
+      --text="Has arrancado una copia anterior del sistema.\n\nSi así funciona bien, puedes dejarla fija. Tus archivos no cambian." \
+      && pkexec /usr/bin/vidra-recuperar && zenity --info --title="Vidra" --text="Hecho. Reinicia para volver al arranque normal." ;;
+esac
 if [ -e "$ESTADO/aviso-red" ]; then
   rm -f "$ESTADO/aviso-red"
   zenity --question --title="Vidra" --ok-label="Ir al Modo juego" --cancel-label="Quedarme aquí" \

@@ -1,0 +1,49 @@
+name: Prueba del instalador
+# Usa la última ISO ya hecha, con el motor del instalador de esta rama
+on:
+  workflow_dispatch:
+  push:
+    branches: [trabajo]
+    paths: ['perfil/airootfs/usr/lib/vidra/instalador/motor', 'pruebas/instalar.py', '.github/workflows/instalador.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: instalador
+  cancel-in-progress: true
+jobs:
+  instalar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        cifrado: ['no', tpm, clave]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Bajar la última ISO
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/share/swift
+          R=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=vidra-os-iso&per_page=1" -q '.artifacts[0].workflow_run.id')
+          gh run download "$R" -n vidra-os-iso -D salida; ls -lh salida
+          sudo apt-get update -q
+          sudo apt-get install -y -q qemu-system-x86 ovmf imagemagick swtpm ntfs-3g gdisk dosfstools mtools systemd-boot-efi python3-pil
+          sudo chmod 666 /dev/kvm
+      - name: Instalar y arrancar
+        run: |
+          mkdir -p capturas
+          python3 pruebas/instalar.py salida/*.iso "capturas/${{ matrix.cifrado }}" "${{ matrix.cifrado }}" 2>&1 | tee "capturas/${{ matrix.cifrado }}.txt"
+          grep -q '^TODO BIEN' "capturas/${{ matrix.cifrado }}.txt"
+      - name: Dejar las capturas en la rama «capturas-instalador-${{ matrix.cifrado }}»
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -d capturas ] || exit 0
+          cp -r capturas /tmp/cap && cd /tmp/cap
+          find . -name '*.png' -exec mogrify -format jpg -quality 80 {} + -exec rm {} + || true
+          git init -q -b capturas-instalador-${{ matrix.cifrado }} && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Capturas de $GITHUB_SHA"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" capturas-instalador-${{ matrix.cifrado }}

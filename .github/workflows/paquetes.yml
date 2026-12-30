@@ -1,0 +1,52 @@
+name: Paquetes de Vidra OS
+# Repositorio de pacman con lo propio de Vidra OS. Los sistemas instalados se actualizan de aquí.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * *'
+  push:
+    branches: [main]
+    paths: ['perfil/airootfs/usr/**', 'complemento/**', 'tienda/**', 'paquetes/**', '.github/workflows/paquetes.yml']
+permissions:
+  contents: write
+concurrency:
+  group: paquetes
+jobs:
+  paquetes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Pruebas rápidas
+        run: pip install --break-system-packages -q pillow && python3 pruebas/probar.py
+      - name: ¿Hace falta?
+        id: mira
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Se rehacen si cambia lo nuestro o la versión de Wayfire
+          docker run --rm archlinux:latest bash -c "pacman -Sy >/dev/null; pacman -Si wayfire | sed -n 's/^Version *: //p'" > /tmp/wayfire
+          git rev-parse HEAD:perfil/airootfs/usr HEAD:complemento HEAD:tienda HEAD:paquetes > /tmp/estado.txt; cat /tmp/wayfire >> /tmp/estado.txt
+          gh release download paquetes -p estado.txt -O /tmp/antes.txt 2>/dev/null || true
+          if cmp -s /tmp/estado.txt /tmp/antes.txt; then echo "Sin cambios"; else echo "si=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Crear los paquetes
+        if: steps.mira.outputs.si
+        run: |
+          docker run --rm --privileged -v "$PWD:/vidra" -v /var/tmp:/var/tmp archlinux:latest bash -c \
+            "pacman -Syu --noconfirm >/dev/null && bash /vidra/paquetes/crear.sh /var/tmp/paquetes"
+          sudo chown -R "$USER" /var/tmp/paquetes; cp /tmp/estado.txt /var/tmp/paquetes/
+      - name: Publicarlos
+        if: steps.mira.outputs.si
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd /var/tmp/paquetes
+          gh release view paquetes >/dev/null 2>&1 || gh release create paquetes --latest=false --title "Paquetes de Vidra OS" \
+            --notes "Repositorio de pacman que usan los sistemas instalados. No hay que descargar nada a mano."
+          # Primero los paquetes y al final los índices, para que nunca apunten a algo que falta
+          gh release upload paquetes --clobber ./*.pkg.tar.*
+          gh release upload paquetes --clobber vidra.db vidra.files estado.txt
+          # Fuera los antiguos
+          gh release view paquetes --json assets -q '.assets[].name' | grep 'pkg\.tar' | while read -r a; do
+            [ -e "$a" ] || gh release delete-asset paquetes "$a" -y
+          done

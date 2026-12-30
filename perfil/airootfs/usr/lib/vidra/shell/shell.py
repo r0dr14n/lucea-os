@@ -836,10 +836,19 @@ class Rapidos(Emergente):
             b = boton(icono, None, hacer(*orden), ayuda, ("ficha",))
             b.get_child().set_halign(Gtk.Align.CENTER)
             pie.append(Vivo(b))
+        otros = []
+        try:
+            with open("/etc/vidra/arranque.conf", encoding="utf-8") as f:
+                if "windows=si" in f.read().splitlines():
+                    b = boton("system-reboot-symbolic", "Reiniciar en Windows", hacer("vidra-modo", "windows"), clases=("ficha",))
+                    b.get_child().set_halign(Gtk.Align.CENTER)
+                    otros = [Vivo(b)]
+        except OSError:
+            pass
         juego = boton("input-gaming-symbolic", "Modo juego", hacer("vidra-modo", "juego"), clases=("ficha", "activo"), tam=22)
         juego.get_child().set_halign(Gtk.Align.CENTER)
         panel = caja(True, 14, Vivo(juego, 18, alcance=120), fila, caja(False, 8, Gtk.Image(icon_name="audio-volume-high-symbolic"), self.vol),
-                     rejilla, self.redes, pie)
+                     rejilla, self.redes, *otros, pie)
         panel.set_size_request(380, -1)
         super().__init__(app, "vidra-rapidos", panel, lambda: app.barra.b_estado, Gtk.Align.END)
         self.piezas = []

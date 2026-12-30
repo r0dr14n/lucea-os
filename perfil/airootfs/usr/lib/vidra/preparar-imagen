@@ -5,7 +5,7 @@ locale-gen
 rm -f /etc/os-release
 cat > /etc/os-release <<'F'
 NAME="Vidra OS"
-PRETTY_NAME="Vidra OS 0.2.6 (prueba)"
+PRETTY_NAME="Vidra OS 0.3.0 (prueba)"
 ID=vidra
 ID_LIKE=arch
 BUILD_ID=rolling
@@ -13,6 +13,8 @@ ANSI_COLOR="38;2;80;200;230"
 HOME_URL="https://archlinux.org/"
 LOGO=archlinux-logo
 F
+# mkarchiso vacía /boot al terminar, y el instalador necesita los microcódigos
+install -Dm644 -t /usr/lib/vidra/ucode /boot/*-ucode.img
 # Las aplicaciones de Flathub llegan en un archivo, para no perder permisos ni enlaces por el camino
 if [ -f /var/lib/vidra/flatpak.tar ]; then
   mkdir -p /var/lib/flatpak

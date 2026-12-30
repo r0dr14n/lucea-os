@@ -1,0 +1,6 @@
+#!/bin/bash
+# Pide a la placa que el próximo arranque sea Windows, solo esa vez, y reinicia (como root).
+# Al arrancarlo la propia placa, BitLocker no nota ningún cambio.
+N=$(LC_ALL=C efibootmgr | sed -n 's/^Boot\([0-9A-F]\{4\}\)\*\{0,1\} Windows Boot Manager.*/\1/p' | head -1)
+[ -n "$N" ] || { echo "La placa no tiene ninguna entrada de Windows" >&2; exit 1; }
+efibootmgr -q -n "$N" && exec systemctl reboot --no-block

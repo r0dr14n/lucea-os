@@ -1,4 +1,4 @@
-# Vidra OS 0.2.6 (imagen de prueba)
+# Vidra OS 0.3.0 (imagen de prueba)
 
 Sistema basado en Arch Linux para usar el PC como consola, con mando, o como ordenador normal con Vidra Shell, un escritorio propio sobre Wayfire.
 Esta versión arranca desde un USB y **no se instala ni toca los discos**. Sirve para saber si el Modo juego funciona en tu PC.
