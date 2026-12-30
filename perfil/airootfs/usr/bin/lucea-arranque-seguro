@@ -1,0 +1,189 @@
+#!/usr/bin/python3
+"""Guía para usar Lucea OS con el arranque seguro encendido. Mira cómo está la placa y dice el paso que toca."""
+import os
+import subprocess
+import sys
+import threading
+import uuid
+
+import gi
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
+
+sys.path.insert(0, "/usr/lib/lucea/shell")
+import nucleo  # noqa: E402
+
+AYUDA = "/usr/lib/lucea/arranque-seguro"
+EFI = "/sys/firmware/efi/efivars/"
+GLOBAL = "8be4df61-93ca-11d2-aa0d-00e098032b8c"
+BASE = "d719b2cb-3d3a-4596-a3bc-dad00e67656f"
+
+
+def leer(ruta):
+    try:
+        with open(ruta, "rb") as f:
+            return f.read()
+    except OSError:
+        return b""
+
+
+def situacion():
+    """(paso, se_abre_con_el_chip). Pasos: usb, activo, encender, clave, placa."""
+    linea = leer("/etc/lucea/linea-de-arranque").decode()
+    chip = "tpm2-device" in linea
+    if not linea:
+        return "usb", False
+    if leer(EFI + "SecureBoot-" + GLOBAL)[4:5] == b"\1":
+        return "activo", chip
+    if leer(EFI + "SetupMode-" + GLOBAL)[4:5] == b"\1":
+        return "clave", chip
+    try:    # ¿sigue en la placa la clave de este PC? Si se restaura la BIOS, desaparece
+        mia = uuid.UUID(leer("/etc/lucea/arranque-seguro").decode().strip()).bytes_le
+    except ValueError:
+        mia = None
+    return ("encender" if mia and mia in leer(EFI + "db-" + BASE) else "placa"), chip
+
+
+def texto(t, *clases):
+    e = Gtk.Label(label=t, wrap=True, xalign=0)
+    for k in clases:
+        e.add_css_class(k)
+    return e
+
+
+def lista(titulo, *filas):
+    g = Adw.PreferencesGroup(title=titulo)
+    for t, s in filas:
+        g.add(Adw.ActionRow(title=t, subtitle=s, title_lines=0, subtitle_lines=0))
+    return g
+
+
+BITLOCKER = ("Ten a mano tu clave de BitLocker", "En aka.ms/myrecoverykey, con tu cuenta de Microsoft. Windows puede pedírtela una vez.")
+
+
+class Ventana(Adw.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="Arranque seguro", default_width=680, default_height=640)
+        p = nucleo.paleta(nucleo.cargar())
+        c = p.get("marca", p["acento"])
+        sobre = max(((255, 255, 255), (12, 14, 18)), key=lambda x: nucleo.contraste(x, c))
+        h = Gtk.CssProvider()
+        h.load_from_string(f":root {{ --accent-bg-color: {nucleo.rgba(c, 1)}; --accent-fg-color: {nucleo.rgba(sobre, 1)};"
+                           f" --accent-color: {nucleo.rgba(c, 1)}; }}")
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), h, Gtk.STYLE_PROVIDER_PRIORITY_USER)
+        self.hueco = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True)
+        self.avisos = Adw.ToastOverlay(child=self.hueco)
+        v = Adw.ToolbarView(content=self.avisos)
+        v.add_top_bar(Adw.HeaderBar())
+        self.set_content(v)
+        self.mostrar(*(os.environ["LUCEA_SEGURO_PASO"].split(",") if "LUCEA_SEGURO_PASO" in os.environ else situacion()))
+
+    def mostrar(self, paso, chip=False):
+        self.chip = chip
+        titulo, sub, *resto = getattr(self, "p_" + paso)()
+        c = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18, margin_top=10, margin_bottom=24, margin_start=20, margin_end=20)
+        for x in (texto(titulo, "title-1"), texto(sub, "dim-label"), *resto):
+            c.append(x)
+        self.hueco.set_child(Adw.Clamp(child=c, maximum_size=600))
+
+    def boton(self, nombre, hacer, principal=True):
+        b = Gtk.Button(label=nombre, halign=Gtk.Align.START)
+        b.add_css_class("pill")
+        if principal:
+            b.add_css_class("suggested-action")
+        b.connect("clicked", lambda *_: hacer())
+        return b
+
+    # --- cada situación
+    def p_usb(self):
+        return ("Primero instala Lucea OS", "El arranque seguro se prepara desde el sistema ya instalado. El USB solo arranca con él apagado.")
+
+    def p_activo(self):
+        sal = ["El arranque seguro está encendido", "Lucea OS arranca firmada con la clave de este PC, y las actualizaciones se firman solas. "
+               "Windows sigue usando las claves de Microsoft."]
+        if self.chip:
+            self.clave = Adw.PasswordEntryRow(title="Contraseña del cifrado")
+            self.clave.connect("entry-activated", lambda *_: self.atar())
+            g = Adw.PreferencesGroup(title="¿Te pide la contraseña al encender?",
+                                     description="Es normal la primera vez, porque el chip nota el cambio. Escríbela aquí y volverá a abrirse solo.")
+            g.add(self.clave)
+            sal += [g, self.boton("Volver a abrirlo solo", self.atar)]
+        return sal
+
+    def p_placa(self):
+        return ("Usar el arranque seguro", "Algunos juegos online de Windows lo exigen. Hay que preparar la placa una sola vez, y después sirve para los dos sistemas.",
+                lista("Antes", BITLOCKER),
+                lista("En la BIOS",
+                      ("Busca «Secure Boot»", "Suele estar en Boot, Arranque o Seguridad. Si no aparece, pon antes CSM en «Disabled»."),
+                      ("Borra sus claves", "Según la placa: «Clear Secure Boot Keys», «Delete all Secure Boot variables» o «Reset to Setup Mode». "
+                       "Si no te deja, cambia antes el modo de Standard a Custom."),
+                      ("Guarda y sal", "Suele ser F10. Entra en Lucea OS y abre esta ventana otra vez: seguirá por donde iba.")),
+                self.boton("Reiniciar y entrar en la BIOS", self.bios),
+                texto("Si la BIOS ofrece «Restore Factory Keys», eso deshace todo y deja la placa como venía.", "dim-label", "caption"))
+
+    def p_clave(self):
+        filas = [BITLOCKER, ("Las claves de Microsoft también se ponen", "Hacen falta para Windows y para la tarjeta gráfica.")]
+        if self.chip:
+            filas.append(("Al encender te pedirá la contraseña del cifrado", "Solo una vez, con un teclado. Después vuelve aquí para que se abra solo."))
+        self.poner = self.boton("Añadir la clave de Lucea OS", self.activar)
+        return ("La placa está lista", "Ahora se añade la clave de este PC. A partir de ahí la placa solo arrancará Windows, Lucea OS y lo que firme Microsoft.",
+                lista("Antes de seguir", *filas), self.poner)
+
+    def p_encender(self):
+        return ("Falta encenderlo", "La placa ya conoce la clave de Lucea OS.",
+                lista("Último paso",
+                      ("Reinicia", "Muchas placas lo encienden solas. Si al volver esta ventana dice que está encendido, ya has acabado."),
+                      ("Si sigue apagado, enciéndelo en la BIOS", "Pon «Secure Boot» en «Enabled». No cargues las claves de fábrica: borrarían la de Lucea OS.")),
+                self.boton("Reiniciar", lambda: subprocess.Popen(["systemctl", "reboot"])),
+                self.boton("Reiniciar y entrar en la BIOS", self.bios, False),
+                texto("Si Lucea OS no arrancara, apaga Secure Boot en la BIOS y volverá a funcionar como antes.", "dim-label", "caption"))
+
+    # --- lo que cambia algo
+    def orden(self, que, luego, entrada=""):
+        def hacer():
+            r = subprocess.run(["pkexec", AYUDA, que], input=entrada, capture_output=True, text=True, check=False)
+            GLib.idle_add(luego, r.returncode, (r.stderr or r.stdout).strip())
+        threading.Thread(target=hacer, daemon=True).start()
+
+    def bien(self, codigo, salida):
+        if codigo in (126, 127):    # ha cerrado la petición de contraseña
+            return False
+        if codigo:
+            d = Adw.AlertDialog(heading="No se ha podido", body=salida[-600:])
+            d.add_response("ok", "Vale")
+            d.present(self)
+        return not codigo
+
+    def bios(self):
+        self.orden("bios", self.bien)
+
+    def activar(self):
+        self.poner.set_sensitive(False)
+
+        def luego(codigo, salida):
+            if self.bien(codigo, salida):
+                self.mostrar(*situacion())
+            else:
+                self.poner.set_sensitive(True)
+        self.orden("activar", luego)
+
+    def atar(self):
+        def luego(codigo, salida):
+            if self.bien(codigo, salida):
+                self.clave.set_text("")
+                self.avisos.add_toast(Adw.Toast(title="Hecho. La próxima vez se abrirá solo"))
+        if self.clave.get_text():
+            self.orden("tpm", luego, self.clave.get_text() + "\n")
+
+
+class App(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="es.lucea.ArranqueSeguro")
+
+    def do_activate(self):
+        (self.get_active_window() or Ventana(self)).present()
+
+
+if __name__ == "__main__":
+    sys.exit(App().run(sys.argv[:1]))

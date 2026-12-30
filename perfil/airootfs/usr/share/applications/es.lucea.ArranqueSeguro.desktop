@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Arranque seguro
+Comment=Usa Lucea OS con Secure Boot, para los juegos de Windows que lo exigen
+Exec=lucea-arranque-seguro
+Icon=security-high
+Categories=System;Settings;
+Keywords=secure;boot;bios;uefi;antitrampas;

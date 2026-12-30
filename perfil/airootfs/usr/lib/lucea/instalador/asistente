@@ -417,7 +417,7 @@ class Asistente(Adw.ApplicationWindow):
             self.boton.set_label("Volver")
         else:
             self.titulo.set_label("Lucea OS está instalado")
-            self.que.set_label("Reinicia y quita el USB cuando se apague la pantalla.")
+            self.que.set_label("Reinicia y quita el USB cuando se apague la pantalla.\n\nSi algún juego de Windows te exige Secure Boot, no lo enciendas todavía en la BIOS: abre antes «Arranque seguro» en Lucea OS.")
             self.boton.set_label("Reiniciar ahora")
 
 

@@ -3,3 +3,4 @@
 com.heroicgameslauncher.hgl
 com.vysp3r.ProtonPlus
 org.localsend.localsend_app
+com.usebottles.bottles
