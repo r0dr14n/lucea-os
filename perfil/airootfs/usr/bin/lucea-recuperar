@@ -1,0 +1,17 @@
+#!/bin/bash
+# Deja fija la copia anterior del sistema desde la que se ha arrancado. Tus archivos no cambian.
+set -eu
+[ "$(id -u)" = 0 ] || exec pkexec "$0"
+ACTUAL=$(findmnt -no FSROOT /); ACTUAL="${ACTUAL#/}"
+case "$ACTUAL" in @instantaneas/*) ;; *) echo "Has arrancado el sistema normal: no hay nada que recuperar."; exit 1 ;; esac
+ID="${ACTUAL#*/}"
+DEV=$(findmnt -no SOURCE / | sed 's/\[.*//')
+T=$(mktemp -d); trap 'umount "$T" 2>/dev/null; rmdir "$T"' EXIT
+mount -o subvolid=5 "$DEV" "$T"
+btrfs subvolume snapshot "$T/$ACTUAL" "$T/@nueva" >/dev/null
+sed -i -E "s#^([^\#]\S*\s+/\s+btrfs\s+\S*subvol=)[^, ]+#\1@#" "$T/@nueva/etc/fstab"
+[ -d "$T/@averiada" ] && btrfs subvolume delete "$T/@averiada" >/dev/null
+mv "$T/@" "$T/@averiada"; mv "$T/@nueva" "$T/@"
+cp "/boot/lucea-copias/$ID/vmlinuz-linux" "/boot/lucea-copias/$ID/initramfs-linux.img" /boot/
+sync
+echo "Hecho. Reinicia para usarlo."

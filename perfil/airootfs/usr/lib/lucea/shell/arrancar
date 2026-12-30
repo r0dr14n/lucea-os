@@ -1,0 +1,19 @@
+#!/bin/bash
+# Lo abre Wayfire al empezar la sesión
+ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/lucea"
+mkdir -p "$ESTADO"
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY WAYFIRE_SOCKET XDG_CURRENT_DESKTOP \
+  XDG_SESSION_DESKTOP XDG_SESSION_TYPE XCURSOR_THEME XCURSOR_SIZE
+xdg-user-dirs-update
+/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
+gnome-keyring-daemon --start --components=secrets >/dev/null 2>&1 &
+/usr/lib/lucea/inicio-escritorio &
+# Si la interfaz fallara, se vuelve a abrir. Con cinco fallos seguidos se rinde.
+fallos=0
+while [ "$fallos" -lt 5 ]; do
+  inicio=$SECONDS
+  lucea-shell >"$ESTADO/shell.log" 2>&1 && exit 0
+  [ $((SECONDS - inicio)) -ge 30 ] && fallos=0
+  fallos=$((fallos + 1)); sleep 1
+done
+kgx &

@@ -1,0 +1,9 @@
+[Unit]
+Description=Controlador de NVIDIA para las aplicaciones de Flathub
+After=NetworkManager.service graphical.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/lucea/flatpak-nvidia
+Nice=15
+IOSchedulingClass=idle

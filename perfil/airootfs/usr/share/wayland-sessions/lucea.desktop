@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Lucea
+Comment=Escritorio de Lucea
+Exec=/usr/bin/lucea-escritorio
+Type=Application
+DesktopNames=Lucea;Wayfire

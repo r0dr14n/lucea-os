@@ -1,0 +1,22 @@
+#!/bin/bash
+# Sesión de escritorio: Lucea Shell sobre Wayfire. Si no arranca, abre GNOME.
+set -u
+ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/lucea"
+mkdir -p "$ESTADO"
+export XDG_CURRENT_DESKTOP=Lucea:Wayfire XDG_SESSION_DESKTOP=lucea XDG_SESSION_TYPE=wayland
+export QT_QPA_PLATFORM="wayland;xcb" MOZ_ENABLE_WAYLAND=1 ELECTRON_OZONE_PLATFORM_HINT=auto
+export XCURSOR_THEME=Adwaita XCURSOR_SIZE=24
+# Para que lo instalado con Flatpak salga en el menú
+[ -r /etc/profile.d/flatpak.sh ] && . /etc/profile.d/flatpak.sh
+python3 /usr/lib/lucea/shell/preparar.py
+INI="${XDG_CONFIG_HOME:-$HOME/.config}/lucea/wayfire.ini"
+for _ in 1 2; do
+  inicio=$SECONDS
+  wayfire -c "$INI" >"$ESTADO/wayfire.log" 2>&1
+  [ $((SECONDS - inicio)) -ge 15 ] && exit 0
+  [ "$(systemctl is-system-running)" = stopping ] && exit 0
+  echo "Wayfire ha durado $((SECONDS - inicio)) s" >>"$ESTADO/wayfire.log"
+  cp "$ESTADO/wayfire.log" "$ESTADO/wayfire-fallo.log"
+done
+export XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_DESKTOP=gnome
+exec gnome-session

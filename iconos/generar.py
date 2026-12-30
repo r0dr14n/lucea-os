@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Crea los paquetes de iconos de Vidra OS: Vidra-Liquido, Vidra-Blur, Vidra-Material y Vidra-Puntos.
+"""Crea los paquetes de iconos de Lucea OS: Lucea-Liquido, Lucea-Blur, Lucea-Material y Lucea-Puntos.
 
 Uso: generar.py carpeta    (necesita python-shapely, python-pillow y rsvg-convert)
 
@@ -23,8 +23,8 @@ import sys
 from dibujos import APPS, ARCHIVOS, CARPETAS, D, ROJO
 import simbolos
 
-ESTILOS = {"liquido": "Vidra-Liquido", "blur": "Vidra-Blur", "material": "Vidra-Material", "puntos": "Vidra-Puntos"}
-NOMBRES = {"liquido": "Vidra Líquido", "blur": "Vidra Blur", "material": "Vidra Material", "puntos": "Vidra Puntos"}
+ESTILOS = {"liquido": "Lucea-Liquido", "blur": "Lucea-Blur", "material": "Lucea-Material", "puntos": "Lucea-Puntos"}
+NOMBRES = {"liquido": "Lucea Líquido", "blur": "Lucea Blur", "material": "Lucea Material", "puntos": "Lucea Puntos"}
 
 
 def hx(h, s, l):
@@ -290,7 +290,7 @@ def paquete(est, destino):
     for dibujo, h, h2, forma, nombres in APPS:
         poner("apps", nombres.split(), app(est, dibujo, h, h2, forma))
     for pieza in ("bandeja", "bandeja-oscura", "forma", "luz"):
-        poner("apps", ["vidra-" + pieza], bandeja(est, pieza))
+        poner("apps", ["lucea-" + pieza], bandeja(est, pieza))
     for n, (dibujo, h) in CARPETAS.items():
         poner("places", [n], carpeta(est, dibujo, h, n == "folder-open"))
     poner("places", ["user-trash-full"], app(est, "papelera", 6, 24, "circulo"))
@@ -302,7 +302,7 @@ def paquete(est, destino):
             os.symlink(f"{n}-symbolic.svg", f"{raiz}/symbolic/status/{o}-symbolic.svg")
     dirs = [f"scalable/{g}" for g in ("apps", "places", "mimetypes")] + ["symbolic/status"]
     contexto = {"apps": "Applications", "places": "Places", "mimetypes": "MimeTypes", "status": "Status"}
-    t = (f"[Icon Theme]\nName={NOMBRES[est]}\nComment=Iconos de Vidra OS, estilo {NOMBRES[est].split()[1]}\nInherits=Adwaita,hicolor\n"
+    t = (f"[Icon Theme]\nName={NOMBRES[est]}\nComment=Iconos de Lucea OS, estilo {NOMBRES[est].split()[1]}\nInherits=Adwaita,hicolor\n"
          f"Example=folder\nDirectories={','.join(dirs)}\n")
     for d in dirs:
         lado = 16 if "symbolic" in d else 128

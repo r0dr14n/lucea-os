@@ -6,7 +6,7 @@ set -euo pipefail
 AQUI="$(cd "$(dirname "$0")" && pwd)"
 SALIDA="$1"; NVIDIA="${2:-}"
 pacman -S --noconfirm --needed flatpak
-export FLATPAK_SYSTEM_DIR=/var/tmp/vidra-flatpak
+export FLATPAK_SYSTEM_DIR=/var/tmp/lucea-flatpak
 rm -rf "$FLATPAK_SYSTEM_DIR"; mkdir -p "$FLATPAK_SYSTEM_DIR"
 fp() { flatpak "$@"; }
 fp remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo

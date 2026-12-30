@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Ajustes de Vidra
-Comment=Estética, animaciones, dock y fondo
-Exec=/usr/bin/vidra-ajustes
-Icon=preferences-desktop-theme
-Categories=Settings;
-StartupWMClass=es.vidra.Ajustes

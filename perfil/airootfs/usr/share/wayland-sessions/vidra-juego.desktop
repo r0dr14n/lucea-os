@@ -1,6 +1,0 @@
-[Desktop Entry]
-Name=Vidra: Modo juego
-Comment=Steam con mando
-Exec=/usr/bin/vidra-juego
-Type=Application
-DesktopNames=gamescope

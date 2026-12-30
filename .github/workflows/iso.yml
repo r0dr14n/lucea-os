@@ -1,4 +1,4 @@
-name: ISO de Vidra OS
+name: ISO de Lucea OS
 on:
   workflow_dispatch:
   push:
@@ -27,8 +27,8 @@ jobs:
       - name: Construir la ISO
         run: |
           mkdir -p salida
-          docker run --rm --privileged -v "$PWD:/vidra" -v /var/tmp:/var/tmp archlinux:latest \
-            bash /vidra/construir.sh /vidra/salida
+          docker run --rm --privileged -v "$PWD:/lucea" -v /var/tmp:/var/tmp archlinux:latest \
+            bash /lucea/construir.sh /lucea/salida
           sudo chown -R "$USER" salida
       - name: Arrancarla en una máquina virtual
         continue-on-error: true
@@ -41,7 +41,7 @@ jobs:
         id: instalar
         continue-on-error: true
         run: |
-          sudo rm -rf /var/tmp/vidra-*; df -h /
+          sudo rm -rf /var/tmp/lucea-*; df -h /
           sudo apt-get install -y -q swtpm ntfs-3g gdisk dosfstools mtools systemd-boot-efi python3-pil
           mkdir -p capturas
           python3 pruebas/instalar.py salida/*.iso capturas/instalar-no no 2>&1 | tee capturas/instalar-no.txt
@@ -61,7 +61,7 @@ jobs:
         if: ${{ !github.event.repository.private }}
         uses: actions/upload-artifact@v7
         with:
-          name: vidra-os-iso
+          name: lucea-os-iso
           path: salida/
           compression-level: 0
           retention-days: 7

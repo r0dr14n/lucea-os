@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar Lucea OS
+Comment=Instala Lucea OS en este PC, solo o junto a Windows
+Exec=/usr/lib/lucea/instalador/asistente
+Icon=system-installer
+Categories=System;

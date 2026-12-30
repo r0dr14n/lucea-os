@@ -1,0 +1,457 @@
+#!/usr/bin/python3
+"""Selector de arranque de Lucea.
+
+Pantalla previa al inicio de sesión. Decide lo primero que se toque:
+  A o Start en el mando -> Modo juego
+  X en el mando         -> modo compatible (Big Picture sobre GNOME)
+  teclado o clic        -> Escritorio
+  B en el mando, tecla W -> Windows, si está instalado al lado
+  nada                  -> lo que diga /etc/lucea/arranque.conf
+"""
+import fcntl
+import os
+import select
+import struct
+import subprocess
+import sys
+import time
+
+CONF = "/etc/lucea/arranque.conf"
+MODOS = ("juego", "compatible", "escritorio")
+
+# Códigos de linux/input-event-codes.h
+EV_KEY, EV_REL = 1, 2
+KEY_ENTER, KEY_A, KEY_W = 28, 30, 17
+BTN_LEFT, BTN_RIGHT = 0x110, 0x111
+BTN_SOUTH, BTN_EAST, BTN_X, BTN_START = 0x130, 0x131, 0x133, 0x13B
+
+
+def leer_conf(ruta=CONF):
+    conf = {"espera": "10", "predeterminado": "juego", "windows": "no"}
+    try:
+        with open(ruta, encoding="utf-8") as f:
+            for linea in f:
+                clave, sep, valor = linea.strip().partition("=")
+                if sep and not clave.startswith("#"):
+                    conf[clave] = valor.strip()
+    except OSError:
+        pass
+    if conf["predeterminado"] not in MODOS:
+        conf["predeterminado"] = "juego"
+    try:
+        conf["espera"] = min(60, max(3, int(conf["espera"])))
+    except ValueError:
+        conf["espera"] = 10
+    return conf
+
+
+def modo_forzado(cmdline):
+    for parte in cmdline.split():
+        if parte.startswith("lucea.modo=") and parte[11:] in MODOS:
+            return parte[11:]
+    return None
+
+
+# ---------------------------------------------------------------- entrada
+
+def clasificar(teclas):
+    """Tipo de dispositivo según los botones que declara tener."""
+    if BTN_SOUTH in teclas:
+        return "mando"
+    if KEY_ENTER in teclas and KEY_A in teclas:
+        return "teclado"
+    if BTN_LEFT in teclas:
+        return "raton"
+    return None
+
+
+def decidir(tipo, ev_tipo, codigo, valor, windows=False):
+    """Modo elegido por un evento, o None si no decide nada."""
+    if ev_tipo != EV_KEY or valor != 1:
+        return None
+    if tipo == "mando":
+        if codigo in (BTN_SOUTH, BTN_START):
+            return "juego"
+        if codigo == BTN_X:
+            return "compatible"
+        if codigo == BTN_EAST and windows:
+            return "windows"
+    elif tipo == "teclado" and codigo == KEY_W and windows:
+        return "windows"
+    elif tipo == "teclado" and codigo < 0x100:
+        return "escritorio"
+    elif tipo == "raton" and codigo in (BTN_LEFT, BTN_RIGHT):
+        return "escritorio"
+    return None
+
+
+class Entrada:
+    def __init__(self, windows=False):
+        import evdev
+        self.windows = windows
+        self.evdev = evdev
+        self.abiertos = {}
+        self.vistos = set()
+
+    def buscar(self):
+        """Abre los dispositivos nuevos: el mando puede conectar tarde."""
+        rutas = set(self.evdev.list_devices())
+        self.vistos &= rutas
+        for ruta in rutas - self.vistos:
+            try:
+                d = self.evdev.InputDevice(ruta)
+                tipo = clasificar(set(d.capabilities().get(EV_KEY, [])))
+            except OSError:
+                continue
+            self.vistos.add(ruta)
+            if tipo:
+                self.abiertos[d.fd] = (d, tipo)
+                print(f"Entrada: {tipo}: {d.name}", flush=True)
+            else:
+                d.close()
+
+    def hay_mando(self):
+        return any(t == "mando" for _, t in self.abiertos.values())
+
+    def esperar(self, segundos):
+        if not self.abiertos:
+            time.sleep(segundos)
+            return None
+        listos, _, _ = select.select(list(self.abiertos), [], [], segundos)
+        for fd in listos:
+            d, tipo = self.abiertos[fd]
+            try:
+                for ev in d.read():
+                    modo = decidir(tipo, ev.type, ev.code, ev.value, self.windows)
+                    if modo:
+                        print(f"Elegido con {tipo}: {modo}", flush=True)
+                        return modo
+            except OSError:  # desconectado
+                del self.abiertos[fd]
+                d.close()
+        return None
+
+
+# ---------------------------------------------------------------- dibujo
+
+def fuente(tam, negrita=False):
+    from PIL import ImageFont
+    n = "Bold" if negrita else "Regular"
+    for ruta in ("/usr/share/fonts/Adwaita/AdwaitaSans-Regular.ttf",
+                 f"/usr/share/fonts/noto/NotoSans-{n}.ttf",
+                 f"/usr/share/fonts/liberation/LiberationSans-{n}.ttf",
+                 f"/usr/share/fonts/truetype/dejavu/DejaVuSans{'-Bold' if negrita else ''}.ttf"):
+        try:
+            f = ImageFont.truetype(ruta, tam)
+        except OSError:
+            continue
+        if negrita and "Adwaita" in ruta:
+            try:
+                f.set_variation_by_axes([32, 700] if len(f.get_variation_axes()) > 1 else [700])
+            except (OSError, AttributeError, ValueError):
+                pass
+        return f
+    return ImageFont.load_default(tam)
+
+
+class Pantalla:
+    """Compone la imagen. No sabe nada del framebuffer, así se puede probar aparte."""
+
+    def __init__(self, ancho, alto, predeterminado, windows=False):
+        self.w, self.h = ancho, alto
+        self.pred, self.windows = predeterminado, windows
+        self.u = min(ancho / 1920, alto / 1080)
+        self.fondo = self._fondo()
+        u = self.u
+        self.r = int(62 * u)
+        self.cx, self.cy = ancho // 2, int(alto * 0.80)
+        m = self.r + int(12 * u)
+        self.caja = (self.cx - m, self.cy - m, self.cx + m, self.cy + m)
+
+    def _fondo(self):
+        from PIL import Image, ImageDraw, ImageFilter
+        w, h, u = self.w, self.h, self.u
+        # Las manchas de luz se calculan en pequeño: arranca antes y salen más suaves
+        pw, ph = 480, max(1, round(480 * h / w))
+        img = Image.new("RGB", (pw, ph), (7, 12, 20))
+        d = ImageDraw.Draw(img)
+        d.ellipse((-pw * .12, -ph * .35, pw * .42, ph * .62), fill=(12, 92, 112))
+        d.ellipse((pw * .60, ph * .30, pw * 1.18, ph * 1.30), fill=(24, 62, 128))
+        d.ellipse((pw * .30, ph * .72, pw * .70, ph * 1.30), fill=(10, 74, 84))
+        img = img.filter(ImageFilter.GaussianBlur(pw * .09)).resize((w, h), Image.BICUBIC)
+
+        def centrado(d, x, y, texto, f, color):
+            d.text((x, y), texto, font=f, fill=color, anchor="mm")
+
+        cw, ch, sep = int(560 * u), int(380 * u), int(56 * u)
+        y0 = int(h * .27)
+        x1 = w // 2 - sep // 2 - cw
+        x2 = w // 2 + sep // 2
+        radio = int(44 * u)
+
+        for x in (x1, x2):  # paneles de cristal
+            caja = (x, y0, x + cw, y0 + ch)
+            trozo = img.crop(caja).filter(ImageFilter.GaussianBlur(18 * u))
+            trozo = Image.blend(trozo, Image.new("RGB", trozo.size, (190, 225, 240)), .13)
+            masc = Image.new("L", trozo.size, 0)
+            ImageDraw.Draw(masc).rounded_rectangle((0, 0, cw - 1, ch - 1), radio, fill=255)
+            img.paste(trozo, caja[:2], masc)
+            # Canto de luz: fuerte arriba y suave abajo
+            canto = Image.new("L", trozo.size, 0)
+            ImageDraw.Draw(canto).rounded_rectangle(
+                (0, 0, cw - 1, ch - 1), radio, outline=255, width=max(2, int(3 * u)))
+            deg = Image.linear_gradient("L").resize(trozo.size).point(lambda v: int(190 - v * .6))
+            from PIL import ImageChops
+            img.paste((225, 245, 255), caja[:2], ImageChops.multiply(canto, deg))
+
+        d = ImageDraw.Draw(img)
+        blanco, tenue = (244, 250, 253), (178, 204, 216)
+        centrado(d, w // 2, int(h * .15), "Lucea", fuente(int(84 * u), True), blanco)
+
+        def mando(cx, cy):
+            a = int(58 * u)
+            d.rounded_rectangle((cx - 1.7 * a, cy - .8 * a, cx + 1.7 * a, cy + .55 * a), int(.65 * a), fill=blanco)
+            for s in (-1, 1):
+                d.ellipse((cx + s * 1.2 * a - .62 * a, cy - .35 * a, cx + s * 1.2 * a + .62 * a, cy + 1.1 * a), fill=blanco)
+            osc, g = (22, 58, 74), int(.13 * a)
+            px, py, b = cx - .95 * a, cy - .1 * a, .36 * a
+            d.rectangle((px - b, py - g, px + b, py + g), fill=osc)
+            d.rectangle((px - g, py - b, px + g, py + b), fill=osc)
+            qx = cx + .95 * a
+            for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+                ox, oy = qx + dx * .27 * a, py + dy * .27 * a
+                d.ellipse((ox - .13 * a, oy - .13 * a, ox + .13 * a, oy + .13 * a), fill=osc)
+
+        def monitor(cx, cy):
+            a = int(58 * u)
+            g = max(3, int(9 * u))
+            d.rounded_rectangle((cx - 1.45 * a, cy - a, cx + 1.45 * a, cy + .72 * a), int(.22 * a), outline=blanco, width=g)
+            d.rectangle((cx - .2 * a, cy + .72 * a, cx + .2 * a, cy + 1.05 * a), fill=blanco)
+            d.rounded_rectangle((cx - .8 * a, cy + 1.02 * a, cx + .8 * a, cy + 1.18 * a), int(.08 * a), fill=blanco)
+
+        mando(x1 + cw // 2, y0 + int(ch * .27))
+        monitor(x2 + cw // 2, y0 + int(ch * .27))
+        titulo, texto = fuente(int(46 * u), True), fuente(int(29 * u))
+        centrado(d, x1 + cw // 2, y0 + int(ch * .61), "Modo juego", titulo, blanco)
+        centrado(d, x2 + cw // 2, y0 + int(ch * .61), "Escritorio", titulo, blanco)
+
+        # "Pulsa (A)" con el botón dibujado
+        antes, tb = "Pulsa", int(24 * u)
+        an = d.textlength(antes, font=texto)
+        total = an + 16 * u + 2 * tb
+        bx, by = x1 + cw / 2 - total / 2, y0 + int(ch * .81)
+        d.text((bx, by), antes, font=texto, fill=tenue, anchor="lm")
+        bx += an + 16 * u + tb
+        d.ellipse((bx - tb, by - tb, bx + tb, by + tb), fill=(76, 175, 80))
+        centrado(d, bx, by, "A", fuente(int(29 * u), True), (8, 26, 10))
+        centrado(d, x2 + cw // 2, by, "Pulsa una tecla o haz clic", texto, tenue)
+
+        nombre = {"juego": "Modo juego", "compatible": "Modo compatible",
+                  "escritorio": "Escritorio"}[self.pred]
+        centrado(d, w // 2, int(h * .895), f"Si no tocas nada, se abre: {nombre}", texto, tenue)
+        if self.windows:
+            # Más pequeño que los otros dos: es la salida, no el destino
+            t, f = "Windows:", fuente(int(29 * u), True)
+            partes = [("t", t), ("b", "B"), ("t", "o tecla"), ("b", "W")]
+            largo = sum(d.textlength(x, font=f if i == 0 else texto) if k == "t" else 2 * tb for i, (k, x) in enumerate(partes)) + 3 * 14 * u
+            x, y = w / 2 - largo / 2, int(h * .70)
+            for i, (k, s) in enumerate(partes):
+                if k == "t":
+                    fu = f if i == 0 else texto
+                    d.text((x, y), s, font=fu, fill=blanco if i == 0 else tenue, anchor="lm")
+                    x += d.textlength(s, font=fu) + 14 * u
+                    continue
+                if s == "B":
+                    d.ellipse((x, y - tb, x + 2 * tb, y + tb), fill=(214, 64, 56))
+                else:
+                    d.rounded_rectangle((x, y - tb, x + 2 * tb, y + tb), int(9 * u), outline=tenue, width=max(2, int(3 * u)))
+                centrado(d, x + tb, y, s, fuente(int(27 * u), True), blanco)
+                x += 2 * tb + 14 * u
+        centrado(d, w // 2, int(h * .945), "¿Pantalla negra en el Modo juego? Prueba con X, el modo compatible",
+                 fuente(int(24 * u)), tenue)
+        return img
+
+    def reloj(self, queda, total):
+        """Trozo de imagen con la cuenta atrás, y su esquina."""
+        from PIL import ImageDraw
+        esc = 2
+        img = self.fondo.crop(self.caja)
+        lado = img.size
+        img = img.resize((lado[0] * esc, lado[1] * esc))
+        d = ImageDraw.Draw(img)
+        c, r = img.size[0] / 2, self.r * esc
+        g = max(4, int(9 * self.u * esc))
+        caja = (c - r, c - r, c + r, c + r)
+        d.arc(caja, 0, 360, fill=(52, 84, 98), width=g)
+        d.arc(caja, -90, -90 + 360 * max(0, queda) / total, fill=(110, 220, 240), width=g)
+        d.text((c, c), str(max(0, -int(-queda // 1))), font=fuente(int(50 * self.u * esc), True),
+               fill=(244, 250, 253), anchor="mm")
+        return img.resize(lado), self.caja[:2]
+
+
+class Framebuffer:
+    RUTA, NOMBRE = "/dev/fb0", "/sys/class/graphics/fb0/name"
+
+    def __init__(self):
+        self.fd = os.open(self.RUTA, os.O_RDWR)
+        try:
+            var = fcntl.ioctl(self.fd, 0x4600, bytes(160))  # FBIOGET_VSCREENINFO
+            self.w, self.h, _, _, _, _, self.bpp = struct.unpack_from("7I", var)
+            fix = fcntl.ioctl(self.fd, 0x4602, bytes(80))   # FBIOGET_FSCREENINFO
+            self.paso = struct.unpack_from("I", fix, 48)[0]
+            if self.bpp not in (16, 32) or not self.paso:
+                raise OSError(f"formato no admitido: {self.bpp} bits")
+        except (OSError, struct.error):
+            os.close(self.fd)
+            raise
+        self.id = self.identidad()
+
+    @classmethod
+    def identidad(cls):
+        try:
+            with open(cls.NOMBRE, encoding="ascii") as f:
+                return f.read().strip()
+        except OSError:
+            return ""
+
+    def pintar(self, img, pos=(0, 0)):
+        datos, bpl = convertir(img, self.bpp)
+        x, y = pos[0] * self.bpp // 8, pos[1]
+        if not x and bpl == self.paso:
+            os.pwrite(self.fd, datos, y * self.paso)
+            return
+        for n in range(img.size[1]):
+            os.pwrite(self.fd, datos[n * bpl:(n + 1) * bpl], (y + n) * self.paso + x)
+
+    def cerrar(self):
+        os.close(self.fd)
+
+
+def convertir(img, bpp):
+    if bpp == 32:
+        return img.convert("RGB").tobytes("raw", "BGRX"), img.size[0] * 4
+    r, g, b = img.convert("RGB").split()
+    sal = bytearray(img.size[0] * img.size[1] * 2)
+    for i, (vr, vg, vb) in enumerate(zip(r.tobytes(), g.tobytes(), b.tobytes())):
+        v = (vr >> 3) << 11 | (vg >> 2) << 5 | vb >> 3
+        sal[2 * i], sal[2 * i + 1] = v & 255, v >> 8
+    return bytes(sal), img.size[0] * 2
+
+
+class Consola:
+    """tty1: la activa y oculta el cursor de texto mientras dura la pantalla."""
+
+    def __init__(self):
+        self.fd = os.open("/dev/tty1", os.O_RDWR | os.O_NOCTTY)
+
+    def activar(self):
+        fcntl.ioctl(self.fd, 0x5606, 1)  # VT_ACTIVATE
+
+    def graficos(self, si):
+        fcntl.ioctl(self.fd, 0x4B3A, 1 if si else 0)  # KDSETMODE
+
+    def texto(self, t):
+        os.write(self.fd, t.encode())
+
+
+# ---------------------------------------------------------------- programa
+
+def elegir(conf):
+    windows = conf["windows"] == "si"
+    entrada = Entrada(windows)
+    consola = None
+    try:
+        consola = Consola()
+        consola.activar()
+    except OSError as e:
+        print("Sin consola:", e, flush=True)
+    fb = pantalla = None
+    total = conf["espera"]
+    fin = None
+    revision = anterior = 0
+    en_texto = False
+    inicio = time.monotonic()
+    try:
+        while True:
+            ahora = time.monotonic()
+            if ahora - revision > .5:
+                revision = ahora
+                entrada.buscar()
+                # El driver de NVIDIA sustituye la pantalla provisional del arranque
+                if fb is None or Framebuffer.identidad() != fb.id:
+                    if fb:
+                        fb.cerrar()
+                    fb = None
+                    try:
+                        fb = Framebuffer()
+                        pantalla = Pantalla(fb.w, fb.h, conf["predeterminado"], windows)
+                        if consola:
+                            consola.graficos(True)
+                        fb.pintar(pantalla.fondo)
+                        print(f"Pantalla: {fb.id} {fb.w}x{fb.h} {fb.bpp} bits", flush=True)
+                        anterior = 0
+                        # El monitor tarda en encenderse con cada cambio: se vuelve a contar desde aquí
+                        fin = time.monotonic() + total + (1.5 if revision - inicio < 30 else 0)
+                    except Exception as e:  # pylint: disable=broad-except
+                        print("Pantalla no lista:", e, flush=True)
+                        fb = None
+                        if consola and not en_texto and ahora - inicio > 3:
+                            consola.graficos(False)
+                            consola.texto("\033c\n\n   LUCEA OS\n\n   Mando, A ......... Modo juego\n"
+                                          "   Mando, X ......... Modo compatible\n"
+                                          "   Teclado o clic ... Escritorio\n"
+                                          + ("   B o tecla W ...... Windows\n" if windows else ""))
+                            en_texto = True
+            # La cuenta empieza cuando hay algo que ver
+            if fin is None and (fb or ahora - inicio > 3):
+                fin = time.monotonic() + total
+            queda = total if fin is None else fin - time.monotonic()
+            if queda <= 0:
+                print("Sin elección: se usa la de serie", flush=True)
+                return conf["predeterminado"]
+            if fb and ahora - anterior > .1:
+                anterior = ahora
+                try:
+                    fb.pintar(*pantalla.reloj(min(queda, total), total))
+                except OSError:
+                    fb.cerrar()
+                    fb = None
+            modo = entrada.esperar(.05)
+            if modo:
+                return modo
+    finally:
+        if fb:
+            fb.cerrar()
+        if consola:
+            try:
+                consola.graficos(False)
+                consola.texto("\033c")
+                fcntl.ioctl(consola.fd, 0x540B, 2)  # TCFLSH: olvida lo tecleado
+            except OSError:
+                pass
+
+
+def main():
+    conf = leer_conf()
+    modo = None
+    try:
+        with open("/proc/cmdline", encoding="utf-8") as f:
+            modo = modo_forzado(f.read())
+    except OSError:
+        pass
+    if not modo:
+        try:
+            modo = elegir(conf)
+        except Exception as e:  # pylint: disable=broad-except
+            print("El selector ha fallado:", repr(e), flush=True)
+            modo = "escritorio"
+    print("Modo:", modo, flush=True)
+    if modo == "windows":
+        if subprocess.run(["/usr/lib/lucea/ir-a-windows"], check=False).returncode == 0:
+            time.sleep(60)      # ya se está reiniciando
+        modo = "escritorio"
+    return subprocess.run(["/usr/lib/lucea/poner-modo", modo], check=False).returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main())

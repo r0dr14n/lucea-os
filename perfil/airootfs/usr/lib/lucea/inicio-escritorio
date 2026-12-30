@@ -1,0 +1,18 @@
+#!/bin/bash
+# Al entrar en GNOME: abre Big Picture en modo compatible, o avisa si faltaba la red
+ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/lucea"
+if [ "$(cat /run/lucea/modo 2>/dev/null)" = compatible ]; then
+  exec steam -gamepadui
+fi
+case "$(findmnt -no FSROOT /)" in
+  /@instantaneas/*)
+    zenity --question --title="Lucea" --ok-label="Dejarla fija" --cancel-label="Solo mirar" \
+      --text="Has arrancado una copia anterior del sistema.\n\nSi así funciona bien, puedes dejarla fija. Tus archivos no cambian." \
+      && pkexec /usr/bin/lucea-recuperar && zenity --info --title="Lucea" --text="Hecho. Reinicia para volver al arranque normal." ;;
+esac
+if [ -e "$ESTADO/aviso-red" ]; then
+  rm -f "$ESTADO/aviso-red"
+  zenity --question --title="Lucea" --ok-label="Ir al Modo juego" --cancel-label="Quedarme aquí" \
+    --text="Steam necesita internet para descargarse la primera vez.\n\nConecta el cable o el wifi (arriba a la derecha) y pulsa «Ir al Modo juego»." \
+    && exec lucea-modo juego
+fi

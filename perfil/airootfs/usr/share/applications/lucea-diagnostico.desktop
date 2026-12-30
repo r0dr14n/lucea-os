@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Diagnóstico de Lucea
+Comment=Comprueba gráfica, mando y Modo juego
+Exec=/usr/bin/lucea-diagnostico
+Icon=utilities-system-monitor
+Categories=System;

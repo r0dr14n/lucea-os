@@ -2,6 +2,6 @@
 Type=Application
 Name=Spotify
 Comment=Música y podcasts. Se instala al abrirla por primera vez
-Exec=/usr/lib/vidra/al-abrir com.spotify.Client Spotify %U
+Exec=/usr/lib/lucea/al-abrir com.spotify.Client Spotify %U
 Icon=multimedia-audio-player
 Categories=Audio;Music;Player;AudioVideo;

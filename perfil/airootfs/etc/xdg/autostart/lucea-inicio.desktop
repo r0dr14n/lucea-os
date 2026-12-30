@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Inicio de Lucea
+Exec=/usr/lib/lucea/inicio-escritorio
+OnlyShowIn=GNOME;
+NoDisplay=true

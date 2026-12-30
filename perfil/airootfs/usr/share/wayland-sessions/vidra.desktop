@@ -1,6 +1,0 @@
-[Desktop Entry]
-Name=Vidra
-Comment=Escritorio de Vidra
-Exec=/usr/bin/vidra-escritorio
-Type=Application
-DesktopNames=Vidra;Wayfire
