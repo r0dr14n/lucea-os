@@ -23,6 +23,7 @@ jobs:
         id: mira
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           # Se rehacen si cambia lo nuestro o la versión de Wayfire
           docker run --rm archlinux:latest bash -c "pacman -Sy >/dev/null; pacman -Si wayfire | sed -n 's/^Version *: //p'" > /tmp/wayfire
@@ -39,6 +40,7 @@ jobs:
         if: steps.mira.outputs.si
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           cd /var/tmp/paquetes
           gh release view paquetes >/dev/null 2>&1 || gh release create paquetes --latest=false --title "Paquetes de Vidra OS" \
