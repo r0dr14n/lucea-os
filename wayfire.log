@@ -1,0 +1,453 @@
+II 2026-12-30 22:37:01.435 - [wayfire/src/main.cpp:410] Starting wayfire: 0.11.0-d3990237 (Jul 27 2026) branch makepkg wlroots-0.20.2
+II 2026-12-30 22:37:01.435 - [backend/backend.c:342] Loading user-specified backends due to WLR_BACKENDS: drm
+II 2026-12-30 22:37:01.436 - [libseat] [libseat/libseat.c:62] Seat opened with backend 'seatd'
+II 2026-12-30 22:37:01.436 - [libseat] [libseat/backend/seatd.c:218] Enabling seat
+II 2026-12-30 22:37:01.436 - [backend/session/session.c:117] Successfully loaded libseat session
+II 2026-12-30 22:37:01.436 - [backend/session/session.c:480] Opening fixed list of KMS devices from WLR_DRM_DEVICES: /dev/dri/card2
+II 2026-12-30 22:37:01.436 - [backend/backend.c:248] Found 1 GPUs
+II 2026-12-30 22:37:01.436 - [backend/drm/backend.c:225] Initializing DRM backend for /dev/dri/card2 (vkms)
+II 2026-12-30 22:37:01.436 - [backend/drm/drm.c:312] Found 1 DRM CRTCs
+II 2026-12-30 22:37:01.436 - [backend/drm/drm.c:270] Found 2 DRM planes
+II 2026-12-30 22:37:01.436 - [util/env.c:25] Loading WLR_RENDERER option: gles2
+II 2026-12-30 22:37:01.451 - [render/egl.c:205] Supported EGL client extensions: EGL_EXT_device_base EGL_EXT_device_enumeration EGL_EXT_device_query EGL_EXT_platform_base EGL_KHR_client_get_all_proc_addresses EGL_EXT_client_extensions EGL_KHR_debug EGL_EXT_platform_device EGL_EXT_explicit_device EGL_EXT_platform_wayland EGL_KHR_platform_wayland EGL_EXT_platform_x11 EGL_KHR_platform_x11 EGL_EXT_platform_xcb EGL_MESA_platform_gbm EGL_KHR_platform_gbm EGL_MESA_platform_surfaceless
+II 2026-12-30 22:37:01.463 - [util/env.c:9] Loading WLR_RENDERER_ALLOW_SOFTWARE option: 1
+II 2026-12-30 22:37:01.463 - [render/egl.c:332] Using software rendering
+II 2026-12-30 22:37:01.463 - [render/egl.c:369] Using EGL 1.5
+II 2026-12-30 22:37:01.463 - [render/egl.c:370] Supported EGL display extensions: EGL_ANDROID_blob_cache EGL_EXT_buffer_age EGL_EXT_config_select_group EGL_EXT_create_context_robustness EGL_EXT_image_dma_buf_import EGL_EXT_image_dma_buf_import_modifiers EGL_EXT_query_reset_notification_strategy EGL_EXT_surface_compression EGL_KHR_cl_event2 EGL_KHR_config_attribs EGL_KHR_context_flush_control EGL_KHR_create_context EGL_KHR_create_context_no_error EGL_KHR_fence_sync EGL_KHR_get_all_proc_addresses EGL_KHR_gl_colorspace EGL_KHR_gl_renderbuffer_image EGL_KHR_gl_texture_2D_image EGL_KHR_gl_texture_3D_image EGL_KHR_gl_texture_cubemap_image EGL_KHR_image EGL_KHR_image_base EGL_KHR_image_pixmap EGL_KHR_no_config_context EGL_KHR_reusable_sync EGL_KHR_surfaceless_context EGL_EXT_pixel_format_float EGL_KHR_wait_sync EGL_MESA_configless_context EGL_MESA_gl_interop EGL_MESA_image_dma_buf_export EGL_MESA_query_driver EGL_MESA_x11_native_visual_id 
+II 2026-12-30 22:37:01.463 - [render/egl.c:372] Supported EGL device extensions: EGL_MESA_device_software EGL_EXT_device_drm_render_node EGL_EXT_device_type
+II 2026-12-30 22:37:01.463 - [render/egl.c:374] EGL vendor: Mesa Project
+II 2026-12-30 22:37:01.498 - [render/gles2/renderer.c:538] Creating GLES2 renderer
+II 2026-12-30 22:37:01.498 - [render/gles2/renderer.c:539] Using OpenGL ES 3.2 Mesa 26.3.3-arch1.1
+II 2026-12-30 22:37:01.498 - [render/gles2/renderer.c:540] GL vendor: Mesa
+II 2026-12-30 22:37:01.498 - [render/gles2/renderer.c:541] GL renderer: llvmpipe (LLVM 23.1.7, 256 bits)
+II 2026-12-30 22:37:01.498 - [render/gles2/renderer.c:542] Supported GLES2 extensions: GL_EXT_blend_minmax GL_EXT_multi_draw_arrays GL_EXT_texture_filter_anisotropic GL_EXT_texture_compression_s3tc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_format_BGRA8888 GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth24 GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_mapbuffer GL_OES_rgb8_rgba8 GL_OES_standard_derivatives GL_OES_stencil8 GL_OES_texture_3D GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_vertex_half_float GL_EXT_draw_instanced GL_EXT_texture_sRGB_decode GL_OES_EGL_image GL_OES_depth_texture GL_OES_packed_depth_stencil GL_EXT_texture_type_2_10_10_10_REV GL_NV_conditional_render GL_OES_get_program_binary GL_APPLE_texture_max_level GL_EXT_discard_framebuffer GL_EXT_read_format_bgra GL_EXT_texture_storage GL_NV_pack_subimage GL_NV_texture_barrier GL_EXT_frag_depth GL_NV_fbo_color_attachments GL_OES_EGL_image_external GL_OES_EGL_sync GL_OES_vertex_array_object GL_OES_viewport_array GL_ANGLE_pack_reverse_row_order GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_EXT_occlusion_query_boolean GL_EXT_robustness GL_EXT_sRGB GL_EXT_texture_rg GL_EXT_unpack_subimage GL_NV_draw_buffers GL_NV_read_buffer GL_NV_read_depth GL_NV_read_depth_stencil GL_NV_read_stencil GL_APPLE_sync GL_EXT_draw_buffers GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_shadow_samplers GL_KHR_debug GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_NV_generate_mipmap_sRGB GL_NV_pixel_buffer_object GL_OES_depth_texture_cube_map GL_OES_required_internalformat GL_OES_surfaceless_context GL_EXT_color_buffer_float GL_EXT_debug_label GL_EXT_sRGB_write_control GL_EXT_separate_shader_objects GL_EXT_shader_framebuffer_fetch GL_EXT_shader_group_vote GL_EXT_shader_implicit_conversions GL_EXT_shader_integer_mix GL_EXT_tessellation_point_size GL_EXT_tessellation_shader GL_ANDROID_extension_pack_es31a GL_ARM_shader_framebuffer_fetch_depth_stencil GL_EXT_base_instance GL_EXT_compressed_ETC1_RGB8_sub_texture GL_EXT_copy_image GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_gpu_shader5 GL_EXT_multi_draw_indirect GL_EXT_polygon_offset_clamp GL_EXT_primitive_bounding_box GL_EXT_render_snorm GL_EXT_shader_io_blocks GL_EXT_texture_border_clamp GL_EXT_texture_buffer GL_EXT_texture_cube_map_array GL_EXT_texture_norm16 GL_EXT_texture_view GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_robust_buffer_access_behavior GL_NV_image_formats GL_NV_shader_noperspective_interpolation GL_OES_copy_image GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_gpu_shader5 GL_OES_primitive_bounding_box GL_OES_sample_shading GL_OES_sample_variables GL_OES_shader_io_blocks GL_OES_shader_multisample_interpolation GL_OES_tessellation_point_size GL_OES_tessellation_shader GL_OES_texture_border_clamp GL_OES_texture_buffer GL_OES_texture_cube_map_array GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_texture_view GL_EXT_blend_func_extended GL_EXT_buffer_storage GL_EXT_float_blend GL_EXT_geometry_point_size GL_EXT_geometry_shader GL_EXT_texture_filter_minmax GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_KHR_no_error GL_KHR_texture_compression_astc_sliced_3d GL_NV_sample_locations GL_OES_EGL_image_external_essl3 GL_OES_geometry_point_size GL_OES_geometry_shader GL_OES_shader_image_atomic GL_EXT_clear_texture GL_EXT_clip_cull_distance GL_EXT_conservative_depth GL_EXT_disjoint_timer_query GL_EXT_texture_compression_s3tc_srgb GL_MESA_shader_integer_functions GL_EXT_clip_control GL_EXT_color_buffer_half_float GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_texture_compression_bptc GL_EXT_texture_mirror_clamp_to_edge GL_KHR_parallel_shader_compile GL_NV_alpha_to_coverage_dither_control GL_EXT_EGL_image_storage GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_texture_shadow_lod GL_MESA_framebuffer_flip_y GL_OVR_multiview GL_OVR_multiview2 GL_EXT_dep
+II 2026-12-30 22:37:01.516 - [wayfire/src/default-config-backend.cpp:65] Using config file: /tmp/casa/.config/lucea/wayfire.ini
+II 2026-12-30 22:37:01.518 - [wf-config/src/file.cpp:623] Loaded XML configuration options from 48 files in /usr/share/wayfire/metadata:
+II 2026-12-30 22:37:01.518 - [wf-config/src/file.cpp:636] scale-title-filter.xml, session-lock.xml, decoration.xml, zoom.xml, xdg-activation.xml, lucea.xml, animate.xml, autostart.xml, input-method-v1.xml, core.xml, wsets.xml, kde-appmenu.xml, oswitch.xml, grid.xml, cube.xml, switcher.xml, wobbly.xml, ext-toplevel.xml, resize.xml, invert.xml, scale.xml, output.xml, security-context-v1.xml, window-rules.xml, extra-gestures.xml, fast-switcher.xml, wm-actions.xml, input.xml, place.xml, ipc.xml, move.xml, gtk-shell.xml, wrot.xml, wayfire-shell.xml, alpha.xml, blur.xml, vswitch.xml, command.xml, shortcuts-inhibit.xml, simple-tile.xml, vswipe.xml, input-device.xml, ipc-rules.xml, idle.xml, expo.xml, preserve-output.xml, foreign-toplevel.xml, workarounds.xml
+II 2026-12-30 22:37:01.519 - [wayfire/src/core/core.cpp:127] Explicit synchronization is not supported by the renderer and backend
+II 2026-12-30 22:37:01.519 - [backend/headless/backend.c:60] Creating headless backend
+II 2026-12-30 22:37:01.519 - [backend/headless/backend.c:17] Starting headless backend
+II 2026-12-30 22:37:01.519 - [wayfire/src/core/core.cpp:294] Renderer does not support input color transforms; wp_color_management_v1 will not be available.
+II 2026-12-30 22:37:01.523 - [wayfire/src/main.cpp:501] Using socket name wayland-1
+II 2026-12-30 22:37:01.523 - [backend/drm/drm.c:1781] Scanning DRM connectors on /dev/dri/card2
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1837] Found connector 'Virtual-2'
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1862] 'Virtual-2' connected
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1646] Detected modes:
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1024x768 @ 60.004 Hz (preferred)
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   4096x2160 @ 60.000 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   4096x2160 @ 59.940 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   2560x1600 @ 59.987 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   2560x1600 @ 59.972 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1920x1440 @ 60.000 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1856x1392 @ 59.995 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1792x1344 @ 60.000 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   2048x1152 @ 60.000 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1920x1200 @ 59.885 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1920x1200 @ 59.950 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1920x1080 @ 60.000 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1600x1200 @ 60.000 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1680x1050 @ 59.954 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1680x1050 @ 59.883 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1400x1050 @ 59.978 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1400x1050 @ 59.948 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1600x900 @ 60.000 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1280x1024 @ 60.020 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1440x900 @ 59.887 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1440x900 @ 59.901 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1280x960 @ 60.000 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1366x768 @ 59.790 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1366x768 @ 60.000 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1360x768 @ 60.015 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1280x800 @ 59.810 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1280x800 @ 59.910 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1280x768 @ 59.870 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1280x768 @ 59.995 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   1280x720 @ 60.000 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   800x600 @ 60.317 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   800x600 @ 56.250 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   848x480 @ 60.000 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1670]   640x480 @ 59.940 Hz 
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1707] Physical size: 0x0
+II 2026-12-30 22:37:01.524 - [backend/drm/drm.c:1896] connector Virtual-2: Requesting modeset
+II 2026-12-30 22:37:01.524 - [wayfire/src/core/output-layout.cpp:1563] new output: Virtual-2 ("(null) (null) (null)")
+II 2026-12-30 22:37:01.524 - [wayfire/src/core/output-layout.cpp:1578] Adding with 0x560da11644f0
+II 2026-12-30 22:37:01.525 - [backend/drm/drm.c:980] connector Virtual-2: Modesetting with 1024x768 @ 60.004 Hz
+II 2026-12-30 22:37:01.603 - [backend/headless/backend.c:60] Creating headless backend
+II 2026-12-30 22:37:01.603 - [wayfire/src/core/seat/input-manager.cpp:47] handle new input: stipc_pointer
+II 2026-12-30 22:37:01.603 - [wayfire/src/core/seat/input-manager.cpp:47] handle new input: stipc_keyboard
+II 2026-12-30 22:37:01.606 - [wayfire/src/core/seat/input-manager.cpp:47] handle new input: stipc_touch
+II 2026-12-30 22:37:01.606 - [wayfire/src/core/seat/input-manager.cpp:47] handle new input: stipc_tablet_tool
+II 2026-12-30 22:37:01.606 - [wayfire/src/core/seat/input-manager.cpp:47] handle new input: stipc_tablet_pad
+II 2026-12-30 22:37:01.609 - [xwayland/server.c:108] Starting Xwayland on :0
+Main linux-dmabuf device has no render node
+EGL setup failed, disabling glamor
+Failed to initialize glamor, falling back to sw
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+EE 2026-12-30 22:37:02.078 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:37:02.080 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:37:02.081 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:37:02.081 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:37:10.364 - [wayfire/src/core/opengl.cpp:550] Uniform alpha_exponent not found in program
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+II 2026-12-30 22:37:33.181 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+WW 2026-12-30 22:37:33.181 - [wayfire/src/core/window-manager.cpp:146] Attempting to give focus to a view without focus surface!
+EE 2026-12-30 22:37:38.634 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:37:39.305 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:37:39.367 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:37:39.452 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:37:39.453 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:37:39.470 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+II 2026-12-30 22:37:42.369 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+EE 2026-12-30 22:37:42.705 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:37:45.072 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:37:45.075 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:37:46.882 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:37:47.003 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:37:47.011 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:37:48.814 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+EE 2026-12-30 22:37:51.164 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:37:51.168 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+II 2026-12-30 22:37:53.971 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+EE 2026-12-30 22:37:53.988 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:37:56.592 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:37:56.595 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:37:58.435 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:37:58.581 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:37:58.583 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:38:00.349 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+EE 2026-12-30 22:38:02.690 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:38:02.695 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:38:04.457 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+II 2026-12-30 22:38:04.572 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+EE 2026-12-30 22:38:07.385 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:38:07.387 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:38:08.956 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:38:09.014 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:38:09.016 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:38:10.489 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+EE 2026-12-30 22:38:12.925 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:38:12.931 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:38:14.724 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+II 2026-12-30 22:38:14.797 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+EE 2026-12-30 22:38:17.649 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:38:17.652 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:38:19.222 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:38:19.265 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:38:19.268 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:38:20.721 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+EE 2026-12-30 22:38:27.878 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:38:27.882 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:38:30.728 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:38:31.307 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:38:31.311 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:38:33.296 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+II 2026-12-30 22:38:34.146 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+EE 2026-12-30 22:38:45.401 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:38:45.408 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:38:48.217 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:38:48.814 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:38:48.816 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:38:50.780 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+II 2026-12-30 22:38:51.634 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+EE 2026-12-30 22:39:02.896 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:39:02.901 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:05.553 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:06.279 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:39:06.282 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:08.151 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+II 2026-12-30 22:39:09.104 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+EE 2026-12-30 22:39:20.360 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:39:20.365 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:23.018 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:23.741 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:39:23.744 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:25.618 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+II 2026-12-30 22:39:26.561 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+EE 2026-12-30 22:39:37.822 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:39:37.828 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:40.656 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+II 2026-12-30 22:39:41.257 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+EE 2026-12-30 22:39:52.514 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:39:52.516 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:55.149 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+II 2026-12-30 22:39:55.888 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+EE 2026-12-30 22:40:06.149 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:40:06.155 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:40:08.939 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+EE 2026-12-30 22:40:10.734 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:40:10.737 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:40:13.572 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+EE 2026-12-30 22:40:15.366 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:40:15.370 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:40:18.188 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+II 2026-12-30 22:40:18.832 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+II 2026-12-30 22:40:59.314 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+EE 2026-12-30 22:41:57.806 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:41:57.807 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:42:00.527 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:42:02.958 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:42:02.990 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+II 2026-12-30 22:42:05.238 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+EE 2026-12-30 22:42:08.696 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+II 2026-12-30 22:42:10.827 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+II 2026-12-30 22:42:16.335 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+II 2026-12-30 22:42:21.841 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+II 2026-12-30 22:42:27.365 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+II 2026-12-30 22:42:34.909 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+II 2026-12-30 22:42:47.271 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+II 2026-12-30 22:42:59.553 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+II 2026-12-30 22:43:10.431 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+II 2026-12-30 22:43:15.469 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+II 2026-12-30 22:43:20.503 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+II 2026-12-30 22:43:25.537 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+EE 2026-12-30 22:43:38.472 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:43:38.477 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+EE 2026-12-30 22:43:40.542 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+II 2026-12-30 22:43:42.557 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+EE 2026-12-30 22:43:49.307 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:43:49.308 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+The XKEYBOARD keymap compiler (xkbcomp) reports:
+> Warning:          Unsupported maximum keycode 709, clipping.
+>                   X11 cannot support keycodes above 255.
+> Warning:          Virtual modifier Hyper multiply defined
+>                   Using 0, ignoring 0
+> Warning:          Virtual modifier ScrollLock multiply defined
+>                   Using 0, ignoring 0
+Errors from xkbcomp are not fatal to the X server
+EE 2026-12-30 22:43:54.509 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:44:00.865 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:44:00.866 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+II 2026-12-30 22:44:02.664 - [wayfire/src/view/xdg-shell/xdg-toplevel-view.cpp:29] new xdg_shell_stable surface: (null) app-id: (null)
+II 2026-12-30 22:44:05.314 - [wayfire/src/main.cpp:520] Got SIGTERM, shutting down
+II 2026-12-30 22:44:05.314 - [wayfire/src/core/core.cpp:407] Unloading plugins...
+II 2026-12-30 22:44:05.317 - [wayfire/src/core/seat/input-manager.cpp:80] remove input: stipc_pointer
+II 2026-12-30 22:44:05.317 - [wayfire/src/core/seat/input-manager.cpp:80] remove input: stipc_keyboard
+II 2026-12-30 22:44:05.318 - [wayfire/src/core/seat/input-manager.cpp:80] remove input: stipc_touch
+II 2026-12-30 22:44:05.318 - [wayfire/src/core/seat/input-manager.cpp:80] remove input: stipc_tablet_tool
+II 2026-12-30 22:44:05.318 - [wayfire/src/core/seat/input-manager.cpp:80] remove input: stipc_tablet_pad
+II 2026-12-30 22:44:05.318 - [wayfire/src/core/core.cpp:414] Stopping clients...
+(EE) failed to write to Xwayland fd: Broken pipe
+II 2026-12-30 22:44:05.319 - [wayfire/src/core/core.cpp:416] Freeing resources...
+II 2026-12-30 22:44:05.321 - [wayfire/src/main.cpp:524] Shutdown successful!

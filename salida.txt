@@ -1,0 +1,714 @@
+Unable to find image 'archlinux:latest' locally
+latest: Pulling from library/archlinux
+0a0da0168956: Pulling fs layer
+fc2a2c0be02e: Pulling fs layer
+0a0da0168956: Download complete
+06b3d7720148: Download complete
+f11fe21086db: Download complete
+fc2a2c0be02e: Download complete
+0a0da0168956: Pull complete
+fc2a2c0be02e: Pull complete
+Digest: sha256:2ae190ae22928877ca9c8c3b6f4843db3462597fea2c376958402e05715f731c
+Status: Downloaded newer image for archlinux:latest
+warning: base-devel-1-2 is up to date -- skipping
+warning: gtk4-1:4.24.2-1 is up to date -- skipping
+warning: libpng-1.6.59-1 is up to date -- skipping
+warning: sqlite-3.55.0-1 is up to date -- skipping
+warning: dconf-51.0-1 is up to date -- skipping
+warning: polkit-128-2 is up to date -- skipping
+resolving dependencies...
+looking for conflicting packages...
+
+Package (31)           New Version                 Net Change  Download Size
+
+extra/accountsservice  26.27.3-1                     0.95 MiB       0.17 MiB
+extra/appstream        1.2.4-1                      18.68 MiB       2.49 MiB
+extra/cfitsio          1:4.8.0-1                     2.12 MiB       0.63 MiB
+extra/composefs        1.0.8-2                       0.15 MiB       0.06 MiB
+extra/hdf5             2.3.1-1                      14.42 MiB       4.47 MiB
+extra/hwloc            2.16.0-1                      1.71 MiB       0.57 MiB
+extra/imath            3.2.3-2                      26.54 MiB       3.93 MiB
+extra/libaec           1.1.8-1                       0.10 MiB       0.03 MiB
+extra/libblake3        1.8.7-1                       0.11 MiB       0.03 MiB
+extra/libcgif          0.5.4-1                       0.03 MiB       0.01 MiB
+extra/libfyaml         0.9.6-3                       1.24 MiB       0.39 MiB
+core/libgfortran       16.2.1+r23+gd564253eb6c8-1    3.51 MiB       0.90 MiB
+extra/libmalcontent    0.14.0-4                      0.41 MiB       0.07 MiB
+extra/libmatio         1.5.30-1                      0.64 MiB       0.17 MiB
+extra/libraw           0.22.3-1                      2.89 MiB       0.51 MiB
+extra/libvips          8.19.0-1                      5.71 MiB       1.43 MiB
+extra/libxmlb          0.3.30-1                      1.23 MiB       0.15 MiB
+extra/onetbb           2023.3.0-1                    2.15 MiB       0.44 MiB
+extra/openexr          3.5.5-1                       4.92 MiB       1.29 MiB
+extra/openjph          0.33.0-1                      0.81 MiB       0.24 MiB
+extra/ostree           2026.6-2                      4.44 MiB       0.83 MiB
+extra/perl-error       0.17032-1                     0.04 MiB       0.02 MiB
+extra/perl-mailtools   2.22-3                        0.10 MiB       0.06 MiB
+extra/perl-timedate    2.40-1                        0.11 MiB       0.04 MiB
+extra/xdg-dbus-proxy   0.1.9-1                       0.06 MiB       0.03 MiB
+extra/xdg-utils        1.2.1-2                       0.30 MiB       0.06 MiB
+extra/zlib-ng          2.3.3-1                       0.28 MiB       0.11 MiB
+extra/flatpak          1:1.18.6-1                    8.08 MiB       1.96 MiB
+extra/git              2.98.0-1                     34.75 MiB       7.64 MiB
+extra/go-md2man        2.0.7-2                       2.57 MiB       0.90 MiB
+extra/patchelf         0.19.3-1                      0.31 MiB       0.12 MiB
+
+Total Download Size:    29.74 MiB
+Total Installed Size:  139.37 MiB
+
+:: Proceed with installation? [Y/n] 
+:: Retrieving packages...
+ git-2.98.0-1-x86_64 downloading...
+ hdf5-2.3.1-1-x86_64 downloading...
+ imath-3.2.3-2-x86_64 downloading...
+ appstream-1.2.4-1-x86_64 downloading...
+ flatpak-1:1.18.6-1-x86_64 downloading...
+ libvips-8.19.0-1-x86_64 downloading...
+ openexr-3.5.5-1-x86_64 downloading...
+ libgfortran-16.2.1+r23+gd564253eb6c8-1-x86_64 downloading...
+ go-md2man-2.0.7-2-x86_64 downloading...
+ ostree-2026.6-2-x86_64 downloading...
+ cfitsio-1:4.8.0-1-x86_64 downloading...
+ hwloc-2.16.0-1-x86_64 downloading...
+ libraw-0.22.3-1-x86_64 downloading...
+ onetbb-2023.3.0-1-x86_64 downloading...
+ libfyaml-0.9.6-3-x86_64 downloading...
+ openjph-0.33.0-1-x86_64 downloading...
+ libmatio-1.5.30-1-x86_64 downloading...
+ accountsservice-26.27.3-1-x86_64 downloading...
+ libxmlb-0.3.30-1-x86_64 downloading...
+ patchelf-0.19.3-1-x86_64 downloading...
+ zlib-ng-2.3.3-1-x86_64 downloading...
+ libmalcontent-0.14.0-4-x86_64 downloading...
+ composefs-1.0.8-2-x86_64 downloading...
+ xdg-utils-1.2.1-2-any downloading...
+ perl-mailtools-2.22-3-any downloading...
+ perl-timedate-2.40-1-any downloading...
+ libblake3-1.8.7-1-x86_64 downloading...
+ xdg-dbus-proxy-0.1.9-1-x86_64 downloading...
+ libaec-1.1.8-1-x86_64 downloading...
+ perl-error-0.17032-1-any downloading...
+ libcgif-0.5.4-1-x86_64 downloading...
+checking keyring...
+checking package integrity...
+loading package files...
+checking for file conflicts...
+:: Processing package changes...
+installing perl-error...
+installing perl-timedate...
+installing perl-mailtools...
+installing zlib-ng...
+installing git...
+Optional dependencies for git
+    git-zsh-completion: upstream zsh completion
+    tk: gitk and git gui
+    openssh: ssh transport and crypto [installed]
+    man: show help with `git command --help`
+    perl-libwww: git svn
+    perl-term-readkey: git svn and interactive.singlekey setting
+    perl-io-socket-ssl: git send-email TLS support
+    perl-authen-sasl: git send-email TLS support
+    perl-cgi: gitweb (web interface) support
+    python: git svn & git p4 [installed]
+    subversion: git svn
+    org.freedesktop.secrets: keyring credential helper
+    libsecret: libsecret credential helper [installed]
+    less: the default pager for git
+installing go-md2man...
+installing patchelf...
+installing hwloc...
+Optional dependencies for hwloc
+    cairo: PDF, Postscript, and PNG export support [installed]
+    libxml2: full XML import/export support [installed]
+installing onetbb...
+Optional dependencies for onetbb
+    python: for Python module [installed]
+installing libblake3...
+installing libfyaml...
+installing cfitsio...
+installing libcgif...
+installing libaec...
+installing libgfortran...
+installing hdf5...
+installing libmatio...
+installing libraw...
+installing imath...
+Optional dependencies for imath
+    boost-libs: python bindings [installed]
+    python: python bindings [installed]
+installing openjph...
+installing openexr...
+Optional dependencies for openexr
+    python: for python bindings [installed]
+installing libvips...
+Optional dependencies for libvips
+    imagemagick: for magick module
+    libheif: for heif module [installed]
+    libjxl: for jxl module [installed]
+    openslide: for openslide module
+    poppler-glib: for poppler module [installed]
+    python: for vipsprofile [installed]
+installing libxmlb...
+installing appstream...
+installing accountsservice...
+installing libmalcontent...
+installing composefs...
+installing ostree...
+installing xdg-dbus-proxy...
+installing xdg-utils...
+Optional dependencies for xdg-utils
+    kde-cli-tools: for KDE Plasma5 support in xdg-open
+    exo: for Xfce support in xdg-open
+    pcmanfm: for LXDE support in xdg-open
+    perl-file-mimeinfo: for generic support in xdg-open
+    perl-net-dbus: Perl extension to dbus used in xdg-screensaver
+    perl-x11-protocol: Perl X11 protocol used in xdg-screensaver
+    xorg-xset: for X11 support in xdg-screensaver
+    xorg-xprop: for X11 support in xdg-screensaver [installed]
+installing flatpak...
+:: Running post-transaction hooks...
+( 1/10) Creating system user accounts...
+Creating group 'flatpak' with GID 966.
+Creating user 'flatpak' (Flatpak system helper) with UID 966 and GID 966.
+Creating group 'git' with GID 965.
+Creating user 'git' (git daemon user) with UID 965 and GID 965.
+( 2/10) Creating temporary files...
+/usr/lib/tmpfiles.d/journal-nocow.conf:26: Failed to resolve specifier: uninitialized /etc/ detected, skipping.
+All rules containing unresolvable specifiers will be skipped.
+( 3/10) Reloading system manager configuration...
+  Skipped: Current root is not booted.
+( 4/10) Reloading user manager configuration...
+  Skipped: Current root is not booted.
+( 5/10) Arming ConditionNeedsUpdate...
+( 6/10) Updating the appstream cache...
+✔ Metadata cache was updated successfully.
+( 7/10) Restarting accounts-daemon...
+  Skipped: Current root is not booted.
+( 8/10) Reloading system bus configuration...
+  Skipped: Current root is not booted.
+( 9/10) Updating the info directory file...
+(10/10) Updating the desktop file MIME type cache...
+==> Making package: shelly-bin 3.4.4-2 (Wed Dec 30 22:36:41 2026)
+==> WARNING: Skipping dependency checks.
+==> Retrieving sources...
+  -> Downloading Shelly-ALPM-linux-x64-3.4.4.tar.gz...
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0100 15.85M 100 15.85M   0      0 41.66M      0                              0100 15.85M 100 15.85M   0      0 41.66M      0                              0100 15.85M 100 15.85M   0      0 41.65M      0                              0
+  -> Downloading Shelly-Flatpak-Backend-linux-x64-3.4.4.tar.gz...
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0                              0
+  0      0   0      0   0      0      0      0                              0100  1.52M 100  1.52M   0      0  4.32M      0                              0100  1.52M 100  1.52M   0      0  4.32M      0                              0100  1.52M 100  1.52M   0      0  4.32M      0                              0
+  -> Downloading shelly-updates-symbolic-3.4.4.svg...
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0100   4321 100   4321   0      0  16305      0                              0100   4321 100   4321   0      0  16304      0                              0100   4321 100   4321   0      0  16303      0                              0
+  -> Downloading shelly-shell-symbolic-3.4.4.svg...
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0100   2378 100   2378   0      0  20747      0                              0100   2378 100   2378   0      0  20741      0                              0100   2378 100   2378   0      0  20739      0                              0
+  -> Found shellybuild.conf
+  -> Found com.shellyorg.shelly.desktop
+  -> Found com.shellyorg.shelly-notifications.desktop
+  -> Found shelly-flatpak-integrate
+  -> Found com.shellyorg.shelly.policy
+==> Validating source files with sha256sums...
+    Shelly-ALPM-linux-x64-3.4.4.tar.gz ... Passed
+    Shelly-Flatpak-Backend-linux-x64-3.4.4.tar.gz ... Passed
+    shelly-updates-symbolic-3.4.4.svg ... Passed
+    shelly-shell-symbolic-3.4.4.svg ... Passed
+    shellybuild.conf ... Passed
+    com.shellyorg.shelly.desktop ... Passed
+    com.shellyorg.shelly-notifications.desktop ... Passed
+    shelly-flatpak-integrate ... Passed
+    com.shellyorg.shelly.policy ... Passed
+==> Extracting sources...
+  -> Extracting Shelly-ALPM-linux-x64-3.4.4.tar.gz with bsdtar
+  -> Extracting Shelly-Flatpak-Backend-linux-x64-3.4.4.tar.gz with bsdtar
+==> Entering fakeroot environment...
+==> Starting package_shelly-bin()...
+==> Tidying install...
+  -> Removing libtool files...
+  -> Removing static library files...
+  -> Purging unwanted files...
+  -> Stripping unneeded symbols from binaries and libraries...
+Error while writing index for `/tmp/tmp.bbgtQZQxGn/shelly/pkg/shelly-bin/usr/bin/shelly-key': No debugging symbols
+gdb-add-index: No index was created for ./usr/bin/shelly-key
+gdb-add-index: [Was there no debuginfo? Was there already an index?]
+Error while writing index for `/tmp/tmp.bbgtQZQxGn/shelly/pkg/shelly-bin/usr/bin/shelly': No debugging symbols
+gdb-add-index: No index was created for ./usr/bin/shelly
+gdb-add-index: [Was there no debuginfo? Was there already an index?]
+  -> Compressing man and info pages...
+==> Checking for packaging issues...
+==> Creating package "shelly-bin"...
+  -> Generating .PKGINFO file...
+  -> Generating .BUILDINFO file...
+  -> Generating .MTREE file...
+  -> Compressing package...
+==> Starting package_shelly-flatpak-backend-bin()...
+==> Tidying install...
+  -> Removing libtool files...
+  -> Removing static library files...
+  -> Purging unwanted files...
+  -> Stripping unneeded symbols from binaries and libraries...
+  -> Compressing man and info pages...
+==> Checking for packaging issues...
+==> Creating package "shelly-flatpak-backend-bin"...
+  -> Generating .PKGINFO file...
+  -> Generating .BUILDINFO file...
+  -> Generating .MTREE file...
+  -> Compressing package...
+==> Creating package "shelly-bin-debug"...
+  -> Generating .PKGINFO file...
+  -> Generating .BUILDINFO file...
+  -> Generating .MTREE file...
+  -> Compressing package...
+==> Leaving fakeroot environment.
+==> Finished making: shelly-bin 3.4.4-2 (Wed Dec 30 22:36:48 2026)
+total 6.4M
+-rw-r--r-- 1 root root 6.0M Dec 30 22:36 shelly-bin-3.4.4-2-x86_64.pkg.tar.zst
+-rw-r--r-- 1 root root 409K Dec 30 22:36 shelly-flatpak-backend-bin-3.4.4-2-x86_64.pkg.tar.zst
+:: Running post-transaction hooks...
+(1/3) Arming ConditionNeedsUpdate...
+(2/3) Updating icon theme caches...
+(3/3) Updating the desktop file MIME type cache...
+Updating appstream data for remote flathub
+flathub	https://dl.flathub.org/repo/
+ls: cannot access '/etc/flatpak/remotes.d': No such file or directory
+/usr/share/flatpak/remotes.d:
+flathub.flatpakrepo
+total 0
+crw-rw-rw- 1 root  44 226,   0 dic 30 22:36 card0
+crw-rw-rw- 1 root  44 226,   1 dic 30 22:36 card1
+crw-rw-rw- 1 root  44 226,   2 dic 30 22:36 card2
+crw-rw-rw- 1 root kvm 226, 128 dic 30 22:36 renderD128
+Pantalla virtual: /dev/dri/card2
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.3' (uid=1000 pid=7058 comm="python3 /usr/lib/lucea/shell/shell.py" label="unconfined")
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.4' (uid=1000 pid=7068 comm="/usr/lib/xdg-desktop-portal" label="unconfined")
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.4' (uid=1000 pid=7068 comm="/usr/lib/xdg-desktop-portal" label="unconfined")
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.4' (uid=1000 pid=7068 comm="/usr/lib/xdg-desktop-portal" label="unconfined")
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Activating service name='org.gtk.vfs.Daemon' requested by ':1.7' (uid=1000 pid=7090 comm="/usr/lib/xdg-desktop-portal-gtk" label="unconfined")
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Successfully activated service 'org.gtk.vfs.Daemon'
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.10' (uid=1000 pid=7090 comm="/usr/lib/xdg-desktop-portal-gtk" label="unconfined")
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[7118]: Activating service name='org.a11y.atspi.Registry' requested by ':1.1' (uid=1000 pid=7090 comm="/usr/lib/xdg-desktop-portal-gtk" label="unconfined")
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+dbus-daemon[7118]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+
+(/usr/lib/xdg-desktop-portal:7068): xdg-desktop-portal-WARNING **: 22:37:01.833: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/lib/xdg-desktop-portal:7068): xdg-desktop-portal-WARNING **: 22:37:01.833: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/lib/xdg-desktop-portal:7068): xdg-desktop-portal-WARNING **: 22:37:01.834: Failed to load RealtimeKit property: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.RealtimeKit1 was not provided by any .service files
+
+(/usr/lib/xdg-desktop-portal:7068): xdg-desktop-portal-WARNING **: 22:37:01.838: Failed to connect to PipeWire: Couldn't connect to PipeWire
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Activating service name='ca.desrt.dconf' requested by ':1.14' (uid=1000 pid=7058 comm="python3 /usr/lib/lucea/shell/shell.py" label="unconfined")
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Successfully activated service 'ca.desrt.dconf'
+foto inicio
+[["nil", {"x": 0.0, "y": 0.0, "width": 0.0, "height": 0.0}], ["borde-dock", {"x": 0.0, "y": 766.0, "width": 1024.0, "height": 2.0}], ["fondo", {"x": 0.0, "y": 0.0, "width": 1024.0, "height": 768.0}], ["lucea-barra", {"x": 8.0, "y": 8.0, "width": 1008.0, "height": 40.0}], ["lucea-dock", {"x": 356.0, "y": 651.0, "width": 312.0, "height": 117.0}]]
+foto dock-escondido
+foto liquido-dock0
+foto liquido-dock1
+foto liquido-dock2
+foto liquido-dock3
+foto blur-dock0
+foto blur-dock1
+foto blur-dock2
+foto blur-dock3
+foto material-dock0
+foto material-dock1
+foto material-dock2
+foto material-dock3
+foto puntos-dock0
+foto puntos-dock1
+foto puntos-dock2
+foto puntos-dock3
+dock {'x': 356.0, 'y': 651.0, 'width': 312.0, 'height': 117.0}
+foto encima
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Activating service name='org.gnome.Nautilus' requested by ':1.14' (uid=1000 pid=7058 comm="python3 /usr/lib/lucea/shell/shell.py" label="unconfined")
+foto pulsado0
+** Message: 22:37:33.011: Connecting to org.freedesktop.Tracker3.Miner.Files
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Successfully activated service 'org.gnome.Nautilus'
+
+** (org.gnome.Nautilus:7445): WARNING **: 22:37:33.013: Failed to open service channel Wayland connection, portal dialogs may misbehave (Cannot invoke method; proxy is for the well-known name org.gnome.Mutter.ServiceChannel without an owner, and proxy was constructed with the G_DBUS_PROXY_FLAGS_DO_NOT_AUTO_START flag).
+
+(org.gnome.Nautilus:7445): Gdk-WARNING **: 22:37:33.024: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+foto pulsado1
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Activating service name='org.freedesktop.Tracker3.Miner.Files' requested by ':1.60' (uid=1000 pid=7445 comm="/usr/bin/nautilus --gapplication-service" label="unconfined")
+foto pulsado2
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Activating service name='org.gtk.vfs.UDisks2VolumeMonitor' requested by ':1.60' (uid=1000 pid=7445 comm="/usr/bin/nautilus --gapplication-service" label="unconfined")
+
+(process:7470): GVFS-UDisks2-WARNING **: 22:37:33.118: Failed to connect to UDisks: Error calling StartServiceByName for org.freedesktop.UDisks2: Failed to execute program org.freedesktop.UDisks2: Permission denied
+
+(process:7470): GVFS-RemoteVolumeMonitorDaemon-WARNING **: 22:37:33.118: monitor says it's not supported
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Successfully activated service 'org.gtk.vfs.UDisks2VolumeMonitor'
+
+(process:7470): GVFS-RemoteVolumeMonitorDaemon-WARNING **: 22:37:33.120: monitor says it's not supported
+
+(org.gnome.Nautilus:7445): GVFS-RemoteVolumeMonitor-WARNING **: 22:37:33.120: remote volume monitor with dbus name org.gtk.vfs.UDisks2VolumeMonitor is not supported
+foto pulsado3
+
+** (process:7495): WARNING **: 22:37:33.223: Unable to load /tmp/casa/.local/share/recently-used.xbel: Failed to open file “/tmp/casa/.local/share/recently-used.xbel”: No existe el fichero o el directorio
+
+(localsearch-3:7468): libupower-glib-WARNING **: 22:37:33.235: Couldn't connect to proxy: Error calling StartServiceByName for org.freedesktop.UPower: Failed to execute program org.freedesktop.UPower: Permission denied
+
+(localsearch-3:7468): Tracker-WARNING **: 22:37:33.235: Unable to connect to UPower
+
+(localsearch-3:7468): libupower-glib-WARNING **: 22:37:33.239: Couldn't connect to proxy: Error calling StartServiceByName for org.freedesktop.UPower: Failed to execute program org.freedesktop.UPower: Permission denied
+
+(localsearch-3:7468): Tracker-WARNING **: 22:37:33.240: Unable to connect to UPower
+
+(process:7470): GVFS-RemoteVolumeMonitorDaemon-WARNING **: 22:37:33.242: monitor says it's not supported
+
+(localsearch-3:7468): GVFS-RemoteVolumeMonitor-WARNING **: 22:37:33.242: remote volume monitor with dbus name org.gtk.vfs.UDisks2VolumeMonitor is not supported
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Successfully activated service 'org.freedesktop.Tracker3.Miner.Files'
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Activating service name='org.freedesktop.systemd1' requested by ':1.61' (uid=1000 pid=7468 comm="/usr/lib/localsearch-3" label="unconfined")
+dbus-daemon[7038]: [session uid=1000 pid=7038 pidfd=5] Activated service 'org.freedesktop.systemd1' failed: Process org.freedesktop.systemd1 exited with status 1
+foto pulsado4
+ventanas [['org.gnome.Nautilus', {'x': 0.0, 'y': 48.0, 'width': 1024.0, 'height': 720.0}, 15]]
+foto abierta
+foto cajon-liquido-abre0
+foto cajon-liquido-abre1
+foto cajon-liquido-abre2
+foto cajon-liquido-abre3
+foto cajon-liquido-abre4
+foto cajon-liquido
+foto cajon-liquido-pulsa
+foto cajon-liquido-cierra0
+foto cajon-liquido-cierra1
+foto cajon-liquido-cierra2
+foto rapidos-liquido-abre0
+foto rapidos-liquido-abre1
+foto rapidos-liquido
+foto cajon-blur-abre0
+foto cajon-blur-abre1
+foto cajon-blur-abre2
+foto cajon-blur-abre3
+foto cajon-blur-abre4
+foto cajon-blur
+foto cajon-blur-pulsa
+foto cajon-blur-cierra0
+foto cajon-blur-cierra1
+foto cajon-blur-cierra2
+foto rapidos-blur-abre0
+foto rapidos-blur-abre1
+foto rapidos-blur
+foto cajon-material-abre0
+foto cajon-material-abre1
+foto cajon-material-abre2
+foto cajon-material-abre3
+foto cajon-material-abre4
+foto cajon-material
+foto cajon-material-pulsa
+foto cajon-material-cierra0
+foto cajon-material-cierra1
+foto cajon-material-cierra2
+foto rapidos-material-abre0
+foto rapidos-material-abre1
+foto rapidos-material
+foto cajon-puntos-abre0
+foto cajon-puntos-abre1
+foto cajon-puntos-abre2
+foto cajon-puntos-abre3
+foto cajon-puntos-abre4
+foto cajon-puntos
+foto cajon-puntos-pulsa
+foto cajon-puntos-cierra0
+foto cajon-puntos-cierra1
+foto cajon-puntos-cierra2
+foto rapidos-puntos-abre0
+foto rapidos-puntos-abre1
+foto rapidos-puntos
+foto deg-iconos-liquido
+foto iconos-liquido-rapidos
+** Message: 22:38:34.020: Connecting to org.freedesktop.Tracker3.Miner.Files
+nautilus-dbus-Message: 22:38:34.021: Failed to initialize display server connection: Unsupported or missing session type ''
+
+(org.gnome.Nautilus:7912): Gdk-WARNING **: 22:38:34.034: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+
+(process:7470): GVFS-RemoteVolumeMonitorDaemon-WARNING **: 22:38:34.101: monitor says it's not supported
+
+(org.gnome.Nautilus:7912): GVFS-RemoteVolumeMonitor-WARNING **: 22:38:34.101: remote volume monitor with dbus name org.gtk.vfs.UDisks2VolumeMonitor is not supported
+foto iconos-liquido-archivos
+** Message: 22:38:40.036: Connecting to org.freedesktop.Tracker3.Miner.Files
+foto deg-iconos-blur
+foto iconos-blur-rapidos
+** Message: 22:38:51.514: Connecting to org.freedesktop.Tracker3.Miner.Files
+nautilus-dbus-Message: 22:38:51.515: Failed to initialize display server connection: Unsupported or missing session type ''
+
+(org.gnome.Nautilus:8018): Gdk-WARNING **: 22:38:51.524: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+
+(process:7470): GVFS-RemoteVolumeMonitorDaemon-WARNING **: 22:38:51.591: monitor says it's not supported
+
+(org.gnome.Nautilus:8018): GVFS-RemoteVolumeMonitor-WARNING **: 22:38:51.591: remote volume monitor with dbus name org.gtk.vfs.UDisks2VolumeMonitor is not supported
+foto iconos-blur-archivos
+** Message: 22:38:57.531: Connecting to org.freedesktop.Tracker3.Miner.Files
+foto deg-iconos-material
+foto iconos-material-rapidos
+** Message: 22:39:08.979: Connecting to org.freedesktop.Tracker3.Miner.Files
+nautilus-dbus-Message: 22:39:08.980: Failed to initialize display server connection: Unsupported or missing session type ''
+
+(org.gnome.Nautilus:8130): Gdk-WARNING **: 22:39:08.992: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+
+(process:7470): GVFS-RemoteVolumeMonitorDaemon-WARNING **: 22:39:09.060: monitor says it's not supported
+
+(org.gnome.Nautilus:8130): GVFS-RemoteVolumeMonitor-WARNING **: 22:39:09.060: remote volume monitor with dbus name org.gtk.vfs.UDisks2VolumeMonitor is not supported
+foto iconos-material-archivos
+** Message: 22:39:14.995: Connecting to org.freedesktop.Tracker3.Miner.Files
+foto deg-iconos-puntos
+foto iconos-puntos-rapidos
+** Message: 22:39:26.441: Connecting to org.freedesktop.Tracker3.Miner.Files
+nautilus-dbus-Message: 22:39:26.442: Failed to initialize display server connection: Unsupported or missing session type ''
+
+(org.gnome.Nautilus:8246): Gdk-WARNING **: 22:39:26.450: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+
+(process:7470): GVFS-RemoteVolumeMonitorDaemon-WARNING **: 22:39:26.517: monitor says it's not supported
+
+(org.gnome.Nautilus:8246): GVFS-RemoteVolumeMonitor-WARNING **: 22:39:26.517: remote volume monitor with dbus name org.gtk.vfs.UDisks2VolumeMonitor is not supported
+foto iconos-puntos-archivos
+** Message: 22:39:32.457: Connecting to org.freedesktop.Tracker3.Miner.Files
+foto deg-esencia-liquido
+** Message: 22:39:41.132: Connecting to org.freedesktop.Tracker3.Miner.Files
+nautilus-dbus-Message: 22:39:41.133: Failed to initialize display server connection: Unsupported or missing session type ''
+
+(org.gnome.Nautilus:8367): Gdk-WARNING **: 22:39:41.146: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+
+(process:7470): GVFS-RemoteVolumeMonitorDaemon-WARNING **: 22:39:41.212: monitor says it's not supported
+
+(org.gnome.Nautilus:8367): GVFS-RemoteVolumeMonitor-WARNING **: 22:39:41.213: remote volume monitor with dbus name org.gtk.vfs.UDisks2VolumeMonitor is not supported
+foto esencia-liquido-archivos
+** Message: 22:39:47.150: Connecting to org.freedesktop.Tracker3.Miner.Files
+foto deg-esencia-material
+** Message: 22:39:55.765: Connecting to org.freedesktop.Tracker3.Miner.Files
+nautilus-dbus-Message: 22:39:55.766: Failed to initialize display server connection: Unsupported or missing session type ''
+
+(org.gnome.Nautilus:8438): Gdk-WARNING **: 22:39:55.774: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+
+(process:7470): GVFS-RemoteVolumeMonitorDaemon-WARNING **: 22:39:55.843: monitor says it's not supported
+
+(org.gnome.Nautilus:8438): GVFS-RemoteVolumeMonitor-WARNING **: 22:39:55.843: remote volume monitor with dbus name org.gtk.vfs.UDisks2VolumeMonitor is not supported
+foto esencia-material-archivos
+** Message: 22:40:01.781: Connecting to org.freedesktop.Tracker3.Miner.Files
+foto deg-galaxy
+foto deg-claro
+foto deg-serie
+
+(shelly-ui:8574): Gdk-WARNING **: 22:40:18.668: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+info: Downloaded application icons from https://api.github.com/….
+info: Could not read the icon-cache version file.
+info: Downloaded application icons from https://github.com/….
+foto tienda
+tienda [['com.shellyorg.shelly', 'Shelly', {'x': 0.0, 'y': 48.0, 'width': 1140.0, 'height': 720.0}]]
+error(shelly_cli): Could not run shelly. Failed to execute program org.freedesktop.Flatpak.SystemHelper: Permission denied
+
+Technical details: FlatpakOperationFailed
+Backend: flatpak
+Native code: 23
+Process result: .{ .exited = 1 }
+foto tienda-flatpak
+
+(gnome-text-editor:8729): Gdk-WARNING **: 22:40:59.202: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+
+(gnome-text-editor:8729): libenchant-WARNING **: 22:40:59.287: broker.vala:175: Error loading plugin: libhspell.so.0: no se puede abrir el fichero del objeto compartido: No existe el fichero o el directorio
+
+(gnome-text-editor:8729): libenchant-WARNING **: 22:40:59.287: broker.vala:175: Error loading plugin: libaspell.so.15: no se puede abrir el fichero del objeto compartido: No existe el fichero o el directorio
+
+(gnome-text-editor:8729): libenchant-WARNING **: 22:40:59.287: broker.vala:175: Error loading plugin: libhunspell-1.7.so.0: no se puede abrir el fichero del objeto compartido: No existe el fichero o el directorio
+
+(gnome-text-editor:8729): libenchant-WARNING **: 22:40:59.287: broker.vala:175: Error loading plugin: libvoikko.so.1: no se puede abrir el fichero del objeto compartido: No existe el fichero o el directorio
+
+(gnome-text-editor:8729): libenchant-WARNING **: 22:40:59.287: broker.vala:175: Error loading plugin: libnuspell.so.5: no se puede abrir el fichero del objeto compartido: No existe el fichero o el directorio
+foto ventana
+editor [['org.gnome.TextEditor', {'x': 0.0, 'y': 48.0, 'width': 1024.0, 'height': 720.0}, 15]]
+foto liquido-minimizando0
+foto liquido-minimizando1
+foto liquido-minimizando2
+foto liquido-minimizando3
+foto blur-minimizando0
+foto material-minimizando0
+foto puntos-minimizando0
+foto puntos-minimizando1
+foto puntos-minimizando2
+foto puntos-minimizando3
+foto grabando
+foto grabado
+foto eligiendo-zona
+foto zona-hecha
+-rw-r--r-- 1 prueba prueba  1067 dic 30 22:42 /tmp/casa/Imágenes/Captura 2026-12-30 22-42-00.png
+-rw-r--r-- 1 prueba prueba 32832 dic 30 22:41 /tmp/casa/Vídeos/Grabación 2026-12-30 22-41-52.mp4
+/tmp/casa/Imágenes/Captura 2026-12-30 22-42-00.png: PNG image data, 401 x 301, 8-bit/color RGB, non-interlaced
+
+(asistente:9004): Gdk-WARNING **: 22:42:05.137: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+foto instalador-inicio
+
+(asistente:9029): Gdk-WARNING **: 22:42:10.705: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+foto instalador-disco
+
+(asistente:9055): Gdk-WARNING **: 22:42:16.210: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+foto instalador-cifrado
+
+(asistente:9081): Gdk-WARNING **: 22:42:21.725: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+foto instalador-usuario
+
+(asistente:9108): Gdk-WARNING **: 22:42:27.243: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+foto instalador-resumen
+
+(fondos.py:9143): Gdk-WARNING **: 22:42:34.816: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+foto fondos
+foto fondos-pixel
+foto fondo-pixel
+instalado CompletedProcess(args=['python3', '-c', "import sys; sys.path.insert(0, '/usr/lib/lucea/shell'); import paquetes; print(paquetes.instalar('/tmp/mio.tar.gz'))"], returncode=0, stdout="['Mio']\n", stderr='')
+
+(iconos_app.py:9201): Gdk-WARNING **: 22:42:47.089: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+foto iconos-app
+foto iconos-eleccion
+
+(iconos_app.py:9286): Gdk-WARNING **: 22:42:59.363: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+foto iconos-propios-dock
+foto iconos-paquete-mio
+
+(lucea-arranque-seguro:9386): Gdk-WARNING **: 22:43:10.349: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+foto seguro-placa
+
+(lucea-arranque-seguro:9404): Gdk-WARNING **: 22:43:15.385: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+foto seguro-clave
+
+(lucea-arranque-seguro:9422): Gdk-WARNING **: 22:43:20.418: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+foto seguro-encender
+
+(lucea-arranque-seguro:9430): Gdk-WARNING **: 22:43:25.451: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+foto seguro-activo
+foto puntos-claro
+foto puntos-claro-cajon
+
+(ajustes.py:9506): Gdk-WARNING **: 22:43:42.440: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+/usr/lib/lucea/shell/ajustes.py:57: DeprecationWarning: Adw.PreferencesWindow.add is deprecated
+  self.add(p)
+foto puntos-ajustes
+(uint32 3,)
+foto puntos-aviso
+foto claro-izquierda
+foto ajustes
+(uint32 4,)
+foto aviso
+
+(ajustes.py:9606): Gdk-WARNING **: 22:44:02.585: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+foto verla-ahora0
+foto verla-ahora1
+foto verla-ahora2
+foto verla-ahora3
+Wayfire sigue abierto: True
+Gdk-Message: 22:44:05.321: Lost connection to Wayland compositor.
+Gdk-Message: 22:44:05.321: Lost connection to Wayland compositor.
+A connection to the bus can't be made
+A connection to the bus can't be made
+A connection to the bus can't be made
+A connection to the bus can't be made
+  self.add(p)
+Tarea: FileNotFoundError(2, 'No existe el fichero o el directorio')
+
+(ajustes.py:7790): Gdk-WARNING **: 22:38:14.674: Cannot get portal org.freedesktop.portal.Inhibit version: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Inhibit”
+/usr/lib/lucea/shell/ajustes.py:57: DeprecationWarning: Adw.PreferencesWindow.add is deprecated
+  self.add(p)
+Tarea: FileNotFoundError(2, 'No existe el fichero o el directorio')
+Tarea: FileNotFoundError(2, 'No existe el fichero o el directorio')
+Tarea: FileNotFoundError(2, 'No existe el fichero o el directorio')
+Tarea: FileNotFoundError(2, 'No existe el fichero o el directorio')
+Tarea: FileNotFoundError(2, 'No existe el fichero o el directorio')
+selected region 0,0 1024x768
+Setting codec option: crf=20
+Setting codec option: preset=veryfast
+Setting codec option: tune=zerolatency
+Using video filter: null
+[libx264 @ 0x7fbfec001f40] using SAR=1/1
+[libx264 @ 0x7fbfec001f40] MB rate (3072000000) > level limit (16711680)
+[libx264 @ 0x7fbfec001f40] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2 AVX512
+[libx264 @ 0x7fbfec001f40] profile High, level 6.2, 4:2:0, 8-bit
+[libx264 @ 0x7fbfec001f40] 264 - core 165 r3222 b35605a - H.264/MPEG-4 AVC codec - Copyleft 2003-2025 - http://www.videolan.org/x264.html - options: cabac=1 ref=1 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=2 psy=1 psy_rd=1.00:0.00 mixed_ref=0 me_range=16 chroma_me=1 trellis=0 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=0 threads=4 lookahead_threads=4 sliced_threads=1 slices=4 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=0 weightp=1 keyint=250 keyint_min=25 scenecut=40 intra_refresh=0 rc=crf mbtree=0 crf=20.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Choosing sample format fltp for audio codec aac
+Output #0, mp4, to '/tmp/casa/Vídeos/Grabación 2026-12-30 22-41-52.mp4':
+  Stream #0:0: Video: h264, yuv420p(pc), 1024x768 [SAR 1:1 DAR 4:3], q=2-31
+    Side data:
+      CPB properties: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+  Stream #0:1: Audio: aac (LC), 48000 Hz, stereo, fltp, 128 kb/s
+Using PulseAudio device: @DEFAULT_MONITOR@
+Assertion 'p' failed at ../pulseaudio/src/pulse/simple.c:456, function pa_simple_get_latency(). Aborting.
+wf-recorder ha salido con -6 ['--audio=@DEFAULT_MONITOR@']
+selected region 0,0 1024x768
+Setting codec option: crf=20
+Setting codec option: preset=veryfast
+Setting codec option: tune=zerolatency
+Using video filter: null
+[libx264 @ 0x7efedc001f40] using SAR=1/1
+[libx264 @ 0x7efedc001f40] MB rate (3072000000) > level limit (16711680)
+[libx264 @ 0x7efedc001f40] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX FMA3 BMI2 AVX2 AVX512
+[libx264 @ 0x7efedc001f40] profile High, level 6.2, 4:2:0, 8-bit
+[libx264 @ 0x7efedc001f40] 264 - core 165 r3222 b35605a - H.264/MPEG-4 AVC codec - Copyleft 2003-2025 - http://www.videolan.org/x264.html - options: cabac=1 ref=1 deblock=1:0:0 analyse=0x3:0x113 me=hex subme=2 psy=1 psy_rd=1.00:0.00 mixed_ref=0 me_range=16 chroma_me=1 trellis=0 8x8dct=1 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=0 threads=4 lookahead_threads=4 sliced_threads=1 slices=4 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=0 weightp=1 keyint=250 keyint_min=25 scenecut=40 intra_refresh=0 rc=crf mbtree=0 crf=20.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to '/tmp/casa/Vídeos/Grabación 2026-12-30 22-41-52.mp4':
+  Stream #0:0: Video: h264, yuv420p(pc), 1024x768 [SAR 1:1 DAR 4:3], q=2-31
+    Side data:
+      CPB properties: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+[Source @ 0x7efedc004280] Changing video frame properties on the fly is not supported by all filters.
+[Source @ 0x7efedc004280] filter context - w: 1024 h: 768 fmt: 119 csp: gbr range: unknown alpha: unspecified chroma_loc: unspecified, incoming frame - w: 1024 h: 768 fmt: 119 csp: unknown range: unknown alpha: unspecified chroma_loc: unspecified pts_time: 0
+[libx264 @ 0x7efedc001f40] frame I:1     Avg QP: 3.67  size: 16542
+[libx264 @ 0x7efedc001f40] frame P:127   Avg QP: 8.45  size:   102
+[libx264 @ 0x7efedc001f40] mb I  I16..4: 92.5%  1.5%  6.0%
+[libx264 @ 0x7efedc001f40] mb P  I16..4:  0.0%  0.0%  0.0%  P16..4:  0.1%  0.0%  0.0%  0.0%  0.0%    skip:99.9%
+[libx264 @ 0x7efedc001f40] 8x8 transform intra:1.7% inter:1.5%
+[libx264 @ 0x7efedc001f40] coded y,uvDC,uvAC intra: 7.9% 0.4% 0.2% inter: 0.0% 0.0% 0.0%
+[libx264 @ 0x7efedc001f40] i16 v,h,dc,p: 87%  6%  7%  0%
+[libx264 @ 0x7efedc001f40] i8 v,h,dc,ddl,ddr,vr,hd,vl,hu: 31% 48% 19%  0%  0%  0%  0%  1%  1%
+[libx264 @ 0x7efedc001f40] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 16% 22% 20%  2%  3% 13%  9% 10%  5%
+[libx264 @ 0x7efedc001f40] i8c dc,h,v,p: 96%  4%  0%  0%
+[libx264 @ 0x7efedc001f40] Weighted P-Frames: Y:0.0% UV:0.0%
+[libx264 @ 0x7efedc001f40] kb/s:1845062.50
+Eventos: Wayfire se ha cerrado
+Gdk-Message: 22:44:05.319: Lost connection to Wayland compositor.
+EE 2026-12-30 22:39:02.901 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:05.553 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:06.279 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:39:06.282 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:08.151 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:20.360 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:39:20.365 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:23.018 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:23.741 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:39:23.744 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:25.618 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:37.822 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:39:37.828 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:40.656 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:52.514 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:39:52.516 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:39:55.149 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:40:06.149 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:40:06.155 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:40:08.939 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:40:10.734 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:40:10.737 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:40:13.572 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:40:15.366 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:40:15.370 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:40:18.188 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:41:57.806 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:41:57.807 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:42:00.527 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:42:02.958 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:42:02.990 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:42:08.696 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:43:38.472 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:43:38.477 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:43:40.542 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:43:49.307 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:43:49.308 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:43:54.509 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+EE 2026-12-30 22:44:00.865 - [wayfire/plugins/protocols/xdg-activation.cpp:77] Could not get toplevel view
+EE 2026-12-30 22:44:00.866 - [wayfire/plugins/animate/animate.cpp:373] Unknown animation type: ""
+== Paquetes de la imagen
+Existen todos
