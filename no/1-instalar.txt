@@ -1,0 +1,40 @@
+[2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;042;160t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0002 "UEFI QEMU DVD-ROM QM00011 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x5,0xFFFF,0x0)
+BdsDxe: starting Boot0002 "UEFI QEMU DVD-ROM QM00011 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x5,0xFFFF,0x0)
+ [1m[37m[40m[0m[37m[40m[2J[001;001H[020;058H[1m[30m[47m[0m[30m[47m                   Lucea OS                   [021;058H[1m[37m[40m[0m[37m[40m     Lucea OS - ir directo al escritorio      [022;058H[1m[37m[40m[0m[37m[40m   Lucea OS - modo compatible (Big Picture)   [023;058H[1m[37m[40m[0m[37m[40m        Reboot Into Firmware Interface        [025;001H[1m[37m[40m[0m[37m[40m                                                                          Boot in 5s.                                                                          [024;055H[1m[37m[40m[0m[37m[40m────────────────────────────────────────────────────[025;001H[1m[37m[40m[0m[37m[40m                                                                          Boot in 4s.                                                                          [024;055H[1m[37m[40m[0m[37m[40m────────────────────────────────────────────────────[025;001H[1m[37m[40m[0m[37m[40m                                                                          Boot in 3s.                                                                          [024;055H[1m[37m[40m[0m[37m[40m────────────────────────────────────────────────────[025;001H[1m[37m[40m[0m[37m[40m                                                                          Boot in 2s.                                                                          [024;055H[1m[37m[40m[0m[37m[40m────────────────────────────────────────────────────[025;001H[1m[37m[40m[0m[37m[40m                                                                          Boot in 1s.                                                                          [024;055H[1m[37m[40m[0m[37m[40m────────────────────────────────────────────────────[1m[37m[40m[0m[37m[40m[2J[001;001H{"uefi": true, "tpm": true, "minimo": 40000000000, "discos": [{"disco": "/dev/vda", "modelo": "Disco", "serie": "", "bytes": 85899345920, "tabla": "gpt", "windows": true, "bitlocker": false, "trozos": [{"inicio": 2048, "bytes": 104857600, "nombre": "Arranque", "clase": "otra"}, {"inicio": 206848, "bytes": 16777216, "nombre": "Reservada de Windows", "clase": "windows"}, {"inicio": 239616, "bytes": 6442450944, "nombre": "Windows", "clase": "windows"}, {"inicio": 12822528, "bytes": 78599159808, "nombre": "Libre", "clase": "libre"}, {"inicio": 166336512, "bytes": 735034880, "nombre": "Recuperación de Windows", "clase": "windows"}], "huecos": [{"inicio": 12822528, "sectores": 153513984, "bytes": 78599159808}], "mayor_hueco": 78599159808, "en_uso": false}, {"disco": "/dev/vdb", "modelo": "Disco", "serie": "", "bytes": 41943040, "tabla": "dos", "windows": false, "bitlocker": false, "trozos": [], "huecos": [], "mayor_hueco": 0, "en_uso": true}]}
+{"error": "El espacio libre ha cambiado desde que lo elegiste. Vuelve atrás y elígelo otra vez."}
+1798645472
+{"p": 1, "t": "Preparando el espacio"}
+{"p": 5, "t": "Dando formato"}
+{"p": 11.3, "t": "Copiando el sistema"}
+{"p": 16.6, "t": "Copiando el sistema"}
+{"p": 22.0, "t": "Copiando el sistema"}
+{"p": 25.8, "t": "Copiando el sistema"}
+{"p": 30.3, "t": "Copiando el sistema"}
+{"p": 34.1, "t": "Copiando el sistema"}
+{"p": 39.4, "t": "Copiando el sistema"}
+{"p": 46.3, "t": "Copiando el sistema"}
+{"p": 50.1, "t": "Copiando el sistema"}
+{"p": 56.2, "t": "Copiando el sistema"}
+{"p": 60.7, "t": "Copiando el sistema"}
+{"p": 64.5, "t": "Copiando el sistema"}
+{"p": 68.3, "t": "Copiando el sistema"}
+{"p": 73.6, "t": "Copiando el sistema"}
+{"p": 79.0, "t": "Copiando el sistema"}
+{"p": 82.0, "t": "Copiando el sistema"}
+{"p": 83, "t": "Configurando tu usuario"}
+{"p": 87, "t": "Preparando las actualizaciones"}
+{"p": 91, "t": "Preparando el arranque"}
+{"p": 97, "t": "Guardando"}
+{"p": 100, "t": "Listo"}
+LUCEA-INSTALADO 0
+1798645569
+BootCurrent: 0002
+Timeout: 0 seconds
+BootOrder: 0005,0004,0002,0003,0000,0001
+Boot0000* BootManagerMenuApp	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(eec25bdc-67f2-4d95-b1d5-f81b2039d11d)
+Boot0001* EFI Firmware Setup	FvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)
+Boot0002* UEFI QEMU DVD-ROM QM00011 	PciRoot(0x0)/Pci(0x1f,0x2)/Sata(5,65535,0){auto_created_boot_option}
+Boot0003* UEFI Misc Device	PciRoot(0x0)/Pci(0x2,0x0){auto_created_boot_option}
+Boot0004* Windows Boot Manager	HD(1,GPT,a848e28a-470b-4e2a-87ac-74d986ac6318,0x800,0x32000)/\EFI\Microsoft\Boot\bootmgfw.efi
+Boot0005* Lucea OS	HD(5,GPT,95edc8da-1bd6-48ab-8b48-bb227c2c537b,0xc3a800,0x400000)/\EFI\systemd\systemd-bootx64.efi
+LUCEA-FIN-p
