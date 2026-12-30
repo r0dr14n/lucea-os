@@ -14,7 +14,7 @@ import nucleo  # noqa: E402
 import paquetes  # noqa: E402
 
 DESCRIPCION = {"liquido": "Cristal con brillo y color", "blur": "Bandejas claras y suaves", "material": "Formas planas de color",
-               "puntos": "Blanco y negro, con un detalle rojo", "esencia": "Casi sin color: un poco de cada uno", "sistema": "Los de serie de GNOME"}
+               "puntos": "Blanco y negro, con un detalle rojo", "esencia": "Casi sin color: un poco de cada uno", "sistema": "El aspecto clásico"}
 MUESTRA = (("org.gnome.Nautilus", "system-file-manager"), ("org.gnome.Console", "utilities-terminal"), ("web-browser", "firefox"),
            ("input-gaming", "applications-games"), ("org.gnome.Settings", "preferences-system"), ("folder",), ("audio-x-generic",))
 

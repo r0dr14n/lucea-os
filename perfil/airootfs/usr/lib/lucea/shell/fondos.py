@@ -102,8 +102,11 @@ class Fondos(Ventana):
 
     def tarjeta(self, ruta, puesta, mia):
         foto = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, can_shrink=True)
-        marco = Gtk.AspectFrame(ratio=16 / 9, obey_child=False, child=foto)
-        marco.set_size_request(200, 112)
+        # Va encima de una caja de tamaño fijo: si no, cada imagen pediría su propio ancho y no cabrían en columnas
+        base = Gtk.Box(hexpand=True)
+        base.set_size_request(250, 178)
+        marco = Gtk.Overlay(child=base, overflow=Gtk.Overflow.HIDDEN)
+        marco.add_overlay(foto)
         miniatura(foto, ruta)
         if not mia:
             return ficha(marco, nombre(ruta), lambda: self.poner(ruta), puesta)
