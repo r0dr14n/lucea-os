@@ -1,7 +1,7 @@
 """Iconos de las aplicaciones con la forma del estilo activo, como hace Vidra Launcher.
 
-Los programas del sistema tienen su dibujo en los paquetes Lucea-Liquido, Lucea-Blur, Lucea-Material y Lucea-Puntos. A los demás no se
-les cambia el dibujo: se ajusta de tamaño y se pone en la bandeja del estilo. Se hace una vez y se guarda.
+Los programas del sistema tienen su dibujo en los paquetes Lucea-Liquido, Lucea-Blur, Lucea-Material, Lucea-Puntos y Lucea-Esencia. A los
+demás no se les cambia el dibujo: se ajusta de tamaño y se pone en la bandeja del estilo. Se hace una vez y se guarda.
 """
 import hashlib
 import io
@@ -49,8 +49,8 @@ def mirar(img):
 
 
 def vestir(img, tema, material=False, gris=False):
-    """Pone el icono en la bandeja del tema. No cambia su dibujo; con gris, le quita el color."""
-    from PIL import Image, ImageChops
+    """Pone el icono en la bandeja del tema. No cambia su dibujo; con gris, le quita el color, y en Esencia se lo baja."""
+    from PIL import Image, ImageChops, ImageEnhance
     if gris:
         alfa = img.getchannel("A")
         img = img.convert("L").convert("RGBA")
@@ -58,6 +58,8 @@ def vestir(img, tema, material=False, gris=False):
     m = mirar(img)
     if not m:
         return None
+    if tema.endswith("Esencia") and not gris:
+        img = ImageEnhance.Color(img).enhance(.55)
     x0, y0, lado = BANDEJA
     cx, cy = x0 + lado / 2, y0 + lado / 2
     a, b, c, d = m["caja"]

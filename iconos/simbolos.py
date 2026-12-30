@@ -5,6 +5,7 @@ Cada dibujo se escribe una vez y cada estilo lo resuelve a su manera:
   Blur      línea con una capa esmerilada dentro.
   Material  figura llena, con los detalles calados.
   Puntos    línea muy fina de cortes rectos, y lo apagado, a puntos.
+  Esencia   como Blur, con la línea más fina.
 Se guardan como figuras rellenas, porque GTK recolorea el relleno y no todas sus versiones entienden los trazos.
 """
 import math
@@ -13,7 +14,7 @@ from shapely import affinity
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
-GRUESO = {"liquido": 1.45, "blur": 1.6, "material": 1.75, "puntos": 1.15}
+GRUESO = {"liquido": 1.45, "blur": 1.6, "material": 1.75, "puntos": 1.15, "esencia": 1.4}
 
 
 def arco(x, y, r, desde, hasta, ry=None):
@@ -72,7 +73,7 @@ class T:
             self.solido.append(g)
         else:
             self.solido.append(g.difference(g.buffer(-self.w)))
-            if self.est == "blur":
+            if self.est in ("blur", "esencia"):
                 self.suave.append(g)
         return self
 
