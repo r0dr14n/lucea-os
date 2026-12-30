@@ -266,7 +266,7 @@ if not mal:
         m.consola("q", "clave1234")
         prueba("Comprobaciones dentro", m.esperar("VIDRA-FIN-q", 240))
         t = m.leer()
-        prueba("Usuario y equipo", "uid=1000(adrian)" in t and "no such user" in t and "pcprueba" in t and "windows=si" in t, t[-800:])
+        prueba("Usuario y equipo", "uid=1000(adrian)" in t and ("no such user" in t or "no existe ese usuario" in t) and "pcprueba" in t and "windows=si" in t, t[-800:])
         prueba("sudo pide contraseña", "NOPASSWD" not in t)
         prueba("No queda nada del USB", t.split("=== SOBRAS")[-1].split("=== PAQUETES")[0].count("No such file") + t.split("=== SOBRAS")[-1].split("=== PAQUETES")[0].count("No existe") >= 3)
         prueba("Aplicaciones de Flathub", "com.heroicgameslauncher.hgl" in t)
