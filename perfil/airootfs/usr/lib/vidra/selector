@@ -390,6 +390,8 @@ def elegir(conf):
                         fb.pintar(pantalla.fondo)
                         print(f"Pantalla: {fb.id} {fb.w}x{fb.h} {fb.bpp} bits", flush=True)
                         anterior = 0
+                        # El monitor tarda en encenderse con cada cambio: se vuelve a contar desde aquí
+                        fin = time.monotonic() + total + (1.5 if revision - inicio < 30 else 0)
                     except Exception as e:  # pylint: disable=broad-except
                         print("Pantalla no lista:", e, flush=True)
                         fb = None
@@ -410,7 +412,7 @@ def elegir(conf):
             if fb and ahora - anterior > .1:
                 anterior = ahora
                 try:
-                    fb.pintar(*pantalla.reloj(queda, total))
+                    fb.pintar(*pantalla.reloj(min(queda, total), total))
                 except OSError:
                     fb.cerrar()
                     fb = None
