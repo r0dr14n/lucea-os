@@ -21,17 +21,11 @@ rm -rf "$PERFIL"; cp -a "$AQUI/perfil" "$PERFIL"
 printf '\n[vidra-local]\nSigLevel = Optional TrustAll\nServer = file://%s\n' "$REPO" >> "$PERFIL/pacman.conf"
 
 echo "== Compruebo que existen todos los paquetes"
-conf=$(mktemp); cp "$PERFIL/pacman.conf" "$conf"
-bd=$(mktemp -d)
-pacman --config "$conf" --dbpath "$bd" -Sy >/dev/null
-faltan=0
-while read -r p; do
-  if ! pacman --config "$conf" --dbpath "$bd" -Sp --print-format '%n' "$p" >/dev/null 2>&1; then
-    echo "NO EXISTE: $p"; faltan=1
-  fi
-done < <(sed 's/#.*//' "$AQUI/perfil/packages.x86_64" | awk 'NF {print $1}')
-rm -rf "$bd" "$conf"
-[ "$faltan" = 0 ] || exit 1
+bash "$AQUI/pruebas/paquetes.sh" "$PERFIL/pacman.conf"
+
+echo "== Descargo las aplicaciones de Flathub"
+mkdir -p "$PERFIL/airootfs/var/lib/vidra"
+"$AQUI/tienda/flathub.sh" "$PERFIL/airootfs/var/lib/vidra/flatpak.tar" "$(pacman -Sp --print-format '%v' nvidia-utils | tail -1)"
 
 echo "== Compilo el complemento de Wayfire"
 pacman -S --noconfirm --needed base-devel wayfire glm yyjson

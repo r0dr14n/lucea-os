@@ -1,10 +1,11 @@
 #!/usr/bin/python3
 """Vidra Shell: fondo, barra, dock, menú de aplicaciones, ajustes rápidos y notificaciones.
 
-Uso: vidra-shell [menu|rapidos|captura|subir|bajar|silencio|probar]
+Uso: vidra-shell [menu|rapidos|captura|zona|grabar|subir|bajar|silencio|probar]
 """
 import os
 import re
+import signal
 import subprocess
 import sys
 import threading
@@ -203,6 +204,9 @@ class Barra(Ventana):
         c.add_css_class("barra")
         self.b_menu = boton("view-app-grid-symbolic", "Vidra", app.menu.alternar, "Aplicaciones", ("marca",))
         self.b_estado = estado
+        # Solo se ve mientras se graba la pantalla
+        self.b_grabar = boton("media-record-symbolic", "0:00", lambda: app.accion("grabar"), "Parar la grabación", ("grabando",), 16)
+        self.b_grabar.set_visible(False)
         # En el estilo Puntos, el nombre y la hora van hechos de luces
         self.marca_luces, self.hora_luces = Matriz("Vidra"), Matriz("0:00")
         self.marca_luces.set_margin_start(3)
@@ -212,9 +216,10 @@ class Barra(Ventana):
         c.set_center_widget(Vivo(boton_reloj := Gtk.Button(child=caja(False, 14, self.reloj, self.hora_luces)), 13))
         boton_reloj.set_tooltip_text("Todas las ventanas")
         boton_reloj.connect("clicked", lambda *_: app.orden("scale/toggle"))
-        c.set_end_widget(Vivo(estado, 13))
+        self.v_grabar = Vivo(self.b_grabar, 13)
+        c.set_end_widget(caja(False, 4, self.v_grabar, Vivo(estado, 13)))
         # Que ninguno se estire: los iconos de estado se quedan pegados a su esquina
-        for w in (c.get_start_widget(), c.get_start_widget().get_first_child(), c.get_center_widget(), c.get_end_widget()):
+        for w in (c.get_start_widget(), c.get_start_widget().get_first_child(), c.get_center_widget(), c.get_end_widget(), c.get_end_widget().get_last_child()):
             w.set_hexpand(False)
         self.set_child(c)
         self.hora()
@@ -226,6 +231,12 @@ class Barra(Ventana):
         t = time.localtime()
         fecha, hora = f"{DIAS[t.tm_wday]} {t.tm_mday} {MESES[t.tm_mon - 1]}", f"{t.tm_hour}:{t.tm_min:02d}"
         self.hora_luces.set_text(hora)
+        g = self.app.grabacion
+        self.b_grabar.set_visible(bool(g))
+        self.v_grabar.set_visible(bool(g))
+        if g:
+            s = int(time.monotonic() - g[2])
+            self.b_grabar.get_child().get_last_child().set_text(f"{s // 60}:{s % 60:02d}")
         texto = fecha if self.hora_luces.get_visible() else f"{fecha}   {hora}"
         if texto != self.reloj.get_text():
             self.reloj.set_text(texto)
@@ -804,9 +815,14 @@ class Rapidos(Emergente):
             lambda c: c["comun"].update(claro=not c["comun"]["claro"])), clases=("ficha",))
         self.temp = boton("power-profile-performance-symbolic", "Temperaturas", lambda: app.cambiar(
             lambda c: c["comun"].update(temperaturas=not c["comun"]["temperaturas"])), clases=("ficha",))
+        # Se espera a que el panel se recoja, para que no salga en la foto
+        def al_cerrar(que):
+            return lambda: (self.cerrar(), GLib.timeout_add(650, lambda: app.accion(que) and False))
+        captura = boton("applets-screenshooter-symbolic", "Captura", al_cerrar("zona"), "Arrastra para elegir una zona o pulsa una ventana", ("ficha",))
+        self.grabar = boton("media-record-symbolic", "Grabar", al_cerrar("grabar"), "Graba la pantalla con el sonido del PC", ("ficha",))
         self.redes = caja(True, 2)
         rejilla = Gtk.Grid(column_spacing=6, row_spacing=6, column_homogeneous=True)
-        for i, b in enumerate((self.wifi, self.bt, self.claro, self.temp)):
+        for i, b in enumerate((self.wifi, self.bt, self.claro, self.temp, captura, self.grabar)):
             rejilla.attach(Vivo(b), i % 2, i // 2, 1, 1)
 
         def hacer(*orden):
@@ -842,6 +858,9 @@ class Rapidos(Emergente):
             (b.add_css_class if si else b.remove_css_class)("activo")
 
     def al_abrir(self):
+        g = bool(self.app.grabacion)
+        (self.grabar.add_css_class if g else self.grabar.remove_css_class)("activo")
+        self.grabar.get_child().get_last_child().set_text("Parar" if g else "Grabar")
         for n, v in enumerate(self.piezas):
             v.entrar(30 + n * 14)
         self.leer_estado()
@@ -1040,6 +1059,7 @@ class Shell(Gtk.Application):
         self.iconos = Iconos()
         self.listo = False
         self.vistas, self.minimizadas = set(), set()
+        self.grabacion = None   # (proceso, archivo, comienzo)
         self.wf = None
         self.cerrojo = threading.Lock()
 
@@ -1099,16 +1119,82 @@ class Shell(Gtk.Application):
             en_hilo(tarea, lambda v: v and setattr(self, "aviso_vol", self.avisos.poner(
                 "Volumen", "Silenciado" if v[1] else f"{v[0]} %", icono_volumen(v), ms=1500,
                 sustituye=getattr(self, "aviso_vol", 0))))
-        elif que == "captura":
+        elif que in ("captura", "zona"):
             fotos = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES) or os.path.expanduser("~")
             ruta = os.path.join(fotos, time.strftime("Captura %Y-%m-%d %H-%M-%S.png"))
-            en_hilo(lambda: salida("grim", ruta), lambda r: self.avisos.poner(
-                "Captura guardada" if r is not None else "No se pudo hacer la captura", os.path.basename(ruta),
-                ruta if r is not None else ""))
+            zona = que == "zona"
+            en_hilo(lambda: self.capturar(ruta, zona), lambda r: r is False or self.avisos.poner(
+                "Captura guardada y copiada" if r else "No se pudo hacer la captura", os.path.basename(ruta), ruta if r else ""))
+        elif que == "grabar":
+            self.parar_grabacion() if self.grabacion else self.empezar_grabacion()
         elif que == "salir":
             subprocess.Popen(["loginctl", "terminate-session", os.environ.get("XDG_SESSION_ID", "")])
         elif que == "probar":
             lanzar("vidra-ajustes", "--prueba")
+
+    # --- capturas y grabación
+    def capturar(self, ruta, zona):
+        """Devuelve True si la ha hecho, None si ha fallado y False si se ha cancelado."""
+        extra = []
+        if zona:
+            # slurp deja arrastrar una zona, o pulsar una de las ventanas que se le pasan
+            cajas = "\n".join("{x},{y} {width}x{height}".format(**v["geometry"]) for v in self.ventanas if not v.get("minimized"))
+            p = nucleo.paleta(self.conf)
+            color = nucleo.a_hex(p.get("marca", p["acento"]))
+            r = subprocess.run(["slurp", "-b", "#00000066", "-c", color + "ff", "-B", "#00000033", "-w", "2"],
+                               input=cajas, capture_output=True, text=True, check=False)
+            if r.returncode:
+                print("slurp:", r.stderr.strip(), flush=True)
+                return False
+            extra = ["-g", r.stdout.strip()]
+        if salida("grim", *extra, ruta) is None:
+            return None
+        try:
+            with open(ruta, "rb") as f:
+                subprocess.run(["wl-copy", "-t", "image/png"], stdin=f, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                               timeout=10, check=False)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            print("Copiar la captura:", e, flush=True)
+        return True
+
+    def empezar_grabacion(self):
+        videos = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_VIDEOS) or os.path.expanduser("~")
+        ruta = os.path.join(videos, time.strftime("Grabación %Y-%m-%d %H-%M-%S.mp4"))
+        pantalla = Gdk.Display.get_default().get_monitors().get_item(0).get_connector()
+        base = ["wf-recorder", "-y", "-f", ruta, "-c", "libx264", "-x", "yuv420p", "-p", "preset=veryfast", "-p", "crf=20",
+                *(["-o", pantalla] if pantalla else [])]
+
+        def tarea():
+            # Primero con el sonido del PC. Si no hay sonido, sin él
+            for sonido in (["--audio=@DEFAULT_MONITOR@"], []):
+                p = subprocess.Popen(base + sonido, stdin=subprocess.DEVNULL, start_new_session=True)
+                time.sleep(1.2)
+                if p.poll() is None:
+                    return p
+                print("wf-recorder ha salido con", p.returncode, sonido, flush=True)
+            return None
+
+        def listo(p):
+            if p:
+                self.grabacion = (p, ruta, time.monotonic() - 1)
+                self.barra.hora()
+            else:
+                self.avisos.poner("No se pudo grabar la pantalla", "", "dialog-error-symbolic")
+        en_hilo(tarea, listo)
+
+    def parar_grabacion(self):
+        (p, ruta, _), self.grabacion = self.grabacion, None
+        self.barra.hora()
+
+        def tarea():
+            p.send_signal(signal.SIGINT)    # así cierra bien el vídeo
+            try:
+                p.wait(20)
+            except subprocess.TimeoutExpired:
+                p.kill()
+            return os.path.exists(ruta) and os.path.getsize(ruta) > 1000
+        en_hilo(tarea, lambda ok: self.avisos.poner(
+            "Grabación guardada en Vídeos" if ok else "La grabación ha fallado", os.path.basename(ruta), "folder-videos-symbolic"))
 
     # --- configuración
     def recargar(self):

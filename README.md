@@ -1,4 +1,4 @@
-# Vidra OS 0.2.5 (imagen de prueba)
+# Vidra OS 0.2.6 (imagen de prueba)
 
 Sistema basado en Arch Linux para usar el PC como consola, con mando, o como ordenador normal con Vidra Shell, un escritorio propio sobre Wayfire.
 Esta versión arranca desde un USB y **no se instala ni toca los discos**. Sirve para saber si el Modo juego funciona en tu PC.
@@ -40,6 +40,10 @@ El cajón, los ajustes rápidos y los avisos salen del botón que los abre y vue
 En **Líquido**, el cristal lleva un degradado con nivel (de «Sin» a «Máximo»), dirección y colores a elegir en **Ajustes de Vidra > Estética > Degradado**.
 
 **Puntos** es blanco y negro con matriz de puntos y un solo color para señalar. Es un diseño propio, sin relación con ninguna marca.
+
+**Aplicaciones de serie:** Firefox, Showtime (vídeo), Decibels (sonido), Papers (PDF), Calculadora, Discos, LibreOffice, GIMP, Kdenlive, OBS Studio, LocalSend, Steam, Heroic, ProtonPlus, Prism Launcher y RetroArch. Discord y Spotify se instalan solas la primera vez que se abren, porque no se pueden repartir dentro de otra imagen. Las que vienen de Flathub están en `tienda/flathub.txt`.
+
+**Capturas:** `Impr Pant` guarda la pantalla, `Mayús + Impr Pant` una zona o una ventana, y `Super + R` empieza y para una grabación con el sonido del PC. También están en los ajustes rápidos.
 
 **Iconos:** hay cuatro paquetes, Vidra Líquido, Vidra Blur, Vidra Material y Vidra Puntos, y cada estilo empieza con el suyo. Se cambian en **Ajustes de Vidra > Estética > Iconos**. Los de otras aplicaciones se ponen en la misma forma sin tocar su dibujo. Se dibujan en `iconos/`; para volver a crearlos: `python3 iconos/generar.py perfil/airootfs/usr/share/icons` (necesita python-shapely, python-pillow y librsvg).
 

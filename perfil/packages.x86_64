@@ -86,7 +86,37 @@ ttf-liberation
 flatpak
 shelly-bin
 shelly-flatpak-backend-bin
+# Aplicaciones de serie
+showtime
+decibels
+gst-libav
+gst-plugins-good
+gst-plugins-bad
+gst-plugins-ugly
+papers
+gnome-calculator
+gnome-disk-utility
+libreoffice-fresh
+libreoffice-fresh-es
+hunspell-es_es
+gimp
+kdenlive
+obs-studio
+# Capturas y grabación de pantalla
+slurp
+wf-recorder
+wl-clipboard
 # Juegos
+prismlauncher
+retroarch
+retroarch-assets-ozone
+libretro-core-info
+libretro-nestopia
+libretro-snes9x
+libretro-mgba
+libretro-genesis-plus-gx
+libretro-beetle-psx-hw
+libretro-mupen64plus-next
 steam
 gamescope
 gamemode
