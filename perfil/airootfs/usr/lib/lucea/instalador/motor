@@ -32,7 +32,7 @@ SFS = "/run/archiso/bootmnt/arch/x86_64/airootfs.sfs"
 MONTE = "/mnt/lucea-destino"
 OPC = "noatime,compress=zstd:1"
 SUBVOLUMENES = {"@": "/", "@home": "/home", "@log": "/var/log", "@cache": "/var/cache", "@flatpak": "/var/lib/flatpak"}
-REPO = "https://github.com/r0dr14n/vidra-os/releases/download/paquetes"
+REPO = "https://github.com/r0dr14n/lucea-os/releases/download/paquetes"
 
 
 class Fallo(Exception):

@@ -29,7 +29,7 @@ pkgver=$VERSION
 pkgrel=$(date -u +%Y%m%d%H%M)
 pkgdesc="Escritorio, iconos, efectos y herramientas de Lucea OS"
 arch=(x86_64)
-url="https://github.com/r0dr14n/vidra-os"
+url="https://github.com/r0dr14n/lucea-os"
 license=(custom)
 # El complemento solo vale para la versión de Wayfire con la que se compila
 depends=("wayfire=$(pacman -Q wayfire | cut -d' ' -f2)" gtk4-layer-shell librsvg libadwaita python-gobject python-cairo python-evdev python-pillow

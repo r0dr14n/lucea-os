@@ -87,7 +87,7 @@ El instalador solo crea dos particiones dentro del hueco: su propio arranque (2 
 
 **Copias del sistema:** antes de actualizar piezas importantes se guarda una copia, y se conservan tres. Si algo va mal, se elige en el menú de arranque y Lucea ofrece dejarla fija. Los archivos personales no cambian.
 
-**Actualizaciones:** lo de Arch viene de Arch; lo propio, del repositorio [paquetes](https://github.com/r0dr14n/vidra-os/releases/tag/paquetes), que se rehace solo cuando cambia algo.
+**Actualizaciones:** lo de Arch viene de Arch; lo propio, del repositorio [paquetes](https://github.com/r0dr14n/lucea-os/releases/tag/paquetes), que se rehace solo cuando cambia algo.
 
 ## Límites de esta versión
 
