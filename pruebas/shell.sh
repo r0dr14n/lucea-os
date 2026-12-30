@@ -6,7 +6,7 @@ AQUI="$(cd "$(dirname "$0")/.." && pwd)"; SAL="$1"; mkdir -p "$SAL"
 sed -i "/^NoExtract/d" /etc/pacman.conf
 pacman -Syu --noconfirm --needed base-devel wayfire glm yyjson gtk4-layer-shell libadwaita python-gobject python-cairo python-pillow \
   grim adwaita-fonts adwaita-icon-theme gnome-text-editor gnome-console gsettings-desktop-schemas dbus mesa networkmanager \
-  librsvg nautilus xorg-xwayland wireplumber seatd >/tmp/pacman.log 2>&1 || { tail -20 /tmp/pacman.log; exit 1; }
+  slurp wf-recorder wl-clipboard librsvg nautilus xorg-xwayland wireplumber seatd >/tmp/pacman.log 2>&1 || { tail -20 /tmp/pacman.log; exit 1; }
 "$AQUI/complemento/compilar.sh" / || exit 1
 "$AQUI/tienda/empaquetar.sh" /tmp/tienda || exit 1
 pacman -U --noconfirm /tmp/tienda/shelly-*.pkg.tar.*  2>&1 | tail -4
@@ -41,6 +41,12 @@ echo "Pantalla virtual: ${WLR_DRM_DEVICES:?falta vkms}"
 SEATD_VTBOUND=0 seatd -u prueba >/tmp/seatd.log 2>&1 &
 export LIBSEAT_BACKEND=seatd SEATD_VTBOUND=0
 export SAL
-setpriv --reuid prueba --regid prueba --clear-groups timeout -k 5 560 dbus-run-session -- python3 -u "$AQUI/pruebas/shell_pasos.py"
+setpriv --reuid prueba --regid prueba --clear-groups timeout -k 5 600 dbus-run-session -- python3 -u "$AQUI/pruebas/shell_pasos.py"
 cp "$HOME/.local/state/vidra/shell.log" /tmp/wayfire.log "$SAL/" 2>/dev/null
 tail -60 "$SAL/shell.log"; grep -aE '^(EE|WW)|vidra' "$SAL/wayfire.log" | tail -40
+
+# Al final, para no retrasar las capturas: que existan todos los paquetes de la imagen
+echo "== Paquetes de la imagen"
+grep -vE '^shelly' "$AQUI/perfil/packages.x86_64" > /tmp/lista
+sed 's#\$AQUI/perfil/packages.x86_64#/tmp/lista#' "$AQUI/pruebas/paquetes.sh" > /tmp/paquetes.sh
+bash /tmp/paquetes.sh "$AQUI/perfil/pacman.conf" && echo "Existen todos"

@@ -43,7 +43,7 @@ try:
     inicio = time.time()
     pulsada = False
     cola = []
-    for n in range(48):  # 4 minutos, una captura cada 5 s
+    for n in range(66 if con_tecla else 48):  # de 4 a 5 minutos y medio, una captura cada 5 s
         time.sleep(5)
         t = int(time.time() - inicio)
         print(t, qmp("screendump", filename=f"{salida}/{t:03d}.png", format="png"), flush=True)
@@ -59,7 +59,8 @@ try:
                 qmp("send-key", keys=[{"type": "qcode", "data": "ret"}])
                 pulsada = True
                 # Ya en el escritorio: abre el cajón, busca la tienda y la abre
-                cola = [(t + 55, ["meta_l"]), (t + 65, list("tienda")), (t + 75, ["ret"])]
+                cola = [(t + 55, ["meta_l"]), (t + 65, list("tienda")), (t + 75, ["ret"]),
+                        (t + 115, ["meta_l"]), (t + 122, ["pgdn"]), (t + 132, list("heroic")), (t + 140, ["ret"])]
                 print("Selector visto: Enter", flush=True)
 finally:
     vm.kill()

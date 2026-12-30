@@ -1,0 +1,13 @@
+#!/bin/bash
+# Las aplicaciones de Flathub necesitan la misma versión del controlador de NVIDIA que el sistema.
+# Si falta (tras actualizar, por ejemplo), la descarga.
+set -u
+[ -r /sys/module/nvidia/version ] || exit 0
+V=$(tr . - </sys/module/nvidia/version)
+for e in GL GL32; do
+  R="org.freedesktop.Platform.$e.nvidia-$V"
+  flatpak info --system "$R" >/dev/null 2>&1 && continue
+  nm-online -q -t 120 || exit 0
+  flatpak install --system --noninteractive -y flathub "runtime/$R/x86_64/1.4" || echo "Flathub aún no tiene $R"
+done
+exit 0

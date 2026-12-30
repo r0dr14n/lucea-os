@@ -399,6 +399,8 @@ window.vidra {{ background: transparent; color: {t}; font-family: "Adwaita Sans"
 .panel.grande {{ padding: 18px; background: transparent; }}
 .panel.aviso {{ background: transparent; }}
 .panel button.marca {{ font-weight: 700; }}
+.panel button.grabando image {{ color: #ff4b3e; }}
+.panel button.grabando {{ font-weight: 700; font-feature-settings: "tnum"; }}
 .panel button.app {{ padding: 8px 4px; font-weight: 500; }}
 .panel button.grupo {{ padding: 6px 14px; border-radius: 17px; }}
 .panel button.pag {{ min-width: 8px; min-height: 8px; padding: 0; border-radius: 4px; background-color: {rgba(p['texto'], .35)};
@@ -578,6 +580,8 @@ def wayfire_ini(conf):
             "binding_ajustes": "<super> KEY_COMMA", "command_ajustes": "vidra-ajustes",
             "binding_juego": "<super> KEY_G", "command_juego": "vidra-modo juego",
             "binding_captura": "KEY_SYSRQ", "command_captura": "vidra-shell captura",
+            "binding_zona": "<shift> KEY_SYSRQ", "command_zona": "vidra-shell zona",
+            "binding_grabar": "<super> KEY_R", "command_grabar": "vidra-shell grabar",
             "repeatable_binding_subir": "KEY_VOLUMEUP", "command_subir": "vidra-shell subir",
             "repeatable_binding_bajar": "KEY_VOLUMEDOWN", "command_bajar": "vidra-shell bajar",
             "binding_silencio": "KEY_MUTE", "command_silencio": "vidra-shell silencio",
