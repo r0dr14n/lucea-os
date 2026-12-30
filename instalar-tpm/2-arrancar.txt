@@ -1,0 +1,253 @@
+[2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;042;160t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0005 "Lucea OS" from HD(5,GPT,D281F11D-8CE7-4288-88FA-9AB36865DC00,0xC3A800,0x400000)/\EFI\systemd\systemd-bootx64.efi
+BdsDxe: starting Boot0005 "Lucea OS" from HD(5,GPT,D281F11D-8CE7-4288-88FA-9AB36865DC00,0xC3A800,0x400000)/\EFI\systemd\systemd-bootx64.efi
+ [1m[37m[40m[0m[37m[40m[2J[001;001H[020;062H[1m[30m[47m[0m[30m[47m              Lucea OS               [021;062H[1m[37m[40m[0m[37m[40m   Lucea OS, directo al escritorio   [022;062H[1m[37m[40m[0m[37m[40m   Reboot Into Firmware Interface    [024;001H[1m[37m[40m[0m[37m[40m                                                                          Boot in 2s.                                                                          [023;059H[1m[37m[40m[0m[37m[40m───────────────────────────────────────────[024;001H[1m[37m[40m[0m[37m[40m                                                                          Boot in 1s.                                                                          [023;059H[1m[37m[40m[0m[37m[40m───────────────────────────────────────────[1m[37m[40m[0m[37m[40m[2J[001;001H=== DISCOS
+/dev/mapper/lucea[/@]        /@        /
+/dev/mapper/lucea[/@home]    /@home    ├─/home
+/dev/mapper/lucea[/@cache]   /@cache   ├─/var/cache
+/dev/vdb                     /         ├─/mnt
+/dev/mapper/lucea[/@flatpak] /@flatpak ├─/var/lib/flatpak
+/dev/mapper/lucea[/@log]     /@log     ├─/var/log
+/dev/vda5                    /         └─/boot
+NAME       SIZE FSTYPE      LABEL         MOUNTPOINT
+sr0       1024M                           
+zram0      3,8G swap        zram0         [SWAP]
+vda         80G                           
+├─vda1     100M vfat        SYSTEM        
+├─vda2      16M                           
+├─vda3       6G ntfs        Windows       
+├─vda4     701M ntfs        WinRE         
+├─vda5       2G vfat        LUCEA_BOOT    /boot
+└─vda6    71,2G crypto_LUKS LUCEA_CIFRADO 
+  └─lucea 71,2G btrfs       Lucea         /var/lib/flatpak
+vdb         40M vfat                      /mnt
+=== FALLOS
+=== USUARIO
+uid=1000(adrian) gid=1000(adrian) grupos=1000(adrian),998(wheel)
+id: «lucea»: no existe ese usuario
+/mnt/q: línea 4: hostname: orden no encontrada
+User adrian may run the following commands on pcprueba:
+    (ALL : ALL) ALL
+espera=10
+predeterminado=juego
+usuario=adrian
+pedir_clave=no
+windows=si
+ 
+Warning: The system is configured to read the RTC time in the local time zone.
+         This mode cannot be fully supported. It will create various problems
+         with time zone changes and daylight saving time adjustments. The RTC
+         time is never updated, it relies on external facilities to maintain it.
+         If at all possible, use RTC in UTC by calling
+         'timedatectl set-local-rtc 0'.
+               Local time: jue 2026-12-31 00:16:26 CET
+                Time zone: Europe/Madrid (CET, +0100)
+          RTC in local TZ: yes
+=== SOBRAS
+ls: no se puede acceder a '/usr/lib/lucea/instalador': No existe el fichero o el directorio
+ls: no se puede acceder a '/etc/polkit-1/rules.d/60-lucea-prueba.rules': No existe el fichero o el directorio
+ls: no se puede acceder a '/etc/mkinitcpio.conf.d/archiso.conf': No existe el fichero o el directorio
+/home:
+adrian
+[1;33madvertencia: [0mdatabase file for 'lucea' does not exist (use '-Sy' to download)
+[?25l[1;33madvertencia: [0mdatabase file for 'core' does not exist (use '-Sy' to download)
+[1;33madvertencia: [0mdatabase file for 'extra' does not exist (use '-Sy' to download)
+[1;33madvertencia: [0mdatabase file for 'multilib' does not exist (use '-Sy' to download)
+[1;31merror: [0mel paquete «mkinitcpio-archiso» no se ha encontrado
+[?25h=== PAQUETES
+advertencia: database file for 'lucea' does not exist (use '-Sy' to download)
+advertencia: database file for 'core' does not exist (use '-Sy' to download)
+advertencia: database file for 'extra' does not exist (use '-Sy' to download)
+advertencia: database file for 'multilib' does not exist (use '-Sy' to download)
+/boot:
+total 55900
+drwx------ 4 root root     4096 ene  1  1970 .
+dr-xr-xr-x 1 root root      136 dic 30 23:41 ..
+-rwx------ 1 root root   307200 dic 30 23:14 amd-ucode.img
+drwx------ 5 root root     4096 dic 30 23:14 EFI
+-rwx------ 1 root root 22642954 dic 30 23:14 initramfs-linux.img
+-rwx------ 1 root root 16774144 dic 30 23:14 intel-ucode.img
+drwx------ 4 root root     4096 dic 30 23:41 loader
+-rwx------ 1 root root 17496632 dic 30 23:14 vmlinuz-linux
+
+/boot/loader/entries:
+total 16
+drwx------ 2 root root 4096 dic 30 23:14 .
+drwx------ 4 root root 4096 dic 30 23:41 ..
+-rwx------ 1 root root  297 dic 30 23:14 lucea.conf
+-rwx------ 1 root root  342 dic 30 23:14 lucea-escritorio.conf
+[?25l[1;34m::[0;1m Sincronizando las bases de datos de los paquetes...
+[0m lucea
+ core
+ extra
+ multilib
+[3F core                    0,0   B  0,00   B/s --:-- [----------------------]   0%[2E multilib                0,0   B  0,00   B/s --:-- [----------------------]   0% multilib               84,4 KiB  1835 KiB/s 00:00 [######################] 100%[2F core                  128,6 KiB  2,56 MiB/s 00:00 [######################] 100%[1E extra                   0,0   B  0,00   B/s --:-- [----------------------]   0%[2F lucea                1304,0   B  5,00   B/s 00:00 [######################] 100% lucea                1304,0   B  8,32 KiB/s 00:00 [######################] 100%[2E extra                1182,2 KiB  1941 KiB/s 00:04 [##--------------------]  13% extra                1454,2 KiB  1718 KiB/s 00:04 [###-------------------]  16% extra                1470,2 KiB  1170 KiB/s 00:06 [###-------------------]  16% extra                1646,2 KiB  1067 KiB/s 00:06 [###-------------------]  18% extra                1774,2 KiB   898 KiB/s 00:08 [####------------------]  19% extra                   2,2 MiB  1371 KiB/s 00:04 [#####-----------------]  25% extra                   2,2 MiB   964 KiB/s 00:06 [#####-----------------]  25% extra                   2,2 MiB   643 KiB/s 00:10 [#####-----------------]  25% extra                   2,7 MiB  1146 KiB/s 00:05 [######----------------]  30% extra                   2,7 MiB   850 KiB/s 00:07 [######----------------]  31% extra                   3,1 MiB  1200 KiB/s 00:04 [#######---------------]  35% extra                   4,3 MiB  2,73 MiB/s 00:01 [##########------------]  48% extra                   8,8 MiB  3,19 MiB/s 00:03 [######################] 100%[2E[?25h=== FLATPAK
+[1mID de aplicación[22m
+com.heroicgameslauncher.hgl
+com.usebottles.bottles
+com.vysp3r.ProtonPlus
+org.localsend.localsend_app
+=== EXE
+]3008;start=d30ccccce3cc4c1f92510bfea2907f87;user=root;hostname=pcprueba;machineid=2058a7b8ef1245f3ba4f01f52cdfc6cb;bootid=71d605e2f72a45479fd166da15765daf;pid=1060;pidfdid=8411;comm=sudo;targetuser=adrian;type=session\Aplicación predeterminada para «application/vnd.microsoft.portable-executable»: com.usebottles.bottles.desktop
+Aplicación predeterminada para «application/x-msdownload»: com.usebottles.bottles.desktop
+Aplicación predeterminada para «application/x-msi»: com.usebottles.bottles.desktop
+  standard::content-type: application/vnd.microsoft.portable-executable
+/home/adrian/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/
+
+(bottles:2): Adwaita-[1;33mWARNING[0m **: [34m00:16:33.847[0m: The resource style-dark.css is deprecated and shouldn't be used anymore. Use style.css with media queries instead.
+[80m00:16:33 [1m(INFO)[0m [36mBottles 67.13[0m [0m
+[80m00:16:33 [1m(INFO)[0m [36mLaunching with executable: file:///run/user/1000/doc/MepLwlX_6WKPcOAqSuRazg/x.exe[0m [0m
+[80m00:16:33 [1m(INFO)[0m [36mLaunching with URI: file:///run/user/1000/doc/MepLwlX_6WKPcOAqSuRazg/x.exe[0m [0m
+[80m00:16:33 [1m(INFO)[0m [36m[Activate] request received.[0m [0m
+[80m00:16:33 [1m(ERROR)[0m [31mData file not found. Creating new one.[0m [0m
+[80m00:16:33 [1m(INFO)[0m [36mBottles Started![0m [0m
+[80m00:16:34 [1m(INFO)[0m [36mOfficial Package: true
+	Version: '67.13'
+	DE/WM: null
+	Display:
+	    X.org: true
+	    X.org (port): :0
+	    Wayland: true
+	Graphics:
+	    vendors: {}
+	    prime:
+	        integrated: null
+	        discrete: null
+	    Vulkan: true
+	Kernel:
+	    Type: Linux
+	    Version: 7.3.11-arch1-2
+	Disk:
+	    Total: 4113518592
+	    Free: 4113350656
+	RAM:
+	    MemTotal: 7.7GiB
+	    MemAvailable: 6.6GiB
+	Bottles_envs: null
+	
+[0m [0m
+MESA-EGL: warning: egl: failed to create dri2 screen
+MESA-EGL: warning: egl: failed to create dri2 screen
+[80m00:16:34 [1m(INFO)[0m [36mCatalog components loaded[0m [0m
+[80m00:16:34 [1m(INFO)[0m [36mCatalog installers loaded[0m [0m
+[80m00:16:34 [1m(INFO)[0m [36mCatalog dependencies loaded[0m [0m
+[80m00:16:34 [1m(INFO)[0m [36mPerforming Bottles checks…[0m [0m
+[80m00:16:34 [1m(INFO)[0m [36mRunners path doesn't exist, creating now.[0m [0m
+[80m00:16:34 [1m(INFO)[0m [36mRuntimes path doesn't exist, creating now.[0m [0m
+[80m00:16:34 [1m(INFO)[0m [36mWineBridge path doesn't exist, creating now.[0m [0m
+[80m00:16:34 [1m(INFO)[0m [36mBottles path doesn't exist, creating now.[0m [0m
+[80m00:16:34 [1m(INFO)[0m [36mDxvk path doesn't exist, creating now.[0m [0m
+[80m00:16:34 [1m(INFO)[0m [36mD7VK path doesn't exist, creating now.[0m [0m
+[80m00:16:34 [1m(INFO)[0m [36mVkd3d path doesn't exist, creating now.[0m [0m
+[80m00:16:34 [1m(INFO)[0m [36mNvapi path doesn't exist, creating now.[0m [0m
+[80m00:16:34 [1m(INFO)[0m [36mTemplates path doesn't exist, creating now.[0m [0m
+[80m00:16:34 [1m(INFO)[0m [36mLatencyFleX path doesn't exist, creating now.[0m [0m
+[80m00:16:34 [1m(INFO)[0m [36mRunners found:
+	 - sys-wine-11.0
+[0m [0m
+[80m00:16:34 [1m(INFO)[0m [36m[Eagle] Reloading YARA rules...[0m [0m
+[80m00:16:34 [1m(INFO)[0m [36m[Eagle] YARA rules loaded[0m [0m
+[80m00:16:34 [1m(WARNING)[0m [33mLibrary file not found, creating new one[0m [0m
+[80m00:16:34 [1m(INFO)[0m [36mLibrary saved[0m [0m
+[1mAplicación[22m
+com.usebottles.bottles
+]3008;end=d30ccccce3cc4c1f92510bfea2907f87\[Context]
+filesystems=xdg-download;xdg-desktop;
+]3008;start=c525cc8e706b4acda3f7e75b40969b9a;user=root;hostname=pcprueba;machineid=2058a7b8ef1245f3ba4f01f52cdfc6cb;bootid=71d605e2f72a45479fd166da15765daf;pid=1293;pidfdid=4365;comm=sudo;targetuser=adrian;type=session\[31m[1merror: [22m[0mcom.usebottles.bottles no se está ejecutando
+]3008;end=c525cc8e706b4acda3f7e75b40969b9a\=== SEGURO
+cat: /var/log/lucea-firma.txt: No existe el fichero o el directorio
+Verifying file database and EFI images in /boot...
+[32;1m✓[0;22m /boot/EFI/BOOT/BOOTX64.EFI is signed
+[32;1m✓[0;22m /boot/EFI/systemd/systemd-bootx64.efi is signed
+[32;1m✓[0;22m /boot/vmlinuz-linux is signed
+[32;1m✓[0;22m /usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed is signed
+File has already been signed /usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed
+File has already been signed /boot/vmlinuz-linux
+File has already been signed /boot/EFI/systemd/systemd-bootx64.efi
+File has already been signed /boot/EFI/BOOT/BOOTX64.EFI
+Enrolling keys to EFI variables...
+With vendor keys from microsoft...[32;1m✓[0;22m 
+Enrolled keys to the EFI variables!
+activar 0
+Installed:	[32;1m✓[0;22m sbctl is installed
+Owner GUID:	301fc867-4da1-47ec-aeff-57bd5e932c4e
+Setup Mode:	[32;1m✓[0;22m Disabled
+Secure Boot:	[31;1m✗[0;22m Disabled
+Vendor Keys:	microsoft
+==> WARNING: Possibly missing firmware for module: 'xhci_pci_renesas'
+  -> Running build hook: [autodetect]
+  -> Running build hook: [microcode]
+  -> Running build hook: [modconf]
+  -> Running build hook: [sd-vconsole]
+  -> Running build hook: [block]
+  -> Running build hook: [sd-encrypt]
+==> WARNING: Possibly missing firmware for module: 'qat_6xxx'
+  -> Running build hook: [filesystems]
+  -> Running build hook: [fsck]
+==> Generating module dependencies
+==> Creating zstd-compressed initcpio image: '/boot/initramfs-linux.img'
+  -> Early uncompressed CPIO image generation successful
+==> Initcpio image generation successful
+==> Running post hooks
+  -> Running post hook: [sbctl]
+Signing /boot/vmlinuz-linux
+✓ Signed /boot/vmlinuz-linux
+==> Post processing done
+(4/4) Signing EFI binaries...
+Generating EFI bundles....
+File has already been signed /boot/EFI/BOOT/BOOTX64.EFI
+File has already been signed /boot/EFI/systemd/systemd-bootx64.efi
+File has already been signed /boot/vmlinuz-linux
+File has already been signed /usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed
+Verifying file database and EFI images in /boot...
+[32;1m✓[0;22m /boot/EFI/BOOT/BOOTX64.EFI is signed
+[32;1m✓[0;22m /boot/EFI/systemd/systemd-bootx64.efi is signed
+[32;1m✓[0;22m /boot/vmlinuz-linux is signed
+[32;1m✓[0;22m /usr/lib/systemd/boot/efi/systemd-bootx64.efi.signed is signed
+[32;1m✓[0;22m /boot/lucea-copias/20261231-001711/vmlinuz-linux is signed
+=== COPIA
+Copia del sistema guardada: 20261231-001721
+/boot/loader/entries:
+lucea.conf			  lucea-copia-20261231-001721.conf
+lucea-copia-20261231-001711.conf  lucea-escritorio.conf
+
+/boot/lucea-copias:
+20261231-001711  20261231-001721
+title Lucea OS, como estaba el 31/12/2026 a las 00:17
+sort-key 20
+version 20261231-001721
+linux /lucea-copias/20261231-001721/vmlinuz-linux
+initrd /lucea-copias/20261231-001721/initramfs-linux.img
+options rd.luks.name=45351a9b-f026-46d8-82ed-1aade75f838e=lucea rd.luks.options=discard,tpm2-device=auto root=/dev/mapper/lucea rw nvidia_drm.modeset=1 nvidia_drm.fbdev=1 quiet loglevel=3 fbcon=nodefer rootflags=subvol=@instantaneas/20261231-001721
+      1 virt/tdx: TDX not supported by the host platform
+      1 gkr-pam: couldn't unlock the login keyring.
+LUCEA-FIN-q
+[2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;042;160t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0005 "Lucea OS" from HD(5,GPT,D281F11D-8CE7-4288-88FA-9AB36865DC00,0xC3A800,0x400000)/\EFI\systemd\systemd-bootx64.efi
+BdsDxe: starting Boot0005 "Lucea OS" from HD(5,GPT,D281F11D-8CE7-4288-88FA-9AB36865DC00,0xC3A800,0x400000)/\EFI\systemd\systemd-bootx64.efi
+ [1m[37m[40m[0m[37m[40m[2J[001;001H[019;045H[1m[37m[40m[0m[37m[40m                               Lucea OS                                [020;045H[1m[37m[40m[0m[37m[40m                    Lucea OS, directo al escritorio                    [021;045H[1m[30m[47m[0m[30m[47m   Lucea OS, como estaba el 31/12/2026 a las 00:17 (20261231-001721)   [022;045H[1m[37m[40m[0m[37m[40m   Lucea OS, como estaba el 31/12/2026 a las 00:17 (20261231-001711)   [023;045H[1m[37m[40m[0m[37m[40m                    Reboot Into Firmware Interface                     [025;001H[1m[37m[40m[0m[37m[40m                                                                          Boot in 2s.                                                                          [024;042H[1m[37m[40m[0m[37m[40m─────────────────────────────────────────────────────────────────────────────[025;001H[1m[37m[40m[0m[37m[40m                                                                          Boot in 1s.                                                                          [024;042H[1m[37m[40m[0m[37m[40m─────────────────────────────────────────────────────────────────────────────[1m[37m[40m[0m[37m[40m[2J[001;001H=== ARRANCADO DE
+/@instantaneas/20261231-001721
+UUID=3c9e5392-fe3a-4630-9fb3-faf6b9ade352 /                  btrfs noatime,compress=zstd:1,subvol=@instantaneas/20261231-001721 0 0
+Installed:	[32;1m✓[0;22m sbctl is installed
+Owner GUID:	301fc867-4da1-47ec-aeff-57bd5e932c4e
+Setup Mode:	[32;1m✓[0;22m Disabled
+Secure Boot:	[32;1m✓[0;22m Enabled
+Vendor Keys:	microsoft
+seguro    1
+7.3.11-arch1-2
+0
+Hecho. Reinicia para usarlo.
+recuperar 0
+Esa no es la contraseña del cifrado.
+chip-mal 1
+New TPM2 token enrolled as key slot 2.
+Wiped slot 1.
+chip 0
+@  @averiada  @cache  @flatpak	@home  @instantaneas  @log
+UUID=3c9e5392-fe3a-4630-9fb3-faf6b9ade352 /                  btrfs noatime,compress=zstd:1,subvol=@ 0 0
+LUCEA-FIN-r
+[0;1;31mJob for lucea-cambio@windows.service canceled.[0m
+[2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;042;160t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0004 "Windows Boot Manager" from HD(1,GPT,37AE5C90-194C-4560-A69C-4393D450401A,0x800,0x32000)/\EFI\Microsoft\Boot\bootmgfw.efi
+BdsDxe: starting Boot0004 "Windows Boot Manager" from HD(1,GPT,37AE5C90-194C-4560-A69C-4393D450401A,0x800,0x32000)/\EFI\Microsoft\Boot\bootmgfw.efi
+[0m[30m[40m[2J[001;001H[0m[37m[40m[002;070HGNU GRUB  version 2.14
+
+[004;002H┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐[005;002H│[005;159H│[006;002H│[006;159H│[007;002H│[007;159H│[008;002H│[008;159H│[009;002H│[009;159H│[010;002H│[010;159H│[011;002H│[011;159H│[012;002H│[012;159H│[013;002H│[013;159H│[014;002H│[014;159H│[015;002H│[015;159H│[016;002H│[016;159H│[017;002H│[017;159H│[018;002H│[018;159H│[019;002H│[019;159H│[020;002H│[020;159H│[021;002H│[021;159H│[022;002H│[022;159H│[023;002H│[023;159H│[024;002H│[024;159H│[025;002H│[025;159H│[026;002H│[026;159H│[027;002H│[027;159H│[028;002H│[028;159H│[029;002H│[029;159H│[030;002H│[030;159H│[031;002H│[031;159H│[032;002H│[032;159H│[033;002H│[033;159H│[034;002H│[034;159H│[035;002H│[035;159H│[036;002H└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘[037;002H[038;002H     Use the ▲ and ▼ keys to select which entry is highlighted.                                                                                          
+      Press enter to boot the selected OS, `e' to edit the commands before booting or `c' for a command-line.                                             [005;160H [0m[30m[47m[005;003H*SOY WINDOWS DE MENTIRA                                                                                                                                     [0m[37m[40m[005;158H[006;003H                                                                                                                                                            [006;158H[007;003H                                                                                                                                                            [007;158H[008;003H                                                                                                                                                            [008;158H[009;003H                                                                                                                                                            [009;158H[010;003H                                                                                                                                                            [010;158H[011;003H                                                                                                                                                            [011;158H[012;003H                                                                                                                                                            [012;158H[013;003H                                                                                                                                                            [013;158H[014;003H                                                                                                                                                            [014;158H[015;003H                                                                                                                                                            [015;158H[016;003H                                                                                                                                                            [016;158H[017;003H                                                                                                                                                            [017;158H[018;003H                                                                                                                                                            [018;158H[019;003H                                                                                                                                                            [019;158H[020;003H                                                                                                                                                            [020;158H[021;003H                                                                                                                                                            [021;158H[022;003H                                                                                                                                                            [022;158H[023;003H                                                                                                                                                            [023;158H[024;003H                                                                                                                                                            [024;158H[025;003H                                                                                                                                                            [025;158H[026;003H                                                                                                                                                            [026;158H[027;003H                                                                                                                                                            [027;158H[028;003H                                                                                                                                                            [028;158H[029;003H                                                                                                                                                            [029;158H[030;003H                                                                                                                                                            [030;158H[031;003H                                                                                                                                                            [031;158H[032;003H                                                                                                                                                            [032;158H[033;003H                                                                                                                                                            [033;158H[034;003H                                                                                                                                                            [034;158H[035;003H                                                                                                                                                            [035;158H[035;160H [005;158H[040;001H                                                                                                                                                               [041;001H                                                                                                                                                               [005;158H

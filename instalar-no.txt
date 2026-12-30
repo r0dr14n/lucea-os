@@ -1,0 +1,32 @@
+BIEN  La ISO llega al selector 
+BIEN  El instalador acaba 
+BIEN  Rechaza un plan que no cuadra 
+BIEN  Instala sin errores 
+BIEN  Lucea OS arranca la primera y Windows sigue apuntado 
+BIEN  Las particiones de Windows son idénticas, byte a byte 
+BIEN  Su sitio en la tabla no ha cambiado 
+ehci: PERIODIC list base register set while periodic schedule
+      is enabled and HC is enabled
+BIEN  Arranca del disco hasta el selector 
+BIEN  Comprobaciones dentro 
+BIEN  Usuario y equipo 
+BIEN  sudo pide contraseña 
+BIEN  No queda nada del USB 
+BIEN  Aplicaciones de Flathub 
+BIEN  Los .exe y .msi se abren con Bottles 
+BIEN  Añade la clave a la placa 
+BIEN  El núcleo reinstalado queda firmado 
+BIEN  Arranca de la copia 
+BIEN  Recupera la copia 
+BIEN  Era la copia y queda como sistema 
+BIEN  Con el arranque seguro encendido 
+ehci: PERIODIC list base register set while periodic schedule
+      is enabled and HC is enabled
+ehci: PERIODIC list base register set while periodic schedule
+      is enabled and HC is enabled
+ehci: PERIODIC list base register set while periodic schedule
+      is enabled and HC is enabled
+ehci: PERIODIC list base register set while periodic schedule
+      is enabled and HC is enabled
+swtpm: Data client disconnected
+TODO BIEN
