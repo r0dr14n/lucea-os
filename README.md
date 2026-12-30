@@ -1,7 +1,11 @@
-# Lucea OS 0.3.0
+<p align="center"><img src="marca/lucea-completo.png" width="380" alt="Lucea OS"></p>
+
+# Lucea OS 0.3.1
+
+*Play. Focus. Enjoy.*
 
 Sistema basado en Arch Linux para usar el PC como consola, con mando, o como ordenador normal con Lucea Shell, un escritorio propio sobre Wayfire.
-Esta versión arranca desde un USB y **no se instala ni toca los discos**. Sirve para saber si el Modo juego funciona en tu PC.
+Se prueba desde un USB sin tocar los discos y, si te convence, se instala en el SSD, solo o junto a Windows 11.
 
 ## Al encender
 

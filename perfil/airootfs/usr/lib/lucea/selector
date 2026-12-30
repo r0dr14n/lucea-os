@@ -154,6 +154,9 @@ def fuente(tam, negrita=False):
     return ImageFont.load_default(tam)
 
 
+LOGO = "/usr/share/lucea/logo.png"
+
+
 class Pantalla:
     """Compone la imagen. No sabe nada del framebuffer, así se puede probar aparte."""
 
@@ -173,11 +176,11 @@ class Pantalla:
         w, h, u = self.w, self.h, self.u
         # Las manchas de luz se calculan en pequeño: arranca antes y salen más suaves
         pw, ph = 480, max(1, round(480 * h / w))
-        img = Image.new("RGB", (pw, ph), (7, 12, 20))
+        img = Image.new("RGB", (pw, ph), (10, 10, 17))
         d = ImageDraw.Draw(img)
-        d.ellipse((-pw * .12, -ph * .35, pw * .42, ph * .62), fill=(12, 92, 112))
-        d.ellipse((pw * .60, ph * .30, pw * 1.18, ph * 1.30), fill=(24, 62, 128))
-        d.ellipse((pw * .30, ph * .72, pw * .70, ph * 1.30), fill=(10, 74, 84))
+        d.ellipse((-pw * .12, -ph * .35, pw * .42, ph * .62), fill=(74, 46, 130))
+        d.ellipse((pw * .60, ph * .30, pw * 1.18, ph * 1.30), fill=(40, 84, 140))
+        d.ellipse((pw * .30, ph * .72, pw * .70, ph * 1.30), fill=(46, 42, 98))
         img = img.filter(ImageFilter.GaussianBlur(pw * .09)).resize((w, h), Image.BICUBIC)
 
         def centrado(d, x, y, texto, f, color):
@@ -192,7 +195,7 @@ class Pantalla:
         for x in (x1, x2):  # paneles de cristal
             caja = (x, y0, x + cw, y0 + ch)
             trozo = img.crop(caja).filter(ImageFilter.GaussianBlur(18 * u))
-            trozo = Image.blend(trozo, Image.new("RGB", trozo.size, (190, 225, 240)), .13)
+            trozo = Image.blend(trozo, Image.new("RGB", trozo.size, (208, 206, 240)), .13)
             masc = Image.new("L", trozo.size, 0)
             ImageDraw.Draw(masc).rounded_rectangle((0, 0, cw - 1, ch - 1), radio, fill=255)
             img.paste(trozo, caja[:2], masc)
@@ -202,18 +205,24 @@ class Pantalla:
                 (0, 0, cw - 1, ch - 1), radio, outline=255, width=max(2, int(3 * u)))
             deg = Image.linear_gradient("L").resize(trozo.size).point(lambda v: int(190 - v * .6))
             from PIL import ImageChops
-            img.paste((225, 245, 255), caja[:2], ImageChops.multiply(canto, deg))
+            img.paste((236, 230, 255), caja[:2], ImageChops.multiply(canto, deg))
 
         d = ImageDraw.Draw(img)
-        blanco, tenue = (244, 250, 253), (178, 204, 216)
-        centrado(d, w // 2, int(h * .15), "Lucea", fuente(int(84 * u), True), blanco)
+        blanco, tenue = (244, 250, 253), (196, 196, 218)
+        try:
+            with Image.open(LOGO) as logo:
+                alto = max(1, int(150 * u))
+                logo = logo.convert("RGBA").resize((max(1, logo.width * alto // logo.height), alto), Image.LANCZOS)
+            img.paste(logo, (w // 2 - logo.width // 2, int(h * .145) - alto // 2), logo)
+        except OSError:
+            centrado(d, w // 2, int(h * .15), "Lucea", fuente(int(84 * u), True), blanco)
 
         def mando(cx, cy):
             a = int(58 * u)
             d.rounded_rectangle((cx - 1.7 * a, cy - .8 * a, cx + 1.7 * a, cy + .55 * a), int(.65 * a), fill=blanco)
             for s in (-1, 1):
                 d.ellipse((cx + s * 1.2 * a - .62 * a, cy - .35 * a, cx + s * 1.2 * a + .62 * a, cy + 1.1 * a), fill=blanco)
-            osc, g = (22, 58, 74), int(.13 * a)
+            osc, g = (44, 38, 78), int(.13 * a)
             px, py, b = cx - .95 * a, cy - .1 * a, .36 * a
             d.rectangle((px - b, py - g, px + b, py + g), fill=osc)
             d.rectangle((px - g, py - b, px + g, py + b), fill=osc)
@@ -282,8 +291,8 @@ class Pantalla:
         c, r = img.size[0] / 2, self.r * esc
         g = max(4, int(9 * self.u * esc))
         caja = (c - r, c - r, c + r, c + r)
-        d.arc(caja, 0, 360, fill=(52, 84, 98), width=g)
-        d.arc(caja, -90, -90 + 360 * max(0, queda) / total, fill=(110, 220, 240), width=g)
+        d.arc(caja, 0, 360, fill=(66, 62, 98), width=g)
+        d.arc(caja, -90, -90 + 360 * max(0, queda) / total, fill=(172, 160, 240), width=g)
         d.text((c, c), str(max(0, -int(-queda // 1))), font=fuente(int(50 * self.u * esc), True),
                fill=(244, 250, 253), anchor="mm")
         return img.resize(lado), self.caja[:2]

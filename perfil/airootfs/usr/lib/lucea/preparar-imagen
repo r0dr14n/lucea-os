@@ -5,14 +5,15 @@ locale-gen
 rm -f /etc/os-release
 cat > /etc/os-release <<'F'
 NAME="Lucea OS"
-PRETTY_NAME="Lucea OS 0.3.0 (prueba)"
+PRETTY_NAME="Lucea OS 0.3.1 (prueba)"
 ID=lucea
 ID_LIKE=arch
 BUILD_ID=rolling
-ANSI_COLOR="38;2;80;200;230"
+ANSI_COLOR="38;2;162;148;220"
 HOME_URL="https://archlinux.org/"
-LOGO=archlinux-logo
+LOGO=lucea-logo
 F
+gtk-update-icon-cache -qf /usr/share/icons/hicolor
 # mkarchiso vacía /boot al terminar, y el instalador necesita los microcódigos
 install -Dm644 -t /usr/lib/lucea/ucode /boot/*-ucode.img
 # Las aplicaciones de Flathub llegan en un archivo, para no perder permisos ni enlaces por el camino

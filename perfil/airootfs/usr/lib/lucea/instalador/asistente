@@ -87,6 +87,13 @@ def leyenda(trozos):
     return c
 
 
+def marca():
+    m = Gtk.Image.new_from_file("/usr/share/lucea/marca.png")
+    m.set_pixel_size(110)
+    m.set_halign(Gtk.Align.START)
+    return m
+
+
 class Asistente(Adw.ApplicationWindow):
     PASOS = ("inicio", "disco", "cifrado", "usuario", "resumen", "avance")
 
@@ -135,6 +142,8 @@ class Asistente(Adw.ApplicationWindow):
         dentro.append(caja(True, 6, texto(titulo, "title-1"), texto(subtitulo, "dim-label")))
         for h in hijos:
             dentro.append(h)
+        if titulo == "Instalar Lucea OS":
+            dentro.prepend(marca())
         return Gtk.ScrolledWindow(child=Adw.Clamp(child=dentro, maximum_size=640), hscrollbar_policy=Gtk.PolicyType.NEVER)
 
     def mostrar(self, paso):
@@ -352,7 +361,7 @@ class Asistente(Adw.ApplicationWindow):
         self.boton.add_css_class("suggested-action")
         self.boton.connect("clicked", lambda *_: subprocess.Popen(["systemctl", "reboot"]) if self.exito else self.mostrar("resumen"))
         self.exito = False
-        c = caja(True, 20, self.titulo, self.progreso, self.que, self.boton, valign=Gtk.Align.CENTER, margin_start=20, margin_end=20)
+        c = caja(True, 20, marca(), self.titulo, self.progreso, self.que, self.boton, valign=Gtk.Align.CENTER, margin_start=20, margin_end=20)
         self.hechas["avance"].set_child(Adw.Clamp(child=c, maximum_size=560))
 
     # --- instalar
