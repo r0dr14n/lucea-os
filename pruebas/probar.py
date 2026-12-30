@@ -154,7 +154,7 @@ for ruta in glob.glob(AIR + "/usr/lib/lucea/shell/*.py"):
         usados |= set(re.findall(r'"([a-z][a-z-]+-symbolic)"', f.read()))
 usados |= {f"audio-volume-{x}-symbolic" for x in ("low", "medium", "high")}
 listas = []
-for tema in ("Lucea-Liquido", "Lucea-Blur", "Lucea-Material", "Lucea-Puntos"):
+for tema in ("Lucea-Liquido", "Lucea-Blur", "Lucea-Material", "Lucea-Puntos", "Lucea-Esencia"):
     base, hay = f"{AIR}/usr/share/icons/{tema}", set()
     assert os.path.exists(base + "/index.theme")
     for ruta in glob.glob(base + "/*/*/*.svg"):

@@ -39,9 +39,9 @@ DEG_FUERZA = {"sin": 0.0, "suave": .25, "medio": .5, "intenso": .75, "maximo": 1
 DEG_FORMA = {"diagonal": "En diagonal, desde la luz", "caida": "De arriba abajo", "centro": "Del centro a los bordes"}
 DEG_COLOR = {"cristal": "Del tinte del cristal", "fondo": "Del fondo de pantalla", "galaxy": "Galaxy", "propio": "A medida"}
 ICONOS = {"liquido": "Lucea Líquido", "blur": "Lucea Blur", "material": "Lucea Material", "puntos": "Lucea Puntos",
-          "sistema": "Los de GNOME"}
+          "esencia": "Lucea Esencia", "sistema": "Los de GNOME"}
 TEMA_ICONOS = {"liquido": "Lucea-Liquido", "blur": "Lucea-Blur", "material": "Lucea-Material", "puntos": "Lucea-Puntos",
-               "sistema": "Adwaita"}
+               "esencia": "Lucea-Esencia", "sistema": "Adwaita"}
 VENTANAS = {"maximizada": "Maximizadas", "completa": "A pantalla completa, sin barra", "normal": "En su tamaño normal"}
 ANIM_ABRIR = [a for a in ANIMACIONES if a != "genio"]
 

@@ -160,6 +160,21 @@ for est in ("liquido", "blur", "material", "puntos"):
     foto(f"iconos-{est}-archivos", 6)
     subprocess.run(["nautilus", "-q"], check=False)
     time.sleep(1)
+# El paquete Esencia, que va con cualquier estilo
+for est in ("liquido", "material"):
+    cc = nucleo.cargar()
+    cc["estilos"][est]["iconos"] = "esencia"
+    nucleo.guardar(cc)
+    poner(estilo=est)
+    time.sleep(3)
+    degradado(f"esencia-{est}")
+    subprocess.Popen(["nautilus", "--new-window", "/tmp/casa"])
+    foto(f"esencia-{est}-archivos", 6)
+    subprocess.run(["nautilus", "-q"], check=False)
+    time.sleep(1)
+    cc = nucleo.cargar()
+    cc["estilos"][est]["iconos"] = est
+    nucleo.guardar(cc)
 poner(estilo="liquido")
 time.sleep(2)
 degradado("galaxy", deg_nivel="intenso", deg_forma="diagonal", deg_color="galaxy")

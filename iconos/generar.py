@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Crea los paquetes de iconos de Lucea OS: Lucea-Liquido, Lucea-Blur, Lucea-Material y Lucea-Puntos.
+"""Crea los paquetes de iconos de Lucea OS: Lucea-Liquido, Lucea-Blur, Lucea-Material, Lucea-Puntos y Lucea-Esencia.
 
 Uso: generar.py carpeta    (necesita python-shapely, python-pillow y rsvg-convert)
 
@@ -9,6 +9,8 @@ Las formas y la luz son las de Vidra Launcher:
   Material  círculos, flores y galletas de color plano, con el símbolo en el mismo tono.
 Y aparte:
   Puntos    blanco y negro, lo de detrás hecho con puntos y un solo detalle en rojo.
+  Esencia   los cuatro en uno y casi sin color: planos de Material, canto de luz de Líquido, capa esmerilada de Blur
+            y el detalle único de Puntos, en el lila del logo.
 """
 import colorsys
 import functools
@@ -23,8 +25,8 @@ import sys
 from dibujos import APPS, ARCHIVOS, CARPETAS, D, ROJO
 import simbolos
 
-ESTILOS = {"liquido": "Lucea-Liquido", "blur": "Lucea-Blur", "material": "Lucea-Material", "puntos": "Lucea-Puntos"}
-NOMBRES = {"liquido": "Lucea Líquido", "blur": "Lucea Blur", "material": "Lucea Material", "puntos": "Lucea Puntos"}
+ESTILOS = {"liquido": "Lucea-Liquido", "blur": "Lucea-Blur", "material": "Lucea-Material", "puntos": "Lucea-Puntos", "esencia": "Lucea-Esencia"}
+NOMBRES = {"liquido": "Lucea Líquido", "blur": "Lucea Blur", "material": "Lucea Material", "puntos": "Lucea Puntos", "esencia": "Lucea Esencia"}
 
 
 def hx(h, s, l):
@@ -64,6 +66,7 @@ def ondas(n, hondo):   # con hondo negativo, los picos quedan en las esquinas
     return "M" + "L".join(pts) + "Z"
 
 
+SUAVE = redondeado(esquina=.31)
 CIRCULO = "M50 0A50 50 0 0 1 50 100A50 50 0 0 1 50 0Z"
 FORMAS = {"circulo": CIRCULO, "flor": ondas(8, .06), "galleta": ondas(4, -.065)}
 
@@ -94,6 +97,35 @@ def en_bandeja(dentro):
 
 
 TINTA, PAPEL, ACENTO = "#1b1b1d", "#f1f1ee", "#ef3329"
+
+
+# Esencia: cuatro tintes apagados y el lila del logo. Cada dibujo coge el tinte más cercano al suyo
+LILA = ("#a78be6", "#86a9e6")
+TINTES = ((35, .20), (150, .12), (215, .20), (265, .20), (340, .16))
+
+
+def tinte(h):
+    return min(TINTES, key=lambda t: min(abs(h - t[0]), 360 - abs(h - t[0])))
+
+
+def esencia(dibujo, tinta, detras, hueco):
+    """El dibujo en una tinta, lo de detrás esmerilado y un solo detalle en lila."""
+    s = ""
+    for i, pieza in enumerate(re.findall(r"<[^>]+>", D[dibujo])):
+        papel = re.search(r"\{([ABH])\}", pieza)[1]
+        s += pieza.replace("{" + papel + "}", "url(#lila)" if i in ROJO.get(dibujo, ()) else {"A": tinta, "B": detras, "H": hueco}[papel])
+    return s
+
+
+def bandeja_esencia(f, h, oscura):
+    """Definiciones y fondo de un icono de Esencia."""
+    h, s = (238, .13) if oscura else tinte(h)
+    c1, c2 = (hx(h, s * .7, .30), hx(h, s * .8, .20)) if oscura else (hx(h, s * 1.5, .965), hx(h, s * 1.3, .885))
+    defs = (lineal("t", [(0, c1, 1), (1, c2, 1)], 20, 0, 80, 100) + lineal("lila", [(0, LILA[0], 1), (1, LILA[1], 1)], 10, 10, 90, 90)
+            + lineal("canto", [(0, "#fff", .55 if oscura else 1), (.5, "#fff", .06 if oscura else .25), (1, "#fff", .22 if oscura else .7)], 8, 0, 92, 100)
+            + f'<clipPath id="r"><path d="{f}"/></clipPath>')
+    return defs, (f'<path d="{f}" transform="translate(0 2)" fill="#0c0c18" fill-opacity=".16"/><path d="{f}" fill="url(#t)"/>'
+                  f'<g clip-path="url(#r)"><path d="{f}" fill="none" stroke="url(#canto)" stroke-width="3"/></g>')
 
 
 @functools.lru_cache(None)
@@ -182,6 +214,13 @@ def app(est, dibujo, h, h2, forma):
         c = (f'<path d="{f}" fill="{fondo}"/><path d="{f}" transform="translate(.6 .6) scale(.988)" fill="none" stroke="{tinta}" stroke-opacity="{.20 if fondo == TINTA else .34}" stroke-width="{1.2 if fondo == TINTA else 1.8}"/>'
              + simbolo(matriz(dibujo, tinta, fondo, "#9a9a97" if fondo == TINTA else "#7e7e7c"), 62))
         return svg("", en_bandeja(c))
+    if est == "esencia":
+        # Los de forma de flor, que son los principales, van en grafito
+        oscura = forma == "flor"
+        defs, c = bandeja_esencia(SUAVE, h, oscura)
+        t, s = (238, .13) if oscura else tinte(h)
+        a, b, k = ("#f3f2f8", "#ffffff4d", hx(t, s * .8, .24)) if oscura else (hx(t, s * .9, .24), hx(t, s * 1.1, .50) + "66", hx(t, s * 1.4, .93))
+        return svg(defs, en_bandeja(c + simbolo(esencia(dibujo, a, b, k), 56)))
     f = FORMAS[forma]
     tinta = hx(h, .62, .22)
     c = (f'<path d="{f}" fill="{hx(h, .86, .84)}"/>'
@@ -215,6 +254,16 @@ def carpeta(est, dibujo, h, abierta=False):
              + (simbolo(matriz(dibujo, TINTA, PAPEL, "#8a8a88"), 36, 50, 62.5) if dibujo else
                 "" if abierta else degradado_puntos(8, 40, 84, 46, "#b9b9b5") + f'<circle cx="16" cy="48.500" r="3.200" fill="{ACENTO}"/>'))
         return svg("", en_bandeja(c))
+    elif est == "esencia":
+        t, s = tinte(h)
+        defs = (lineal("f", [(0, hx(t, s * .6, .50), 1), (1, hx(t, s * .6, .42), 1)], 0, 14, 0, 60) + lineal("d", [(0, hx(t, s * 1.2, .94), .98), (1, hx(t, s * 1.1, .84), .98)], 14, 36, 80, 90)
+                + lineal("c", [(0, "#fff", 1), (.5, "#fff", .2), (1, "#fff", .6)], 5, 36, 92, 90) + lineal("lila", [(0, LILA[0], 1), (1, LILA[1], 1)], 10, 10, 90, 90)
+                + f'<clipPath id="r"><path d="{frente}"/></clipPath>')
+        c = (f'<path d="{frente}" transform="translate(0 2)" fill="#0c0c18" fill-opacity=".16"/><path d="{CARPETA_FONDO}" fill="url(#f)"/><path d="{frente}" fill="url(#d)"/>'
+             f'<g clip-path="url(#r)"><path d="{frente}" fill="none" stroke="url(#c)" stroke-width="2.600"/></g>')
+        c += simbolo(esencia(dibujo, hx(t, s * .9, .28), hx(t, s, .5) + "66", hx(t, s * 1.2, .90)), 34, 50, 62.5) if dibujo else (
+            "" if abierta else '<rect x="42" y="76" width="16" height="4" rx="2" fill="url(#lila)"/>')
+        return svg(defs, en_bandeja(c))
     else:
         defs = ""
         c = f'<path d="{CARPETA_FONDO}" fill="{hx(h, .55, .50)}"/><path d="{frente}" fill="{hx(h, .80, .80)}"/>'
@@ -243,6 +292,12 @@ def archivo(est, dibujo, h):
     elif est == "puntos":
         c = f'<path d="{HOJA}" fill="{PAPEL}"/><path d="{DOBLEZ}" fill="{ACENTO if dibujo in ("lineas", "pagina", "hoja") else "#8f8f8c"}"/>'
         return svg("", en_bandeja(c + simbolo(matriz(dibujo, TINTA, PAPEL, "#8a8a88"), 46, 50, 61)))
+    elif est == "esencia":
+        t, s = tinte(h)
+        defs = (lineal("t", [(0, "#ffffff", 1), (1, hx(t, s * 1.3, .91), 1)], 20, 0, 80, 100) + lineal("lila", [(0, LILA[0], 1), (1, LILA[1], 1)], 10, 10, 90, 90))
+        c = (f'<path d="{HOJA}" transform="translate(0 2)" fill="#0c0c18" fill-opacity=".16"/><path d="{HOJA}" fill="url(#t)"/>'
+             f'<path d="{DOBLEZ}" fill="{"url(#lila)" if dibujo not in ROJO else hx(t, s, .70)}"/>')
+        return svg(defs, en_bandeja(c + simbolo(esencia(dibujo, hx(t, s * .9, .28), hx(t, s, .5) + "66", hx(t, s * 1.2, .95)), 42, 50, 61)))
     else:
         defs = ""
         c = f'<path d="{HOJA}" fill="{hx(h, .75, .87)}"/><path d="{DOBLEZ}" fill="{hx(h, .55, .62)}"/>'
@@ -252,9 +307,12 @@ def archivo(est, dibujo, h):
 
 def bandeja(est, pieza):
     """Con lo que la shell viste los iconos de las demás aplicaciones: bandeja clara u oscura, forma para recortar y luz de encima."""
-    f = {"liquido": redondeado(), "blur": SQUIRCLE, "material": CIRCULO, "puntos": CIRCULO}[est]
+    f = {"liquido": redondeado(), "blur": SQUIRCLE, "material": CIRCULO, "puntos": CIRCULO, "esencia": SUAVE}[est]
     if pieza == "forma":
         return svg("", en_bandeja(f'<path d="{f}" fill="#fff"/>'))
+    if est == "esencia":
+        defs, c = bandeja_esencia(f, 215, pieza != "bandeja")
+        return svg(defs, en_bandeja(c[c.index("<g clip"):] if pieza == "luz" else c))
     canto = (lineal("canto", [(0, "#fff", 1), (.5, "#fff" if pieza != "bandeja" else "#9fb6c6", .25), (1, "#fff", .8)], 8, 0, 92, 100)
              + f'<clipPath id="r"><path d="{f}"/></clipPath>')
     borde = f'<g clip-path="url(#r)"><path d="{f}" fill="none" stroke="url(#canto)" stroke-width="4.400"/></g>'
