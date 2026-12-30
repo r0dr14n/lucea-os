@@ -92,7 +92,7 @@ class Asistente(Adw.ApplicationWindow):
 
     def __init__(self, app):
         super().__init__(application=app, title="Instalar Vidra OS", default_width=780, default_height=660)
-        self.datos, self.eleccion, self.trabajando = None, None, False
+        self.datos, self.eleccion, self.trabajando, self.paso = None, None, False, "inicio"
         self.pintar()
         self.atras = Gtk.Button(icon_name="go-previous-symbolic", tooltip_text="Atrás")
         self.atras.connect("clicked", lambda *_: self.ir(-1))
@@ -221,7 +221,7 @@ class Asistente(Adw.ApplicationWindow):
         for d in self.datos["discos"]:
             g = Adw.PreferencesGroup(title=GLib.markup_escape_text(f"{d['modelo']} · {tam(d['bytes'])}"),
                                      description=d["disco"] + (" · Tiene Windows" if d["windows"] else ""))
-            g.add(caja(True, 8, Barra(d["trozos"] or [{"bytes": 1, "clase": "libre"}]), leyenda(d["trozos"]), margin_bottom=12))
+            g.add(caja(True, 8, Barra(d["trozos"] or [{"bytes": 1, "clase": "libre"}]), leyenda(d["trozos"]), margin_top=14))
             for h in d["huecos"]:
                 b = Gtk.CheckButton(valign=Gtk.Align.CENTER, group=grupo)
                 grupo = grupo or b
@@ -318,7 +318,7 @@ class Asistente(Adw.ApplicationWindow):
         for t in d["trozos"] if h else []:
             trozos.append({**t, "clase": "vidra"} if t["clase"] == "libre" and t["inicio"] == h["inicio"] else t)
         g = Adw.PreferencesGroup(title=GLib.markup_escape_text(f"{d['modelo']} · así quedará"))
-        g.add(caja(True, 8, Barra(trozos or [{"bytes": d["bytes"], "clase": "vidra"}]), leyenda(trozos or [{"bytes": d["bytes"], "clase": "vidra"}]), margin_bottom=12))
+        g.add(caja(True, 8, Barra(trozos or [{"bytes": d["bytes"], "clase": "vidra"}]), leyenda(trozos or [{"bytes": d["bytes"], "clase": "vidra"}]), margin_top=14))
         cif = {"no": "Sin cifrar", "tpm": "Cifrado, se abre solo en este PC", "clave": "Cifrado, pide la contraseña siempre"}[self.tipo()]
         for t, s in (("Dónde", f"En los {tam(h['bytes'])} libres. Nada de lo que hay se borra." if h else f"En todo el disco. SE BORRA TODO lo que tiene ({tam(d['bytes'])})."),
                      ("Cifrado", cif), ("Usuario", f"{self.nombre.get_text().strip()} ({self.usuario.get_text()}), en el PC «{self.equipo.get_text()}»"),
