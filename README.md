@@ -1,4 +1,4 @@
-# Vidra OS 0.3.0 (imagen de prueba)
+# Vidra OS 0.3.0
 
 Sistema basado en Arch Linux para usar el PC como consola, con mando, o como ordenador normal con Vidra Shell, un escritorio propio sobre Wayfire.
 Esta versión arranca desde un USB y **no se instala ni toca los discos**. Sirve para saber si el Modo juego funciona en tu PC.
@@ -65,6 +65,21 @@ Todo se puede hacer también con el ratón. Si Wayfire no arrancara, se abre GNO
 3. «Cambiar al escritorio» desde el menú de apagado de Steam, y volver con el icono **Modo juego**.
 4. Las cuatro estéticas y sus animaciones, con **Ajustes de Vidra > Animaciones > Verla ahora**.
 5. En el escritorio, abre **Diagnóstico de Vidra** y haz una foto o copia del texto.
+
+## Instalarla junto a Windows 11
+
+1. En Windows, guarda lo importante y la clave de BitLocker ([aka.ms/myrecoverykey](https://aka.ms/myrecoverykey)).
+2. Clic derecho en Inicio > **Administración de discos** > clic derecho en C: > **Reducir volumen**. Déjalo «Sin asignar». Mínimo 40 GB.
+3. Apaga con **Mayús + Apagar** y desactiva el **arranque seguro** (Secure Boot) en la placa: Vidra OS aún no está firmada.
+4. Arranca el USB en modo UEFI, entra en el Escritorio y abre **Instalar Vidra OS**.
+
+El instalador solo crea dos particiones dentro del hueco: su propio arranque (2 GB) y el sistema (Btrfs). No monta, no mueve ni cambia las de Windows, y la prueba automática lo comprueba byte a byte. Al encender sale el selector de Vidra, con Windows en la **B** del mando o la tecla **W**. También está en los ajustes rápidos.
+
+**Cifrado (opcional, LUKS2):** con contraseña cada vez, o que se abra solo con el chip TPM 2.0 del PC. La segunda protege el disco si se lo llevan suelto, pero no si se llevan el PC entero.
+
+**Copias del sistema:** antes de actualizar piezas importantes se guarda una copia, y se conservan tres. Si algo va mal, se elige en el menú de arranque y Vidra ofrece dejarla fija. Los archivos personales no cambian.
+
+**Actualizaciones:** lo de Arch viene de Arch; lo propio, del repositorio [paquetes](https://github.com/r0dr14n/vidra-os/releases/tag/paquetes), que se rehace solo cuando cambia algo.
 
 ## Límites de esta versión
 
