@@ -3,7 +3,7 @@
 
 Uso: generar.py carpeta    (necesita python-shapely, python-pillow y rsvg-convert)
 
-Las formas y la luz son las de Vidra Launcher:
+Las formas y la luz son las de Lucea Launcher:
   Líquido   esquinas continuas, color de cristal, canto con luz y agua en el fondo, como la gota de su icono.
   Blur      la forma de One UI, color vivo con luz Galaxy y símbolos en dos capas, una de ellas esmerilada.
   Material  círculos, flores y galletas de color plano, con el símbolo en el mismo tono.
@@ -40,7 +40,7 @@ SQUIRCLE = "M50 0C10 0 0 10 0 50C0 90 10 100 50 100C90 100 100 90 100 50C100 10 
 
 
 def redondeado(lado=100.0, esquina=.25):
-    """Cuadrado de esquinas continuas de Vidra Launcher."""
+    """Cuadrado de esquinas continuas de Lucea Launcher."""
     r = lado * esquina
     f = (1.5287, 1.0885, .8684, .6315, .3728, .1691, .0749)
 

@@ -1,4 +1,4 @@
-"""Física de Lucea Shell: los mismos muelles que Vidra Launcher y Vidra Keyboard.
+"""Física de Lucea Shell: los mismos muelles que Lucea Launcher y Lucea Keyboard.
 
   - Fisica: los números de una pulsación (gota, luz o ensanchado). Sin GTK, se puede probar aparte.
   - Vivo: envoltorio que da esa respuesta a cualquier botón, con onda hacia los vecinos.
