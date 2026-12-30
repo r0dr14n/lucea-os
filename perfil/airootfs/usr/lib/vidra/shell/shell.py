@@ -1138,7 +1138,7 @@ class Shell(Gtk.Application):
         extra = []
         if zona:
             # slurp deja arrastrar una zona, o pulsar una de las ventanas que se le pasan
-            cajas = "\n".join("{x},{y} {width}x{height}".format(**v["geometry"]) for v in self.ventanas if not v.get("minimized"))
+            cajas = "\n".join("{x},{y} {width}x{height}".format(**{k: round(n) for k, n in v["geometry"].items()}) for v in self.ventanas if not v.get("minimized"))
             p = nucleo.paleta(self.conf)
             color = nucleo.a_hex(p.get("marca", p["acento"]))
             r = subprocess.run(["slurp", "-b", "#00000066", "-c", color + "ff", "-B", "#00000033", "-w", "2"],
