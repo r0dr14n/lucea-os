@@ -64,5 +64,11 @@ jobs:
           name: lucea-os-iso
           path: salida/
           compression-level: 0
-          retention-days: 7
+          retention-days: 90
           if-no-files-found: error
+      - name: Publicar la versión, si las dos instalaciones han salido bien
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for c in no tpm; do grep -q '^TODO BIEN' "capturas/instalar-$c.txt" || { echo "::error::La instalación «$c» no ha pasado: no se publica"; exit 1; }; done
+          bash publicar.sh

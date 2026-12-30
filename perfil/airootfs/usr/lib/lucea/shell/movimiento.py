@@ -14,7 +14,7 @@ USUAL = .65
 
 class Aspecto:
     """Lo que comparten todas las piezas. Lo rellena la shell al cambiar la configuración."""
-    estilo = "liquido"
+    estilo = "puntos"
     fuerza = USUAL          # expresividad, de 0 a 1
     panel = (20, 40, 50, .3)  # color del panel: r, g, b de 0 a 255 y opacidad
     degradado = ()          # paradas (sitio, color, opacidad) del cristal, o vacío si es liso

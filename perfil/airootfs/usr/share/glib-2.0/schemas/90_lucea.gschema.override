@@ -3,8 +3,12 @@ sources=[('xkb', 'es')]
 
 [org.gnome.desktop.interface]
 color-scheme='prefer-dark'
-icon-theme='Lucea-Liquido'
-accent-color='purple'
+icon-theme='Lucea-Puntos'
+accent-color='red'
+
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/backgrounds/lucea/puntos.jpg'
+picture-uri-dark='file:///usr/share/backgrounds/lucea/puntos.jpg'
 
 [org.gnome.desktop.wm.preferences]
 button-layout='appmenu:minimize,maximize,close'

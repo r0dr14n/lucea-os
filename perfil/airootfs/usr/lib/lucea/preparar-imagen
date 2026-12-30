@@ -5,11 +5,11 @@ locale-gen
 rm -f /etc/os-release
 cat > /etc/os-release <<'F'
 NAME="Lucea OS"
-PRETTY_NAME="Lucea OS 0.3.3 (prueba)"
+PRETTY_NAME="Lucea OS 0.3.4 (prueba)"
 ID=lucea
 ID_LIKE=arch
 BUILD_ID=rolling
-ANSI_COLOR="38;2;162;148;220"
+ANSI_COLOR="38;2;239;51;41"
 HOME_URL="https://archlinux.org/"
 LOGO=lucea-logo
 F

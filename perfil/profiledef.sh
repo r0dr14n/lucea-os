@@ -4,7 +4,7 @@ iso_name="lucea-os"
 iso_label="LUCEA_03"
 iso_publisher="Lucea OS (basado en Arch Linux)"
 iso_application="Lucea OS, imagen de prueba"
-iso_version="0.3.3.$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m%d)"
+iso_version="0.3.4.$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m%d)"
 install_dir="arch"
 bootmodes=('bios.syslinux' 'uefi.systemd-boot')
 pacman_conf="pacman.conf"
