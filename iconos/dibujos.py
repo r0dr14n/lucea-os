@@ -48,7 +48,7 @@ NUBE = "M30 78 a18 18 0 0 1 -3 -35.700 a24 24 0 0 1 45 -3 a19.500 19.500 0 0 1 0
 BURBUJA = "M24 14 H76 a14 14 0 0 1 14 14 V56 a14 14 0 0 1 -14 14 H48 L30 86 a3 3 0 0 1 -5 -2.200 V70 H24 a14 14 0 0 1 -14 -14 V28 a14 14 0 0 1 14 -14 z"
 
 D = {
-    "gota": P(GOTA) + L("M39 53 L50 73 L61 53", 8, "H") + L("M30 53 C32 47 35 42 39 37", 4, "B"),
+    "gota": P(GOTA) + L("M43 48 V71 H59", 8, "H") + L("M30 53 C32 47 35 42 39 37", 4, "B"),
     "carpeta": P("M12 30 a10 10 0 0 1 10 -10 H38 a8 8 0 0 1 6 2.700 L50 29 H78 a10 10 0 0 1 10 10 V60 H12 z", "B") + R(8, 38, 84, 44, 11),
     "terminal": R(8, 15, 84, 70, 16, "B") + L("M28 36 L43 50 L28 64", 9) + L("M53 65 H72", 9),
     "editor": R(16, 8, 58, 84, 12, "B") + L("M30 28 H58 M30 44 H50", 6) + Q("M48 78 L51 64 L80 35 L90 45 L61 74 Z", 7),
@@ -118,13 +118,13 @@ D = {
 
 # dibujo, tono (0-360), segundo tono, forma en Material y nombres con los que lo piden los programas
 APPS = [
-    ("gota", 252, 188, "flor", "preferences-desktop-theme es.vidra.Ajustes vidra-ajustes"),
+    ("gota", 252, 188, "flor", "preferences-desktop-theme es.lucea.Ajustes lucea-ajustes"),
     ("carpeta", 208, 190, "circulo", "org.gnome.Nautilus system-file-manager org.gnome.Files nautilus thunar org.xfce.thunar"),
     ("terminal", 222, 262, "galleta", "org.gnome.Console utilities-terminal org.gnome.Terminal org.gnome.Ptyxis foot gnome-terminal"),
     ("editor", 36, 14, "circulo", "org.gnome.TextEditor accessories-text-editor org.gnome.gedit text-editor"),
-    ("lupa_pulso", 172, 205, "galleta", "utilities-system-monitor vidra-diagnostico"),
+    ("lupa_pulso", 172, 205, "galleta", "utilities-system-monitor lucea-diagnostico"),
     ("pulso", 152, 180, "circulo", "org.gnome.SystemMonitor gnome-system-monitor org.gnome.SystemMonitor.Devel"),
-    ("mando", 268, 318, "flor", "input-gaming applications-games vidra-modo-juego"),
+    ("mando", 268, 318, "flor", "input-gaming applications-games lucea-modo-juego"),
     ("bolsa", 330, 14, "galleta", "shelly com.shellyorg.shelly org.gnome.Software system-software-install"),
     ("rueda", 220, 212, "flor", "org.gnome.Settings preferences-system gnome-control-center org.gnome.ControlCenter applications-system"),
     ("deslizadores", 190, 226, "circulo", "org.gnome.tweaks gnome-tweaks org.gnome.Tweaks preferences-other"),

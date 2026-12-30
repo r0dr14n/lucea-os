@@ -1,9 +1,9 @@
-name: Prueba de Vidra Shell
+name: Prueba de Lucea Shell
 on:
   workflow_dispatch:
   push:
     branches: [main, trabajo]
-    paths: ['tienda/**', 'complemento/**', 'pruebas/shell*', 'perfil/airootfs/usr/lib/vidra/shell/**', '.github/workflows/shell.yml']
+    paths: ['tienda/**', 'complemento/**', 'pruebas/shell*', 'perfil/airootfs/usr/lib/lucea/shell/**', '.github/workflows/shell.yml']
 permissions:
   contents: write   # para dejar las capturas en la rama «capturas-shell»
 concurrency:
@@ -22,10 +22,10 @@ jobs:
           sudo modprobe vgem || (sudo apt-get update -q && sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" && sudo modprobe vgem) || true
           sudo modprobe vkms || true
           ls -l /dev/dri || true
-      - name: Abrir Vidra Shell y hacer capturas
+      - name: Abrir Lucea Shell y hacer capturas
         run: |
           D=""; [ -d /dev/dri ] && D="--device /dev/dri"
-          docker run --rm --privileged $D -v "$PWD:/vidra" archlinux:latest bash /vidra/pruebas/shell.sh /vidra/capturas 2>&1 | tee salida.txt
+          docker run --rm --privileged $D -v "$PWD:/lucea" archlinux:latest bash /lucea/pruebas/shell.sh /lucea/capturas 2>&1 | tee salida.txt
           mkdir -p capturas; sudo chown -R "$USER" capturas; cp salida.txt capturas/
       - name: Dejar las capturas en la rama «capturas-shell»
         if: always()

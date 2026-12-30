@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Instala Vidra OS en un disco virtual que ya tiene un Windows 11 de mentira y comprueba el resultado.
+"""Instala Lucea OS en un disco virtual que ya tiene un Windows 11 de mentira y comprueba el resultado.
 Uso (en Ubuntu, con sudo sin contraseña): instalar.py imagen.iso carpeta_de_capturas no|tpm|clave
 
 1. Crea un disco con las particiones de Windows 11 y un hueco, y apunta la suma de cada una.
 2. Arranca la ISO, instala en el hueco y vuelve a sumar: las de Windows tienen que ser idénticas.
 3. Arranca del disco, entra en el escritorio y hace comprobaciones dentro.
 4. Guarda una copia del sistema, arranca de ella y la recupera.
-5. Salta a Windows desde Vidra. Con «tpm», prueba además que sin el chip pide la contraseña.
+5. Salta a Windows desde Lucea. Con «tpm», prueba además que sin el chip pide la contraseña.
 """
 import json
 import os
@@ -19,7 +19,7 @@ import time
 
 iso, sal, cifrado = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), sys.argv[3]
 AQUI = os.path.dirname(os.path.abspath(__file__))
-T = f"/var/tmp/vidra-prueba-{cifrado}"
+T = f"/var/tmp/lucea-prueba-{cifrado}"
 CLAVE = "clavelarga99"
 os.makedirs(sal, exist_ok=True)
 sh = lambda *o, **k: subprocess.run(o, check=True, text=True, capture_output=True, **k).stdout  # noqa: E731
@@ -72,15 +72,15 @@ sh("sudo", "losetup", "-d", d)
 antes = sumas()
 
 # ------------------------------------------------------------ lo que se ejecuta dentro
-shutil.copy(os.path.join(AQUI, "../perfil/airootfs/usr/lib/vidra/instalador/motor"), T + "/plan/motor")
+shutil.copy(os.path.join(AQUI, "../perfil/airootfs/usr/lib/lucea/instalador/motor"), T + "/plan/motor")
 with open(T + "/plan/base.json", "w", encoding="utf-8") as f:
     json.dump({"modo": "hueco", "cifrado": cifrado, "clave": CLAVE, "nombre": "Adrián Prueba", "usuario": "adrian", "equipo": "pcprueba",
                "contrasena": "clave1234", "pedir_clave": False}, f)
 guiones = {
     "p": r'''exec >/dev/ttyS0 2>&1
-cp /mnt/motor /usr/lib/vidra/instalador/motor; chmod 755 /usr/lib/vidra/instalador/motor
+cp /mnt/motor /usr/lib/lucea/instalador/motor; chmod 755 /usr/lib/lucea/instalador/motor
 efibootmgr -q -c -d /dev/vda -p 1 -L "Windows Boot Manager" -l '\EFI\Microsoft\Boot\bootmgfw.efi'
-M=/usr/lib/vidra/instalador/motor
+M=/usr/lib/lucea/instalador/motor
 $M discos | tee /tmp/d.json
 python3 - <<P
 import json
@@ -89,27 +89,27 @@ assert d["windows"]
 json.dump({**json.load(open("/mnt/base.json")), "disco": d["disco"], "hueco": d["huecos"][0]}, open("/tmp/p.json", "w"))
 P
 # Un plan que no cuadra no puede escribir nada
-sed 's/"sectores": [0-9]*/"sectores": 77/' /tmp/p.json | $M instalar && echo VIDRA-MAL-ACEPTADO
-date +%s; $M instalar < /tmp/p.json; echo "VIDRA-INSTALADO $?"; date +%s
+sed 's/"sectores": [0-9]*/"sectores": 77/' /tmp/p.json | $M instalar && echo LUCEA-MAL-ACEPTADO
+date +%s; $M instalar < /tmp/p.json; echo "LUCEA-INSTALADO $?"; date +%s
 efibootmgr
-sync; echo VIDRA-FIN-p; sleep 2; poweroff
+sync; echo LUCEA-FIN-p; sleep 2; poweroff
 ''',
     "q": r'''exec >/dev/ttyS0 2>&1
 echo "=== DISCOS"; findmnt -no SOURCE,FSROOT,TARGET -t btrfs,vfat; lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT
 echo "=== FALLOS"; systemctl --failed --no-legend --plain
-echo "=== USUARIO"; id adrian; id vidra; hostname; sudo -l -U adrian | tail -2; cat /etc/vidra/arranque.conf | grep =; timedatectl | grep -i "local\|zone"
-echo "=== SOBRAS"; ls /usr/lib/vidra/instalador /etc/polkit-1/rules.d/60-vidra-prueba.rules /etc/mkinitcpio.conf.d/archiso.conf /home; pacman -Q mkinitcpio-archiso
-echo "=== PAQUETES"; pacman -Qkq vidra-os linux systemd | head; ls -la /boot /boot/loader/entries; pacman -Sy; pacman -Qu | head
+echo "=== USUARIO"; id adrian; id lucea; hostname; sudo -l -U adrian | tail -2; cat /etc/lucea/arranque.conf | grep =; timedatectl | grep -i "local\|zone"
+echo "=== SOBRAS"; ls /usr/lib/lucea/instalador /etc/polkit-1/rules.d/60-lucea-prueba.rules /etc/mkinitcpio.conf.d/archiso.conf /home; pacman -Q mkinitcpio-archiso
+echo "=== PAQUETES"; pacman -Qkq lucea-os linux systemd | head; ls -la /boot /boot/loader/entries; pacman -Sy; pacman -Qu | head
 echo "=== FLATPAK"; flatpak list --app --columns=application
-echo "=== COPIA"; /usr/lib/vidra/instantanea; ls /boot/loader/entries /boot/vidra-copias
-E=$(basename /boot/loader/entries/vidra-copia-*.conf); cat /boot/loader/entries/$E; bootctl set-oneshot "$E"; journalctl -b -p err --no-pager -o cat | sort | uniq -c | sort -rn | head -15
-echo VIDRA-FIN-q; sync; sleep 1; systemctl reboot
+echo "=== COPIA"; /usr/lib/lucea/instantanea; ls /boot/loader/entries /boot/lucea-copias
+E=$(basename /boot/loader/entries/lucea-copia-*.conf); cat /boot/loader/entries/$E; bootctl set-oneshot "$E"; journalctl -b -p err --no-pager -o cat | sort | uniq -c | sort -rn | head -15
+echo LUCEA-FIN-q; sync; sleep 1; systemctl reboot
 ''',
     "r": r'''exec >/dev/ttyS0 2>&1
 echo "=== ARRANCADO DE"; findmnt -no FSROOT /; grep " / " /etc/fstab
-vidra-recuperar; echo "recuperar $?"
+lucea-recuperar; echo "recuperar $?"
 T=$(mktemp -d); mount -o subvolid=5 "$(findmnt -no SOURCE / | sed 's/\[.*//')" $T; ls $T; grep " / " $T/@/etc/fstab; umount $T
-echo VIDRA-FIN-r; sync; sleep 1; systemctl start vidra-cambio@windows
+echo LUCEA-FIN-r; sync; sleep 1; systemctl start lucea-cambio@windows
 '''}
 for n, t in guiones.items():
     with open(f"{T}/plan/{n}", "w", encoding="utf-8") as f:
@@ -240,11 +240,11 @@ try:
     time.sleep(7)
     m.foto("asistente")
     m.consola("p")
-    prueba("El instalador acaba", m.esperar("VIDRA-FIN-p", 1200))
+    prueba("El instalador acaba", m.esperar("LUCEA-FIN-p", 1200))
     t = m.leer()
-    prueba("Rechaza un plan que no cuadra", "VIDRA-MAL-ACEPTADO" not in t and "El espacio libre ha cambiado" in t)
-    prueba("Instala sin errores", "VIDRA-INSTALADO 0" in t, t[-1500:])
-    prueba("Vidra OS arranca la primera y Windows sigue apuntado", bool(re.search(r"\* Vidra OS", t)) and "Windows Boot Manager" in t.split("VIDRA-INSTALADO")[-1])
+    prueba("Rechaza un plan que no cuadra", "LUCEA-MAL-ACEPTADO" not in t and "El espacio libre ha cambiado" in t)
+    prueba("Instala sin errores", "LUCEA-INSTALADO 0" in t, t[-1500:])
+    prueba("Lucea OS arranca la primera y Windows sigue apuntado", bool(re.search(r"\* Lucea OS", t)) and "Windows Boot Manager" in t.split("LUCEA-INSTALADO")[-1])
     time.sleep(8)
 finally:
     m.cerrar()
@@ -264,7 +264,7 @@ if not mal:
         time.sleep(45)
         m.foto("escritorio")
         m.consola("q", "clave1234")
-        prueba("Comprobaciones dentro", m.esperar("VIDRA-FIN-q", 240))
+        prueba("Comprobaciones dentro", m.esperar("LUCEA-FIN-q", 240))
         t = m.leer()
         prueba("Usuario y equipo", "uid=1000(adrian)" in t and ("no such user" in t or "no existe ese usuario" in t) and "pcprueba" in t and "windows=si" in t, t[-800:])
         prueba("sudo pide contraseña", "NOPASSWD" not in t)
@@ -282,7 +282,7 @@ if not mal:
         m.tecla("esc")
         time.sleep(2)
         m.consola("r", "clave1234")
-        prueba("Recupera la copia", m.esperar("VIDRA-FIN-r", 120))
+        prueba("Recupera la copia", m.esperar("LUCEA-FIN-r", 120))
         t = m.leer().split("=== ARRANCADO DE")[-1]
         prueba("Era la copia y queda como sistema", "/@instantaneas/" in t and "recuperar 0" in t and "@averiada" in t, t)
         time.sleep(25)

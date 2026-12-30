@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recorre Vidra Shell y hace capturas. Lo llama shell.sh."""
+"""Recorre Lucea Shell y hace capturas. Lo llama shell.sh."""
 import glob
 import json
 import os
@@ -7,7 +7,7 @@ import subprocess
 import sys
 import time
 
-sys.path.insert(0, "/usr/lib/vidra/shell")
+sys.path.insert(0, "/usr/lib/lucea/shell")
 import nucleo  # noqa: E402
 
 SAL = os.environ["SAL"]
@@ -58,7 +58,7 @@ def raton(x, y):
 
 def dock_en_pantalla():
     """Zona del panel del dock que recibe el ratón: vacía cuando está escondido."""
-    return [v for v in c.pedir("window-rules/list-views") if v["app-id"] == "vidra-dock"][0]
+    return [v for v in c.pedir("window-rules/list-views") if v["app-id"] == "lucea-dock"][0]
 
 
 foto("inicio", 5)
@@ -182,18 +182,18 @@ for est in ("liquido", "blur", "material", "puntos"):
     v = c.ventanas()
     if v:
         c.pedir("wayfire/set-config-options", **{"animate/squeezimize_duration": "4000ms linear",
-                                                  "animate/duration": "4000ms linear", "vidra/puntos": "4000ms linear"})
+                                                  "animate/duration": "4000ms linear", "lucea/puntos": "4000ms linear"})
         c.pedir("wm-actions/set-minimized", view_id=v[0]["id"], state=True)
         for k, espera in enumerate((.2, .6, .6, .6) if est in ("liquido", "puntos") else (1.4,)):
             foto(f"{est}-minimizando{k}", espera)
         time.sleep(3)
         c.pedir("wm-actions/set-minimized", view_id=v[0]["id"], state=False)
         time.sleep(5)
-subprocess.run(["vidra-shell", "grabar"], check=False)
+subprocess.run(["lucea-shell", "grabar"], check=False)
 foto("grabando", 5)
-subprocess.run(["vidra-shell", "grabar"], check=False)
+subprocess.run(["lucea-shell", "grabar"], check=False)
 foto("grabado", 2.5)
-subprocess.Popen(["vidra-shell", "zona"])
+subprocess.Popen(["lucea-shell", "zona"])
 time.sleep(2)
 raton(300, 200)
 c.pedir("stipc/feed_button", combo="BTN_LEFT", mode="press")
@@ -215,8 +215,8 @@ with open("/tmp/casa/discos.json", "w", encoding="utf-8") as f:
         {"disco": "/dev/sda", "modelo": "Kingston A400", "serie": "Y", "bytes": 480 * G, "tabla": "gpt", "windows": False, "bitlocker": False,
          "trozos": [{"inicio": 1, "bytes": 480 * G, "nombre": "Juegos", "clase": "otra"}], "huecos": [], "mayor_hueco": 0, "en_uso": False}]}, f)
 for paso in ("inicio", "disco", "cifrado", "usuario", "resumen"):
-    p = subprocess.Popen(["python3", "/usr/lib/vidra/instalador/asistente"],
-                         env={**os.environ, "VIDRA_INSTALADOR_PRUEBA": "/tmp/casa/discos.json", "VIDRA_INSTALADOR_PASO": paso})
+    p = subprocess.Popen(["python3", "/usr/lib/lucea/instalador/asistente"],
+                         env={**os.environ, "LUCEA_INSTALADOR_PRUEBA": "/tmp/casa/discos.json", "LUCEA_INSTALADOR_PASO": paso})
     foto(f"instalador-{paso}", 4.5)
     p.kill()
     time.sleep(1)
@@ -232,7 +232,7 @@ raton(ANCHO - 60, ALTO // 2)
 c.pedir("stipc/feed_button", combo="BTN_LEFT", mode="full")
 poner(estilo="puntos", claro=False)
 time.sleep(2)
-subprocess.Popen(["vidra-ajustes"])
+subprocess.Popen(["lucea-ajustes"])
 foto("puntos-ajustes", 7)
 subprocess.run(["gdbus", "call", "--session", "--dest", "org.freedesktop.Notifications", "--object-path",
                 "/org/freedesktop/Notifications", "--method", "org.freedesktop.Notifications.Notify", "Prueba", "0",
@@ -241,14 +241,14 @@ foto("puntos-aviso", 1.5)
 poner(estilo="liquido", claro=True, dock="izquierda")
 foto("claro-izquierda", 3)
 poner(estilo="liquido", claro=False, dock="abajo")
-subprocess.Popen(["vidra-ajustes"])
+subprocess.Popen(["lucea-ajustes"])
 foto("ajustes", 7)
 subprocess.run(["gdbus", "call", "--session", "--dest", "org.freedesktop.Notifications", "--object-path",
                 "/org/freedesktop/Notifications", "--method", "org.freedesktop.Notifications.Notify", "Prueba", "0",
                 "", "Descarga terminada", "Tu juego ya está listo", "[]", "{}", "5000"], check=False)
 foto("aviso", 1.5)
 subprocess.run(["pkill", "-f", "ajustes.py"], check=False)
-subprocess.Popen(["vidra-ajustes", "--prueba"])
+subprocess.Popen(["lucea-ajustes", "--prueba"])
 for i in range(4):
     foto(f"verla-ahora{i}", .7)
 print("Wayfire sigue abierto:", wf.poll() is None)

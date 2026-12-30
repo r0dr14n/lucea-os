@@ -1,0 +1,6 @@
+[Unit]
+Description=Cambiar Lucea a modo %i
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/lucea/cambiar %i

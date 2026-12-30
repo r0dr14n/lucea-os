@@ -1,6 +1,6 @@
-# Vidra OS 0.3.0
+# Lucea OS 0.3.0
 
-Sistema basado en Arch Linux para usar el PC como consola, con mando, o como ordenador normal con Vidra Shell, un escritorio propio sobre Wayfire.
+Sistema basado en Arch Linux para usar el PC como consola, con mando, o como ordenador normal con Lucea Shell, un escritorio propio sobre Wayfire.
 Esta versión arranca desde un USB y **no se instala ni toca los discos**. Sirve para saber si el Modo juego funciona en tu PC.
 
 ## Al encender
@@ -14,9 +14,9 @@ Esta versión arranca desde un USB y **no se instala ni toca los discos**. Sirve
 
 Si gamescope falla dos veces, pasa solo al modo compatible. Si se queda la pantalla en negro sin fallar, reinicia y pulsa X.
 
-## Vidra Shell
+## Lucea Shell
 
-Cuatro estéticas (**Líquido**, **Blur**, **Material** y **Puntos**), cada una con sus ajustes y animaciones guardados aparte. Se cambian en los ajustes rápidos (arriba a la derecha) o en **Ajustes de Vidra**.
+Cuatro estéticas (**Líquido**, **Blur**, **Material** y **Puntos**), cada una con sus ajustes y animaciones guardados aparte. Se cambian en los ajustes rápidos (arriba a la derecha) o en **Ajustes de Lucea**.
 
 | Atajo | Qué hace |
 |---|---|
@@ -29,15 +29,15 @@ Cuatro estéticas (**Líquido**, **Blur**, **Material** y **Puntos**), cada una 
 | Windows + D | Mostrar el escritorio |
 | Windows + G | Modo juego |
 | Windows + T | Terminal |
-| Windows + coma | Ajustes de Vidra |
+| Windows + coma | Ajustes de Lucea |
 | Alt + Tab | Cambiar de ventana |
 | Impr Pant | Captura de pantalla |
 
-El dock se esconde solo y aparece al llevar el ratón al borde de la pantalla. Las aplicaciones se abren maximizadas. Las dos cosas se cambian en **Ajustes de Vidra > Escritorio**, y sus animaciones en **Animaciones**, por estilo.
+El dock se esconde solo y aparece al llevar el ratón al borde de la pantalla. Las aplicaciones se abren maximizadas. Las dos cosas se cambian en **Ajustes de Lucea > Escritorio**, y sus animaciones en **Animaciones**, por estilo.
 
-El cajón, los ajustes rápidos y los avisos salen del botón que los abre y vuelven a él, y los botones se deforman al pulsarlos según el estilo. Cuánto, se elige en **Ajustes de Vidra > Animaciones > Expresividad**.
+El cajón, los ajustes rápidos y los avisos salen del botón que los abre y vuelven a él, y los botones se deforman al pulsarlos según el estilo. Cuánto, se elige en **Ajustes de Lucea > Animaciones > Expresividad**.
 
-En **Líquido**, el cristal lleva un degradado con nivel (de «Sin» a «Máximo»), dirección y colores a elegir en **Ajustes de Vidra > Estética > Degradado**.
+En **Líquido**, el cristal lleva un degradado con nivel (de «Sin» a «Máximo»), dirección y colores a elegir en **Ajustes de Lucea > Estética > Degradado**.
 
 **Puntos** es blanco y negro con matriz de puntos y un solo color para señalar. Es un diseño propio, sin relación con ninguna marca.
 
@@ -45,7 +45,7 @@ En **Líquido**, el cristal lleva un degradado con nivel (de «Sin» a «Máximo
 
 **Capturas:** `Impr Pant` guarda la pantalla, `Mayús + Impr Pant` una zona o una ventana, y `Super + R` empieza y para una grabación con el sonido del PC. También están en los ajustes rápidos.
 
-**Iconos:** hay cuatro paquetes, Vidra Líquido, Vidra Blur, Vidra Material y Vidra Puntos, y cada estilo empieza con el suyo. Se cambian en **Ajustes de Vidra > Estética > Iconos**. Los de otras aplicaciones se ponen en la misma forma sin tocar su dibujo. Se dibujan en `iconos/`; para volver a crearlos: `python3 iconos/generar.py perfil/airootfs/usr/share/icons` (necesita python-shapely, python-pillow y librsvg).
+**Iconos:** hay cuatro paquetes, Lucea Líquido, Lucea Blur, Lucea Material y Lucea Puntos, y cada estilo empieza con el suyo. Se cambian en **Ajustes de Lucea > Estética > Iconos**. Los de otras aplicaciones se ponen en la misma forma sin tocar su dibujo. Se dibujan en `iconos/`; para volver a crearlos: `python3 iconos/generar.py perfil/airootfs/usr/share/icons` (necesita python-shapely, python-pillow y librsvg).
 
 **Tienda** es [Shelly](https://github.com/Seafoam-Labs/Shelly-ALPM): instala aplicaciones de Flathub y paquetes de Arch. El AUR viene apagado. En esta imagen de prueba no pide contraseña para instalar, y lo instalado desaparece al apagar.
 
@@ -53,7 +53,7 @@ Todo se puede hacer también con el ratón. Si Wayfire no arrancara, se abre GNO
 
 ## Grabarla en un USB desde Windows
 
-1. Descarga `vidra-os-iso` de la pestaña Actions y descomprímelo.
+1. Descarga `lucea-os-iso` de la pestaña Actions y descomprímelo.
 2. Grábalo con balenaEtcher o Rufus (en Rufus, elige «modo imagen DD»). **Se borra todo el USB**: comprueba que eliges el correcto.
 3. En la BIOS, desactiva Secure Boot. Antes, si Windows usa BitLocker, guarda la clave de recuperación.
 4. Conecta el monitor a la RTX, pon el adaptador del mando y arranca desde el USB. Mejor con cable de red.
@@ -63,39 +63,40 @@ Todo se puede hacer también con el ratón. Si Wayfire no arrancara, se abre GNO
 1. Que A entra en el Modo juego y Steam se maneja entero con el mando. La primera vez tarda, porque Steam se descarga.
 2. Un juego pequeño.
 3. «Cambiar al escritorio» desde el menú de apagado de Steam, y volver con el icono **Modo juego**.
-4. Las cuatro estéticas y sus animaciones, con **Ajustes de Vidra > Animaciones > Verla ahora**.
-5. En el escritorio, abre **Diagnóstico de Vidra** y haz una foto o copia del texto.
+4. Las cuatro estéticas y sus animaciones, con **Ajustes de Lucea > Animaciones > Verla ahora**.
+5. En el escritorio, abre **Diagnóstico de Lucea** y haz una foto o copia del texto.
 
 ## Instalarla junto a Windows 11
 
 1. En Windows, guarda lo importante y la clave de BitLocker ([aka.ms/myrecoverykey](https://aka.ms/myrecoverykey)).
 2. Clic derecho en Inicio > **Administración de discos** > clic derecho en C: > **Reducir volumen**. Déjalo «Sin asignar». Mínimo 40 GB.
-3. Apaga con **Mayús + Apagar** y desactiva el **arranque seguro** (Secure Boot) en la placa: Vidra OS aún no está firmada.
-4. Arranca el USB en modo UEFI, entra en el Escritorio y abre **Instalar Vidra OS**.
+3. Apaga con **Mayús + Apagar** y desactiva el **arranque seguro** (Secure Boot) en la placa: Lucea OS aún no está firmada.
+4. Arranca el USB en modo UEFI, entra en el Escritorio y abre **Instalar Lucea OS**.
 
-El instalador solo crea dos particiones dentro del hueco: su propio arranque (2 GB) y el sistema (Btrfs). No monta, no mueve ni cambia las de Windows, y la prueba automática lo comprueba byte a byte. Al encender sale el selector de Vidra, con Windows en la **B** del mando o la tecla **W**. También está en los ajustes rápidos.
+El instalador solo crea dos particiones dentro del hueco: su propio arranque (2 GB) y el sistema (Btrfs). No monta, no mueve ni cambia las de Windows, y la prueba automática lo comprueba byte a byte. Al encender sale el selector de Lucea, con Windows en la **B** del mando o la tecla **W**. También está en los ajustes rápidos.
 
 **Cifrado (opcional, LUKS2):** con contraseña cada vez, o que se abra solo con el chip TPM 2.0 del PC. La segunda protege el disco si se lo llevan suelto, pero no si se llevan el PC entero.
 
-**Copias del sistema:** antes de actualizar piezas importantes se guarda una copia, y se conservan tres. Si algo va mal, se elige en el menú de arranque y Vidra ofrece dejarla fija. Los archivos personales no cambian.
+**Copias del sistema:** antes de actualizar piezas importantes se guarda una copia, y se conservan tres. Si algo va mal, se elige en el menú de arranque y Lucea ofrece dejarla fija. Los archivos personales no cambian.
 
 **Actualizaciones:** lo de Arch viene de Arch; lo propio, del repositorio [paquetes](https://github.com/r0dr14n/vidra-os/releases/tag/paquetes), que se rehace solo cuando cambia algo.
 
 ## Límites de esta versión
 
-- **Todo vive en la memoria RAM**: al apagar se pierden la sesión de Steam y los juegos descargados.
-- Usuario y contraseña: `vidra` / `vidra`. No lleva acceso remoto (SSH).
-- Aún no lleva instalador ni instantáneas.
-- El cristal se aplica a los paneles de Vidra, no al interior de las aplicaciones.
+- **Desde el USB todo vive en la memoria**: al apagar se pierde lo que instales. Instalada en el disco, no.
+- En el USB, usuario y contraseña son `lucea` / `lucea`. No lleva acceso remoto (SSH).
+- Hay que desactivar el arranque seguro (Secure Boot).
+- El instalador no encoge particiones: el hueco se hace desde Windows.
+- El cristal se aplica a los paneles de Lucea, no al interior de las aplicaciones.
 - Para mandos por Bluetooth directo o adaptador oficial de Xbox faltan `xpadneo` y `xone`. Con cable o con 8BitDo no hacen falta.
 
 ## Estructura
 
 - `perfil/`: receta de la ISO para `archiso`
-- `perfil/airootfs/usr/lib/vidra/`: selector de arranque y cambio de modo
-- `perfil/airootfs/usr/bin/vidra-juego`: sesión de Modo juego
-- `perfil/airootfs/etc/vidra/arranque.conf`: segundos de espera, opción de serie y contraseña
-- `perfil/airootfs/usr/lib/vidra/shell/`: Vidra Shell y sus ajustes
+- `perfil/airootfs/usr/lib/lucea/`: selector de arranque y cambio de modo
+- `perfil/airootfs/usr/bin/lucea-juego`: sesión de Modo juego
+- `perfil/airootfs/etc/lucea/arranque.conf`: segundos de espera, opción de serie y contraseña
+- `perfil/airootfs/usr/lib/lucea/shell/`: Lucea Shell y sus ajustes
 - `complemento/`: complemento de Wayfire con el cristal, el muelle y el destino del genio
 - `construir.sh`: genera la ISO en Arch Linux
 - `pruebas/`: comprobaciones rápidas y arranque en máquina virtual

@@ -1,0 +1,23 @@
+#!/bin/bash
+# Se ejecuta una sola vez, al montar la imagen.
+set -e
+locale-gen
+rm -f /etc/os-release
+cat > /etc/os-release <<'F'
+NAME="Lucea OS"
+PRETTY_NAME="Lucea OS 0.3.0 (prueba)"
+ID=lucea
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;80;200;230"
+HOME_URL="https://archlinux.org/"
+LOGO=archlinux-logo
+F
+# mkarchiso vacía /boot al terminar, y el instalador necesita los microcódigos
+install -Dm644 -t /usr/lib/lucea/ucode /boot/*-ucode.img
+# Las aplicaciones de Flathub llegan en un archivo, para no perder permisos ni enlaces por el camino
+if [ -f /var/lib/lucea/flatpak.tar ]; then
+  mkdir -p /var/lib/flatpak
+  tar -C /var/lib/flatpak -xpf /var/lib/lucea/flatpak.tar
+  rm -r /var/lib/lucea
+fi

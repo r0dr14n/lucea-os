@@ -15,7 +15,7 @@ sys.dont_write_bytecode = True
 
 
 def cargar():
-    ruta = os.path.join(AIR, "usr/lib/vidra/selector")
+    ruta = os.path.join(AIR, "usr/lib/lucea/selector")
     cargador = importlib.machinery.SourceFileLoader("selector", ruta)
     m = importlib.util.module_from_spec(importlib.util.spec_from_loader("selector", cargador))
     cargador.exec_module(m)
@@ -35,9 +35,9 @@ assert s.decidir("mando", 3, 0, 1) is None  # mover un stick no decide
 assert s.decidir("teclado", 1, 57, 1) == "escritorio"
 assert s.decidir("raton", 2, 0, 5) is None  # mover el ratón no decide
 assert s.decidir("raton", 1, s.BTN_LEFT, 1) == "escritorio"
-assert s.modo_forzado("quiet vidra.modo=escritorio x") == "escritorio"
-assert s.modo_forzado("vidra.modo=otro") is None
-c = s.leer_conf(os.path.join(AIR, "etc/vidra/arranque.conf"))
+assert s.modo_forzado("quiet lucea.modo=escritorio x") == "escritorio"
+assert s.modo_forzado("lucea.modo=otro") is None
+c = s.leer_conf(os.path.join(AIR, "etc/lucea/arranque.conf"))
 assert c["espera"] == 10 and c["predeterminado"] == "juego"
 
 # Dibujo en varias resoluciones, sin salirse de la pantalla
@@ -56,29 +56,29 @@ assert s.convertir(Image.new("RGB", (1, 1), (255, 0, 0)), 16)[0] == b"\x00\xf8"
 
 # poner-modo escribe lo que GDM espera
 with tempfile.TemporaryDirectory() as t:
-    os.makedirs(t + "/etc/vidra")
+    os.makedirs(t + "/etc/lucea")
 
     def poner(modo, clave):
-        with open(t + "/etc/vidra/arranque.conf", "w", encoding="utf-8") as f:
-            f.write(f"usuario=vidra\npedir_clave={clave}\n")
-        r = subprocess.run(["bash", AIR + "/usr/lib/vidra/poner-modo", modo],
-                           env={**os.environ, "VIDRA_RAIZ": t}, stderr=subprocess.DEVNULL, check=False)
+        with open(t + "/etc/lucea/arranque.conf", "w", encoding="utf-8") as f:
+            f.write(f"usuario=lucea\npedir_clave={clave}\n")
+        r = subprocess.run(["bash", AIR + "/usr/lib/lucea/poner-modo", modo],
+                           env={**os.environ, "LUCEA_RAIZ": t}, stderr=subprocess.DEVNULL, check=False)
         if r.returncode:
             return r.returncode
         with open(t + "/etc/gdm/custom.conf", encoding="utf-8") as f:
             auto = "Enable=True" in f.read()
-        with open(t + "/var/lib/AccountsService/users/vidra", encoding="utf-8") as f:
+        with open(t + "/var/lib/AccountsService/users/lucea", encoding="utf-8") as f:
             return re.search(r"Session=(.*)", f.read())[1], auto
 
-    assert poner("juego", "no") == ("vidra-juego", True)
-    assert poner("escritorio", "no") == ("vidra", True)
-    assert poner("escritorio", "si") == ("vidra", False)
-    assert poner("juego", "si") == ("vidra-juego", True)
+    assert poner("juego", "no") == ("lucea-juego", True)
+    assert poner("escritorio", "no") == ("lucea", True)
+    assert poner("escritorio", "si") == ("lucea", False)
+    assert poner("juego", "si") == ("lucea-juego", True)
     assert poner("compatible", "si") == ("gnome", True)
     assert poner("nada", "no") == 2
 
-# Núcleo de Vidra Shell
-sys.path.insert(0, AIR + "/usr/lib/vidra/shell")
+# Núcleo de Lucea Shell
+sys.path.insert(0, AIR + "/usr/lib/lucea/shell")
 import nucleo as nuc  # noqa: E402
 assert nuc.validar(None) == nuc.DEFECTO and nuc.validar({"estilo": 3, "comun": {"tam_iconos": 900}})["comun"]["tam_iconos"] == 96
 raro = nuc.validar({"estilos": {"blur": {"abrir": "genio", "tinte": "rojo", "gelatina": 1}}})
@@ -149,12 +149,12 @@ with open(os.path.join(os.path.dirname(AIR), "packages.x86_64"), encoding="utf-8
 import glob  # noqa: E402
 import xml.dom.minidom  # noqa: E402
 usados = set()
-for ruta in glob.glob(AIR + "/usr/lib/vidra/shell/*.py"):
+for ruta in glob.glob(AIR + "/usr/lib/lucea/shell/*.py"):
     with open(ruta, encoding="utf-8") as f:
         usados |= set(re.findall(r'"([a-z][a-z-]+-symbolic)"', f.read()))
 usados |= {f"audio-volume-{x}-symbolic" for x in ("low", "medium", "high")}
 listas = []
-for tema in ("Vidra-Liquido", "Vidra-Blur", "Vidra-Material", "Vidra-Puntos"):
+for tema in ("Lucea-Liquido", "Lucea-Blur", "Lucea-Material", "Lucea-Puntos"):
     base, hay = f"{AIR}/usr/share/icons/{tema}", set()
     assert os.path.exists(base + "/index.theme")
     for ruta in glob.glob(base + "/*/*/*.svg"):
@@ -173,7 +173,7 @@ assert s.decidir("teclado", 1, s.KEY_W, 1) == "escritorio" and s.decidir("teclad
 s.Pantalla(1920, 1080, "juego", True)
 
 # Instalador: huecos, detección de Windows y planes que hay que rechazar
-cargador = importlib.machinery.SourceFileLoader("motor", os.path.join(AIR, "usr/lib/vidra/instalador/motor"))
+cargador = importlib.machinery.SourceFileLoader("motor", os.path.join(AIR, "usr/lib/lucea/instalador/motor"))
 mt = importlib.util.module_from_spec(importlib.util.spec_from_loader("motor", cargador))
 cargador.exec_module(mt)
 tb = {"label": "gpt", "sectorsize": 512, "firstlba": 34, "lastlba": 209715166, "partitions": [
@@ -187,7 +187,7 @@ assert mt.es_windows([{"parttype": mt.MSR.lower()}, {"fstype": "ntfs"}]) and mt.
 assert not mt.es_windows([{"fstype": "ntfs"}])
 hueco = {"inicio": 63154176, "sectores": 145127424, "bytes": 74 * 10 ** 9}
 visto = {"uefi": True, "tpm": False, "discos": [{"disco": "/dev/sda", "modelo": "M", "serie": "S", "bytes": 107 * 10 ** 9, "trozos": [], "huecos": [hueco], "en_uso": False}]}
-bueno = {"disco": "/dev/sda", "modo": "hueco", "hueco": hueco, "usuario": "adrian", "nombre": "Adrián", "equipo": "vidra", "contrasena": "1234", "cifrado": "no", "clave": ""}
+bueno = {"disco": "/dev/sda", "modo": "hueco", "hueco": hueco, "usuario": "adrian", "nombre": "Adrián", "equipo": "lucea", "contrasena": "1234", "cifrado": "no", "clave": ""}
 mt.comprobar(bueno, visto)
 for mal in ({"disco": "/dev/sdb"}, {"hueco": {**hueco, "inicio": 2048}}, {"modo": "entero", "huella": "otra"}, {"modo": "entero"}, {"usuario": "root"},
             {"usuario": "a b"}, {"equipo": "x;y"}, {"contrasena": "1"}, {"cifrado": "tpm", "clave": "12345678"}, {"cifrado": "clave", "clave": "corta"}, {"nombre": "a:b"}):
@@ -218,7 +218,7 @@ for est in nuc.ESTILOS:
         assert fuerza == 0 or cambio > .04, (est, fuerza, cambio)
 for letra, filas in mv.LUCES.items():
     assert len(filas.split()) == 7 and len({len(x) for x in filas.split()}) == 1, letra
-assert all(mv.luces(f"{h}:{m:02d}")[1] < 32 for h in range(24) for m in range(60)) and mv.luces("Vidra")[0]
+assert all(mv.luces(f"{h}:{m:02d}")[1] < 32 for h in range(24) for m in range(60)) and mv.luces("Lucea")[0]
 m = mv.Muelle(0, .78, 480)
 m.ir(1, impulso=5)
 tope = 0

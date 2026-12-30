@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Lucea: Modo juego
+Comment=Steam con mando
+Exec=/usr/bin/lucea-juego
+Type=Application
+DesktopNames=gamescope

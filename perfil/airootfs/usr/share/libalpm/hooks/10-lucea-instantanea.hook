@@ -1,0 +1,18 @@
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = linux
+Target = systemd
+Target = glibc
+Target = mesa
+Target = nvidia-utils
+Target = nvidia-open
+Target = wayfire
+Target = gtk4
+Target = gdm
+Target = lucea-os
+
+[Action]
+Description = Guardando una copia del sistema por si algo va mal...
+When = PreTransaction
+Exec = /usr/lib/lucea/instantanea

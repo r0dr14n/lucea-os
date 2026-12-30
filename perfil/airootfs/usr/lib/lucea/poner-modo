@@ -1,0 +1,28 @@
+#!/bin/bash
+# Deja preparado GDM para entrar en: juego | compatible | escritorio  (como root)
+set -eu
+RAIZ="${LUCEA_RAIZ:-}"   # solo para las pruebas
+modo="${1:-}"
+usuario=lucea; pedir_clave=no
+while IFS='=' read -r clave valor; do
+  case "$clave" in
+    usuario) usuario="$valor" ;;
+    pedir_clave) pedir_clave="$valor" ;;
+  esac
+done < "$RAIZ/etc/lucea/arranque.conf"
+auto=True
+case "$modo" in
+  juego) sesion=lucea-juego ;;
+  compatible) sesion=gnome ;;
+  escritorio) sesion=lucea; [ "$pedir_clave" = si ] && auto=False ;;
+  *) echo "Uso: poner-modo juego|compatible|escritorio" >&2; exit 2 ;;
+esac
+mkdir -p "$RAIZ/run/lucea" "$RAIZ/etc/gdm" "$RAIZ/var/lib/AccountsService/users"
+echo "$modo" > "$RAIZ/run/lucea/modo"
+printf '[daemon]\nAutomaticLoginEnable=%s\nAutomaticLogin=%s\n' "$auto" "$usuario" > "$RAIZ/etc/gdm/custom.conf"
+f="$RAIZ/var/lib/AccountsService/users/$usuario"
+if [ -f "$f" ] && grep -q '^Session=' "$f"; then
+  sed -i "s/^Session=.*/Session=$sesion/" "$f"
+else
+  printf '[User]\nSession=%s\nSystemAccount=false\n' "$sesion" > "$f"
+fi

@@ -2,6 +2,6 @@
 Type=Application
 Name=Discord
 Comment=Habla con tus amigos por voz, vídeo y texto. Se instala al abrirla por primera vez
-Exec=/usr/lib/vidra/al-abrir com.discordapp.Discord Discord %U
+Exec=/usr/lib/lucea/al-abrir com.discordapp.Discord Discord %U
 Icon=internet-chat
 Categories=Network;InstantMessaging;Chat;

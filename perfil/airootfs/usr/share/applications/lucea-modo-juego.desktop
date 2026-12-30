@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Modo juego
+Comment=Cierra el escritorio y abre Steam para usarlo con el mando
+Exec=/usr/bin/lucea-modo juego
+Icon=input-gaming
+Categories=Game;

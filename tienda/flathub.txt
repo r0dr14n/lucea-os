@@ -1,5 +1,5 @@
 # Aplicaciones de Flathub que van dentro de la imagen. La Tienda las mantiene al día.
-# Discord y Spotify no están aquí: no se pueden repartir dentro de otra imagen y se instalan al abrirlas (usr/lib/vidra/al-abrir).
+# Discord y Spotify no están aquí: no se pueden repartir dentro de otra imagen y se instalan al abrirlas (usr/lib/lucea/al-abrir).
 com.heroicgameslauncher.hgl
 com.vysp3r.ProtonPlus
 org.localsend.localsend_app

@@ -1,0 +1,28 @@
+#!/bin/bash
+# Abre una aplicación de Flathub y, si no está, la instala antes. Uso: al-abrir id nombre [argumentos]
+# Es para las que sus dueños no dejan repartir dentro de otra imagen: se descargan de su origen.
+set -u
+ID="$1"; NOMBRE="$2"; shift 2
+if ! flatpak info "$ID" >/dev/null 2>&1; then
+  if ! nm-online -q -t 5; then
+    zenity --error --title="$NOMBRE" --text="$NOMBRE se instala la primera vez que se abre, y ahora no hay conexión a internet."
+    exit 1
+  fi
+  exec 9>"${XDG_RUNTIME_DIR:-/tmp}/lucea-instalar-$ID"
+  flock -n 9 || exit 0
+  REGISTRO=$(mktemp)
+  flatpak install --system --noninteractive -y flathub "$ID" >"$REGISTRO" 2>&1 &
+  I=$!
+  (while kill -0 "$I" 2>/dev/null; do sleep .5; done) |
+    zenity --progress --pulsate --auto-close --no-cancel --width=380 --title="$NOMBRE" \
+      --text="Instalando $NOMBRE. Solo pasa la primera vez."
+  if ! wait "$I"; then
+    zenity --error --no-markup --title="$NOMBRE" --text="No se ha podido instalar $NOMBRE.
+
+$(tail -n 3 "$REGISTRO")"
+    rm -f "$REGISTRO"; exit 1
+  fi
+  rm -f "$REGISTRO"
+  exec 9>&-
+fi
+exec flatpak run "$ID" "$@"

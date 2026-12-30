@@ -12,7 +12,7 @@ import time
 iso, salida = sys.argv[1], os.path.abspath(sys.argv[2])
 con_tecla = "tecla" in sys.argv[3:]
 os.makedirs(salida, exist_ok=True)
-enchufe = f"/tmp/vidra-qmp-{os.getpid()}"
+enchufe = f"/tmp/lucea-qmp-{os.getpid()}"
 firmware = next(p for p in ("/usr/share/ovmf/OVMF.fd", "/usr/share/OVMF/OVMF_CODE_4M.fd") if os.path.exists(p))
 kvm = os.access("/dev/kvm", os.W_OK)
 vm = subprocess.Popen([

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ajustes de Lucea
+Comment=Estética, animaciones, dock y fondo
+Exec=/usr/bin/lucea-ajustes
+Icon=preferences-desktop-theme
+Categories=Settings;
+StartupWMClass=es.lucea.Ajustes
