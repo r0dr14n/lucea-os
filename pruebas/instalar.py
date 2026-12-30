@@ -264,7 +264,7 @@ if not mal:
         time.sleep(45)
         m.foto("escritorio")
         m.consola("q", "clave1234")
-        prueba("Comprobaciones dentro", m.esperar("LUCEA-FIN-q", 240))
+        prueba("Comprobaciones dentro", m.esperar("LUCEA-FIN-q", 200))
         t = m.leer()
         prueba("Usuario y equipo", "uid=1000(adrian)" in t and ("no such user" in t or "no existe ese usuario" in t) and "pcprueba" in t and "windows=si" in t, t[-800:])
         prueba("sudo pide contraseña", "NOPASSWD" not in t)
@@ -272,6 +272,8 @@ if not mal:
         prueba("Aplicaciones de Flathub", "com.heroicgameslauncher.hgl" in t)
         if cifrado != "no":
             prueba("Está cifrado", "crypto_LUKS" in t)
+        if "LUCEA-FIN-q" not in t:
+            raise SystemExit("FALLA: no se ha podido entrar en el escritorio instalado")
         if cifrado == "clave":
             time.sleep(28)
             m.escribir(CLAVE + "\n")

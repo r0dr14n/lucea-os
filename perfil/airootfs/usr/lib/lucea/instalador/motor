@@ -321,7 +321,8 @@ def preparar(plan, dev, uuid_raiz, uuid_luks, uuid_arranque, windows):
     if uuid_luks:
         opciones = "discard,tpm2-device=auto" if plan["cifrado"] == "tpm" else "discard"
         raiz = f"rd.luks.name={uuid_luks}=lucea rd.luks.options={opciones} " + raiz
-    linea = f"{raiz} rw nvidia_drm.modeset=1 nvidia_drm.fbdev=1 quiet loglevel=3"
+    # Con «quiet» el núcleo no enciende la pantalla hasta que hay texto, y el selector no se vería: de ahí fbcon=nodefer
+    linea = f"{raiz} rw nvidia_drm.modeset=1 nvidia_drm.fbdev=1 quiet loglevel=3 fbcon=nodefer"
     escribir("/etc/lucea/linea-de-arranque", linea + "\n")
     comun = "linux /vmlinuz-linux\ninitrd /initramfs-linux.img\n"
     escribir("/boot/loader/loader.conf", "default lucea.conf\ntimeout 2\neditor no\nconsole-mode keep\n", 0o600)

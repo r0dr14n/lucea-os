@@ -304,7 +304,18 @@ class Framebuffer:
         except (OSError, struct.error):
             os.close(self.fd)
             raise
+        self.encender(var)
         self.id = self.identidad()
+
+    def encender(self, var):
+        """Obliga a mostrar esta pantalla aunque nadie la haya usado aún (pasa si el arranque es silencioso)."""
+        v = bytearray(var)
+        struct.pack_into("I", v, 84, 128)       # activate = FB_ACTIVATE_NOW | FB_ACTIVATE_FORCE
+        for orden, dato in ((0x4601, bytes(v)), (0x4611, 0)):   # FBIOPUT_VSCREENINFO y FBIOBLANK (encendida)
+            try:
+                fcntl.ioctl(self.fd, orden, dato)
+            except OSError as e:
+                print("Encender la pantalla:", e, flush=True)
 
     @classmethod
     def identidad(cls):
