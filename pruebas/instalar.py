@@ -180,10 +180,10 @@ class Maquina:
         while time.time() < fin:
             r = self.foto("espera")
             img = Image.open(r).convert("RGB").resize((480, 270))
-            if sum(1 for p in img.getdata() if abs(p[0] - 76) + abs(p[1] - 175) + abs(p[2] - 80) < 40) > 20:
+            if sum(1 for p in list(getattr(img, "get_flattened_data", img.getdata)()) if abs(p[0] - 76) + abs(p[1] - 175) + abs(p[2] - 80) < 40) > 20:
                 return True
             os.remove(r)
-            time.sleep(2.5)
+            time.sleep(.4)
         self.foto("sin-selector")
         return False
 
