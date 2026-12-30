@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'pruebas/shell*', '.github/workflows/shell.yml']
+    paths-ignore: ['**.md', 'pruebas/shell*', 'pruebas/instalar.py', '.github/workflows/shell.yml', '.github/workflows/paquetes.yml', '.github/workflows/instalador.yml']
 permissions:
   contents: write   # para dejar las capturas en la rama «capturas»
 concurrency:
@@ -37,6 +37,15 @@ jobs:
           sudo chmod 666 /dev/kvm || true
           python3 pruebas/arrancar.py salida/*.iso capturas/solo
           python3 pruebas/arrancar.py salida/*.iso capturas/escritorio tecla
+      - name: Instalarla junto a un Windows de mentira
+        id: instalar
+        continue-on-error: true
+        run: |
+          sudo rm -rf /var/tmp/vidra-*; df -h /
+          sudo apt-get install -y -q swtpm ntfs-3g gdisk dosfstools mtools systemd-boot-efi python3-pil
+          mkdir -p capturas
+          python3 pruebas/instalar.py salida/*.iso capturas/instalar-no no 2>&1 | tee capturas/instalar-no.txt
+          python3 pruebas/instalar.py salida/*.iso capturas/instalar-tpm tpm 2>&1 | tee capturas/instalar-tpm.txt
       - name: Dejar las capturas en la rama «capturas»
         if: always()
         env:

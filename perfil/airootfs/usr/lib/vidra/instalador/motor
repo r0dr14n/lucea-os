@@ -1,0 +1,469 @@
+#!/usr/bin/python3
+"""Motor del instalador de Vidra OS (como root).
+
+  motor discos     Dice en JSON qué discos hay y dónde cabe Vidra OS. No escribe nada.
+  motor instalar   Lee el plan en JSON por la entrada y lo instala. Va contando el avance, una línea JSON por paso.
+
+Reglas para no romper lo que haya en el disco:
+  - En un hueco solo se crean particiones nuevas dentro de él. Las demás no se montan, no se mueven y no se cambian.
+  - Antes y después de crear las particiones se compara la tabla entera. Si lo que había no está igual, se para.
+  - Lo que se formatea se busca por el identificador que este programa acaba de ponerle, nunca por su número.
+  - Si algo falla, se quitan las particiones creadas y el hueco queda como estaba.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import uuid
+
+GB = 1000 ** 3
+MIB = 1024 ** 2
+MINIMO = 40 * GB
+ARRANQUE = 2048 * MIB
+ESP = "C12A7328-F81F-11D2-BA4B-00A0C93EC93B"
+MSR = "E3C9E316-0B5C-4DB8-817D-F92DF00215AE"
+DATOS_WINDOWS = "EBD0A0A2-B9E5-4433-87C0-68B6B72699C7"
+RECUPERACION = "DE94BBA4-06D1-4D40-A16A-BFD50179D6AC"
+SFS = "/run/archiso/bootmnt/arch/x86_64/airootfs.sfs"
+MONTE = "/mnt/vidra-destino"
+OPC = "noatime,compress=zstd:1"
+SUBVOLUMENES = {"@": "/", "@home": "/home", "@log": "/var/log", "@cache": "/var/cache", "@flatpak": "/var/lib/flatpak"}
+REPO = "https://github.com/r0dr14n/vidra-os/releases/download/paquetes"
+
+
+class Fallo(Exception):
+    """Error que se cuenta tal cual a quien está instalando."""
+
+
+def correr(*orden, entrada=None, entorno=None, vale=(0,)):
+    r = subprocess.run(orden, input=entrada, capture_output=True, text=True, check=False,
+                       env={**os.environ, "LC_ALL": "C", **(entorno or {})})
+    if r.returncode not in vale:
+        raise Fallo(f"Ha fallado «{orden[0]}»: {(r.stderr or r.stdout).strip()[-400:]}")
+    return r.stdout
+
+
+def decir(p, texto):
+    print(json.dumps({"p": round(p, 1), "t": texto}, ensure_ascii=False), flush=True)
+
+
+# ------------------------------------------------------------ mirar los discos
+
+def tabla(disco):
+    """Tabla de particiones según sfdisk, o None si el disco no tiene."""
+    r = subprocess.run(["sfdisk", "--json", disco], capture_output=True, text=True, check=False,
+                       env={**os.environ, "LC_ALL": "C"})
+    return json.loads(r.stdout)["partitiontable"] if r.returncode == 0 and r.stdout.strip() else None
+
+
+def huecos(t):
+    """Trozos libres de una tabla GPT, alineados a 1 MiB: [(primer sector, sectores)]."""
+    s = int(t.get("sectorsize", 512))
+    paso = MIB // s
+    libre, pos = [], int(t["firstlba"])
+    fin = int(t["lastlba"]) + 1
+    for ini, tam in sorted((int(p["start"]), int(p["size"])) for p in t.get("partitions", [])) + [(fin, 0)]:
+        a = -(-pos // paso) * paso
+        b = ini // paso * paso
+        if b > a:
+            libre.append((a, b - a))
+        pos = max(pos, ini + tam)
+    return libre
+
+
+def es_windows(partes):
+    tipos = {str(p.get("parttype") or "").upper() for p in partes}
+    return any(p.get("fstype") == "BitLocker" for p in partes) or (
+        MSR in tipos and any(p.get("fstype") == "ntfs" for p in partes))
+
+
+def disco_del_usb():
+    r = subprocess.run(["findmnt", "-no", "SOURCE", "/run/archiso/bootmnt"], capture_output=True, text=True, check=False)
+    dev = r.stdout.strip()
+    if not dev:
+        return None
+    padre = subprocess.run(["lsblk", "-no", "PKNAME", dev], capture_output=True, text=True, check=False).stdout.split()
+    return "/dev/" + padre[0] if padre else dev
+
+
+def nombre_parte(p):
+    tipo, fs = str(p.get("parttype") or "").upper(), p.get("fstype")
+    if tipo == ESP:
+        return "Arranque"
+    if tipo == MSR:
+        return "Reservada de Windows"
+    if tipo == RECUPERACION:
+        return "Recuperación de Windows"
+    if fs == "BitLocker":
+        return "Windows (con BitLocker)"
+    if fs == "ntfs":
+        return p.get("label") or "Windows"
+    return p.get("label") or fs or "Otra"
+
+
+def discos():
+    usb = disco_del_usb()
+    d = json.loads(correr("lsblk", "-J", "-b", "-o", "NAME,PATH,SIZE,MODEL,SERIAL,TRAN,TYPE,RM,RO,PTTYPE,PARTTYPE,FSTYPE,LABEL,MOUNTPOINTS"))
+    sal = []
+    for x in d["blockdevices"]:
+        if x["type"] != "disk" or x["ro"] or not x["size"] or x["path"] == usb or re.match(r"/dev/(zram|loop|sr|fd|ram)", x["path"]):
+            continue
+        if x.get("tran") == "usb" or x.get("rm"):
+            continue    # los USB se dejan fuera para no equivocarse
+        partes = x.get("children") or []
+        t = tabla(x["path"])
+        s = int(t.get("sectorsize", 512)) if t else 512
+        gpt = bool(t) and t["label"] == "gpt"
+        libres = [{"inicio": a, "sectores": n, "bytes": n * s} for a, n in huecos(t)] if gpt else []
+        por_dev = {p["path"]: p for p in partes}
+        trozos = [{"inicio": int(p["start"]), "bytes": int(p["size"]) * s, "nombre": nombre_parte(por_dev.get(p["node"], {})),
+                   "clase": "windows" if es_windows([por_dev.get(p["node"], {}), {"parttype": MSR}]) or
+                   str(p.get("type", "")).upper() in (MSR, RECUPERACION) else "otra"} for p in (t or {}).get("partitions", [])]
+        trozos += [{"inicio": h["inicio"], "bytes": h["bytes"], "nombre": "Libre", "clase": "libre"} for h in libres if h["bytes"] > 64 * MIB]
+        sal.append({"disco": x["path"], "modelo": (x.get("model") or "Disco").strip(), "serie": x.get("serial") or "", "bytes": x["size"],
+                    "tabla": t["label"] if t else None, "windows": es_windows(partes),
+                    "bitlocker": any(p.get("fstype") == "BitLocker" for p in partes),
+                    "trozos": sorted(trozos, key=lambda p: p["inicio"]),
+                    "huecos": [h for h in libres if h["bytes"] >= MINIMO], "mayor_hueco": max([h["bytes"] for h in libres], default=0),
+                    "en_uso": any(m for p in [x, *partes] for m in p.get("mountpoints") or [])})
+    return {"uefi": os.path.isdir("/sys/firmware/efi"), "tpm": hay_tpm(), "minimo": MINIMO, "discos": sal}
+
+
+def hay_tpm():
+    try:
+        with open("/sys/class/tpm/tpm0/tpm_version_major", encoding="ascii") as f:
+            return f.read().strip() == "2"
+    except OSError:
+        return False
+
+
+# ------------------------------------------------------------ comprobar el plan
+
+def comprobar(plan, vistos):
+    if not vistos["uefi"]:
+        raise Fallo("El USB ha arrancado en modo antiguo (BIOS). Arráncalo eligiendo la opción UEFI.")
+    d = next((x for x in vistos["discos"] if x["disco"] == plan.get("disco")), None)
+    if not d:
+        raise Fallo("El disco elegido ya no está.")
+    if d["en_uso"]:
+        raise Fallo("El disco está en uso. Cierra lo que tengas abierto de él y vuelve a intentarlo.")
+    if plan["modo"] == "hueco":
+        h = plan["hueco"]
+        if not any(x["inicio"] == h["inicio"] and x["sectores"] == h["sectores"] for x in d["huecos"]):
+            raise Fallo("El espacio libre ha cambiado desde que lo elegiste. Vuelve atrás y elígelo otra vez.")
+    elif plan["modo"] == "entero":
+        # Lo que se vio al elegir tiene que ser exactamente lo que se va a borrar
+        if plan.get("huella") != huella(d):
+            raise Fallo("El disco ha cambiado desde que lo elegiste. Vuelve atrás y elígelo otra vez.")
+        if d["bytes"] < MINIMO:
+            raise Fallo("El disco es demasiado pequeño.")
+    else:
+        raise Fallo("Plan desconocido.")
+    if not re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", plan["usuario"]) or plan["usuario"] in RESERVADOS:
+        raise Fallo("El nombre de usuario no vale.")
+    if not re.fullmatch(r"[a-zA-Z0-9]([a-zA-Z0-9-]{0,40}[a-zA-Z0-9])?", plan["equipo"]):
+        raise Fallo("El nombre del equipo no vale.")
+    if len(plan["contrasena"]) < 4 or "\n" in plan["contrasena"] or re.search(r"[:\n]", plan["nombre"]):
+        raise Fallo("La contraseña o el nombre no valen.")
+    if plan["cifrado"] not in ("no", "clave", "tpm"):
+        raise Fallo("Tipo de cifrado desconocido.")
+    if plan["cifrado"] != "no" and (len(plan["clave"]) < 8 or "\n" in plan["clave"]):
+        raise Fallo("La contraseña del cifrado tiene que tener al menos 8 caracteres.")
+    if plan["cifrado"] == "tpm" and not vistos["tpm"]:
+        raise Fallo("Este PC no tiene el chip TPM 2.0 activado.")
+    return d
+
+
+RESERVADOS = {"root", "bin", "daemon", "mail", "ftp", "http", "nobody", "dbus", "gdm", "polkitd", "rtkit", "avahi", "colord", "flatpak",
+              "geoclue", "tss", "uuidd", "git", "wheel", "users", "audio", "video", "games", "input", "storage", "alpm"}
+
+
+def huella(d):
+    return "|".join(str(x) for x in (d["disco"], d["modelo"], d["serie"], d["bytes"], len(d["trozos"])))
+
+
+# ------------------------------------------------------------ particiones
+
+def particionar(plan, disco):
+    """Crea las dos particiones y devuelve sus rutas estables: (arranque, sistema)."""
+    ids = (str(uuid.uuid4()), str(uuid.uuid4()))
+    antes = tabla(disco)
+    if plan["modo"] == "entero":
+        correr("wipefs", "-af", disco)
+        correr("sgdisk", "--zap-all", disco, vale=(0, 2))
+        correr("sgdisk", "--clear", disco)
+        antes = tabla(disco)
+        a, n = max(huecos(antes), key=lambda h: h[1])
+    else:
+        a, n = plan["hueco"]["inicio"], plan["hueco"]["sectores"]
+        with open("/run/vidra-tabla-anterior.txt", "w", encoding="utf-8") as f:
+            f.write(correr("sfdisk", "--dump", disco))
+    s = int(antes.get("sectorsize", 512))
+    medio = a + ARRANQUE // s
+    correr("sgdisk", "-a", str(MIB // s),
+           "-n", f"0:{a}:{medio - 1}", "-t", "0:EF00", "-c", "0:Vidra arranque", "-u", f"0:{ids[0]}", disco)
+    try:
+        correr("sgdisk", "-a", str(MIB // s),
+               "-n", f"0:{medio}:{a + n - 1}", "-t", "0:8300", "-c", "0:Vidra", "-u", f"0:{ids[1]}", disco)
+        subprocess.run(["partprobe", disco], capture_output=True, check=False)
+        subprocess.run(["udevadm", "settle", "-t", "20"], check=False)
+        despues = tabla(disco)
+
+        def clave(p):
+            return p.get("uuid"), p["start"], p["size"], p.get("type"), p.get("name"), p.get("attrs")
+        nuevas = {i.upper() for i in ids}
+        quedan = [clave(p) for p in despues["partitions"] if p["uuid"].upper() not in nuevas]
+        if sorted(map(str, quedan)) != sorted(str(clave(p)) for p in antes.get("partitions", [])):
+            raise Fallo("La tabla de particiones no ha quedado como debía. No se sigue.")
+        rutas = []
+        for i in ids:
+            ruta = "/dev/disk/by-partuuid/" + i
+            for _ in range(40):
+                if os.path.exists(ruta):
+                    break
+                time.sleep(.25)
+            else:
+                raise Fallo("El sistema no ve las particiones nuevas.")
+            real = os.path.realpath(ruta)
+            if not any(p["node"] == real and p["uuid"].upper() == i.upper() for p in despues["partitions"]):
+                raise Fallo("Una partición nueva no está donde debía. No se sigue.")
+            rutas.append(ruta)
+    except Exception:
+        quitar(disco, ids)
+        raise
+    return rutas, ids
+
+
+def quitar(disco, ids):
+    """Borra de la tabla solo las particiones creadas por este programa."""
+    t = tabla(disco)
+    if not t:
+        return
+    mias = {i.upper() for i in ids}
+    for p in t.get("partitions", []):
+        if p["uuid"].upper() in mias:
+            n = re.search(r"(\d+)$", p["node"])[1]
+            subprocess.run(["wipefs", "-af", p["node"]], capture_output=True, check=False)
+            subprocess.run(["sgdisk", "-d", n, disco], capture_output=True, check=False)
+    subprocess.run(["partprobe", disco], capture_output=True, check=False)
+
+
+# ------------------------------------------------------------ instalar
+
+def escribir(ruta, texto, modo=0o644):
+    ruta = MONTE + ruta
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    with open(ruta, "w", encoding="utf-8") as f:
+        f.write(texto)
+    os.chmod(ruta, modo)
+
+
+def borrar(*rutas):
+    for r in rutas:
+        r = MONTE + r
+        if os.path.isdir(r) and not os.path.islink(r):
+            shutil.rmtree(r)
+        elif os.path.lexists(r):
+            os.remove(r)
+
+
+def dentro(*orden, entrada=None, vale=(0,)):
+    return correr("arch-chroot", MONTE, *orden, entrada=entrada, vale=vale)
+
+
+def copiar_sistema(desde, hasta):
+    p = subprocess.Popen(["unsquashfs", "-f", "-percentage", "-d", MONTE, SFS], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    cola, ultimo = "", -1
+    while (c := p.stdout.read(16)):
+        cola = (cola + c)[-3000:]
+        m = re.findall(r"(\d{1,3})\s*%?[\r\n]", cola)
+        if m and int(m[-1]) != ultimo and int(m[-1]) <= 100:
+            ultimo = int(m[-1])
+            decir(desde + (hasta - desde) * ultimo / 100, "Copiando el sistema")
+    if p.wait() not in (0, 2) or not os.path.exists(MONTE + "/usr/lib/os-release"):
+        raise Fallo("No se ha podido copiar el sistema. ¿El USB está bien? " + cola[-300:])
+
+
+def preparar(plan, dev, uuid_raiz, uuid_luks, uuid_arranque, windows):
+    """Convierte la copia del USB en un sistema instalado."""
+    usuario = plan["usuario"]
+    # Lo que solo tiene sentido en el USB
+    borrar("/etc/mkinitcpio.conf.d/archiso.conf", "/etc/polkit-1/rules.d/60-vidra-prueba.rules", "/etc/sudoers.d/10-vidra",
+           "/etc/systemd/system/etc-pacman.d-gnupg.mount", "/etc/systemd/system/pacman-init.service",
+           "/etc/systemd/system/multi-user.target.wants/pacman-init.service", "/etc/systemd/journald.conf.d/volatile-storage.conf",
+           "/etc/systemd/logind.conf.d/do-not-suspend.conf", "/var/lib/AccountsService/users/vidra",
+           "/usr/share/applications/vidra-instalar.desktop", "/usr/lib/vidra/instalador", "/usr/lib/vidra/preparar-imagen")
+    escribir("/etc/sudoers.d/10-vidra", "%wheel ALL=(ALL:ALL) ALL\n", 0o440)
+    # Montajes
+    fila = "UUID={} {:<18} btrfs {},subvol={} 0 0\n"
+    escribir("/etc/fstab", "# Vidra OS\n" + "".join(fila.format(uuid_raiz, m, OPC, s) for s, m in SUBVOLUMENES.items()) +
+             f"UUID={uuid_arranque} /boot              vfat fmask=0077,dmask=0077 0 2\n")
+    # Arranque
+    for n in ("amd-ucode.img", "intel-ucode.img"):
+        if os.path.exists(f"{MONTE}/usr/lib/vidra/ucode/{n}"):
+            shutil.copy(f"{MONTE}/usr/lib/vidra/ucode/{n}", f"{MONTE}/boot/{n}")
+    nucleos = sorted(os.listdir(MONTE + "/usr/lib/modules"))
+    nucleos = [n for n in nucleos if os.path.exists(f"{MONTE}/usr/lib/modules/{n}/vmlinuz")]
+    if len(nucleos) != 1:
+        raise Fallo(f"No se encuentra el núcleo ({nucleos}).")
+    shutil.copy(f"{MONTE}/usr/lib/modules/{nucleos[0]}/vmlinuz", MONTE + "/boot/vmlinuz-linux")
+    cifrado = " sd-encrypt" if uuid_luks else ""
+    escribir("/etc/mkinitcpio.conf.d/vidra.conf",
+             f"HOOKS=(base systemd keyboard autodetect microcode modconf sd-vconsole block{cifrado} filesystems fsck)\n"
+             "# «keyboard» va antes de «autodetect» para que valga cualquier teclado, no solo el de ahora\nMODULES=(btrfs)\n")
+    escribir("/etc/mkinitcpio.d/linux.preset",
+             'ALL_kver="/boot/vmlinuz-linux"\nPRESETS=(\'default\')\ndefault_image="/boot/initramfs-linux.img"\n')
+    raiz = "root=/dev/mapper/vidra" if uuid_luks else f"root=UUID={uuid_raiz}"
+    if uuid_luks:
+        opciones = "discard,tpm2-device=auto" if plan["cifrado"] == "tpm" else "discard"
+        raiz = f"rd.luks.name={uuid_luks}=vidra rd.luks.options={opciones} " + raiz
+    linea = f"{raiz} rw nvidia_drm.modeset=1 nvidia_drm.fbdev=1 quiet loglevel=3"
+    escribir("/etc/vidra/linea-de-arranque", linea + "\n")
+    comun = "linux /vmlinuz-linux\ninitrd /initramfs-linux.img\n"
+    escribir("/boot/loader/loader.conf", "default vidra.conf\ntimeout 2\neditor no\nconsole-mode keep\n", 0o600)
+    escribir("/boot/loader/entries/vidra.conf", f"title Vidra OS\nsort-key 10\n{comun}options {linea} rootflags=subvol=@\n", 0o600)
+    escribir("/boot/loader/entries/vidra-escritorio.conf",
+             f"title Vidra OS, directo al escritorio\nsort-key 11\n{comun}options {linea} rootflags=subvol=@ vidra.modo=escritorio\n", 0o600)
+    # Equipo, hora y usuario
+    escribir("/etc/hostname", plan["equipo"] + "\n")
+    if windows:
+        # Windows guarda la hora local en la placa; si no se usa igual, cada sistema descoloca al otro
+        escribir("/etc/adjtime", "0.0 0 0.0\n0\nLOCAL\n")
+    dentro("userdel", "-rf", "vidra", vale=(0, 6, 12))
+    dentro("groupdel", "vidra", vale=(0, 6))
+    dentro("useradd", "-m", "-u", "1000", "-U", "-G", "wheel", "-c", plan["nombre"], "-s", "/usr/bin/bash", usuario)
+    dentro("chpasswd", entrada=f"{usuario}:{plan['contrasena']}\n")
+    escribir(f"/var/lib/AccountsService/users/{usuario}", "[User]\nSession=vidra\nSystemAccount=false\n", 0o600)
+    escribir("/etc/gdm/custom.conf", f"[daemon]\nAutomaticLoginEnable=True\nAutomaticLogin={usuario}\n")
+    with open(MONTE + "/etc/vidra/arranque.conf", encoding="utf-8") as f:
+        conf = [x for x in f.read().splitlines() if not re.match(r"(usuario|pedir_clave|windows)=", x)]
+    conf += [f"usuario={usuario}", f"pedir_clave={'si' if plan.get('pedir_clave') else 'no'}", f"windows={'si' if windows else 'no'}"]
+    escribir("/etc/vidra/arranque.conf", "\n".join(conf) + "\n")
+    # Las redes wifi y los mandos ya emparejados en el USB siguen valiendo
+    for ruta in ("/etc/NetworkManager/system-connections", "/var/lib/bluetooth"):
+        if os.path.isdir(ruta):
+            shutil.copytree(ruta, MONTE + ruta, dirs_exist_ok=True)
+    # Actualizaciones de Vidra OS
+    with open(MONTE + "/etc/pacman.conf", encoding="utf-8") as f:
+        pac = f.read()
+    if "\n[vidra]\n" not in pac:
+        i = pac.index("\n[core]\n")
+        pac = pac[:i] + f"\n# Lo propio de Vidra OS: escritorio, iconos y Tienda\n[vidra]\nSigLevel = Optional TrustAll\nServer = {REPO}\n" + pac[i:]
+        escribir("/etc/pacman.conf", pac)
+    with open(MONTE + "/etc/os-release", encoding="utf-8") as f:
+        texto = f.read()
+    escribir("/etc/os-release", texto.replace(" (prueba)", ""))
+
+
+def instalar(plan):
+    vistos = discos()
+    comprobar(plan, vistos)
+    if not os.path.exists(SFS):
+        raise Fallo("Esto solo funciona desde el USB de Vidra OS.")
+    disco, ids = plan["disco"], None
+    windows = any(x["windows"] for x in vistos["discos"] if plan["modo"] == "hueco" or x["disco"] != disco)
+    try:
+        decir(1, "Preparando el espacio")
+        (p_arranque, p_raiz), ids = particionar(plan, disco)
+        for p in (p_arranque, p_raiz):
+            correr("wipefs", "-af", p)
+        correr("mkfs.fat", "-F", "32", "-n", "VIDRA_BOOT", p_arranque)
+        dev, uuid_luks = p_raiz, ""
+        if plan["cifrado"] != "no":
+            decir(3, "Cifrando")
+            correr("cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode", "--label", "VIDRA_CIFRADO", "--key-file", "-", p_raiz,
+                   entrada=plan["clave"])
+            correr("cryptsetup", "open", "--allow-discards", "--key-file", "-", p_raiz, "vidra", entrada=plan["clave"])
+            uuid_luks = correr("cryptsetup", "luksUUID", p_raiz).strip()
+            dev = "/dev/mapper/vidra"
+            if plan["cifrado"] == "tpm":
+                correr("systemd-cryptenroll", "--tpm2-device=auto", "--tpm2-pcrs=7", p_raiz, entorno={"PASSWORD": plan["clave"]})
+        decir(5, "Dando formato")
+        correr("mkfs.btrfs", "-f", "-L", "Vidra", dev)
+        os.makedirs(MONTE, exist_ok=True)
+        correr("mount", dev, MONTE)
+        for s in [*SUBVOLUMENES, "@instantaneas"]:
+            correr("btrfs", "subvolume", "create", f"{MONTE}/{s}")
+        correr("umount", MONTE)
+        for s, m in SUBVOLUMENES.items():
+            os.makedirs(MONTE + m, exist_ok=True)
+            correr("mount", "-o", f"{OPC},subvol={s}", dev, MONTE + m)
+        copiar_sistema(6, 82)
+        os.makedirs(MONTE + "/boot", exist_ok=True)
+        correr("mount", "-o", "fmask=0077,dmask=0077", p_arranque, MONTE + "/boot")
+        decir(83, "Configurando tu usuario")
+        uuid_raiz = correr("blkid", "-s", "UUID", "-o", "value", "-c", "/dev/null", dev).strip()
+        uuid_arr = correr("blkid", "-s", "UUID", "-o", "value", "-c", "/dev/null", p_arranque).strip()
+        if not uuid_raiz or not uuid_arr:
+            raise Fallo("No se han podido identificar las particiones nuevas.")
+        preparar(plan, dev, uuid_raiz, uuid_luks, uuid_arr, windows)
+        decir(87, "Preparando las actualizaciones")
+        dentro("pacman-key", "--init")
+        dentro("pacman-key", "--populate", "archlinux")
+        dentro("pacman", "-Rdd", "--noconfirm", "--noscriptlet", "mkinitcpio-archiso")
+        dentro("systemctl", "enable", "fstrim.timer", "systemd-boot-update.service")
+        decir(91, "Preparando el arranque")
+        dentro("mkinitcpio", "-P")
+        dentro("bootctl", "install", "--no-variables", "--esp-path=/boot")
+        for f in ("/boot/vmlinuz-linux", "/boot/initramfs-linux.img", "/boot/EFI/systemd/systemd-bootx64.efi"):
+            if not os.path.getsize(MONTE + f):
+                raise Fallo(f"Falta {f}")
+        entrada_uefi(disco, p_arranque)
+        decir(97, "Guardando")
+        if os.path.exists("/run/vidra-tabla-anterior.txt"):
+            shutil.copy("/run/vidra-tabla-anterior.txt", MONTE + "/var/log/vidra-tabla-anterior.txt")
+        correr("sync")
+        soltar()
+    except BaseException:
+        soltar()
+        if ids:
+            quitar(disco, ids)
+        raise
+    decir(100, "Listo")
+
+
+def entrada_uefi(disco, p_arranque):
+    """Apunta Vidra OS en la placa, la primera. La entrada de Windows no se toca."""
+    real = os.path.realpath(p_arranque)
+    num = re.search(r"(\d+)$", real)[1]
+    for m in re.finditer(r"^Boot([0-9A-F]{4})\*? Vidra OS\b", correr("efibootmgr"), re.M):
+        correr("efibootmgr", "-q", "-b", m[1], "-B")    # de una instalación anterior
+    correr("efibootmgr", "-q", "--create", "--disk", disco, "--part", num, "--label", "Vidra OS",
+           "--loader", "\\EFI\\systemd\\systemd-bootx64.efi")
+
+
+def soltar():
+    subprocess.run(["sync"], check=False)
+    subprocess.run(["umount", "-R", MONTE], capture_output=True, check=False)
+    if os.path.exists("/dev/mapper/vidra"):
+        for _ in range(5):
+            if subprocess.run(["cryptsetup", "close", "vidra"], capture_output=True, check=False).returncode == 0:
+                break
+            time.sleep(1)
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] not in ("discos", "instalar"):
+        sys.exit("Uso: motor discos|instalar")
+    if os.geteuid():
+        sys.exit("Hay que ser administrador")
+    if sys.argv[1] == "discos":
+        print(json.dumps(discos(), ensure_ascii=False))
+        return 0
+    try:
+        instalar(json.load(sys.stdin))
+        return 0
+    except Fallo as e:
+        print(json.dumps({"error": str(e)}, ensure_ascii=False), flush=True)
+    except Exception as e:  # pylint: disable=broad-except
+        print(json.dumps({"error": f"Error inesperado: {e!r}"}, ensure_ascii=False), flush=True)
+    return 1
+
+
+if __name__ == "__main__":
+    tempfile.tempdir = "/run"
+    sys.exit(main())

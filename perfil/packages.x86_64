@@ -21,6 +21,11 @@ exfatprogs
 gptfdisk
 parted
 rsync
+squashfs-tools
+cryptsetup
+tpm2-tss
+efibootmgr
+ntfs-3g
 zram-generator
 # Red y Bluetooth
 networkmanager
@@ -46,7 +51,8 @@ lib32-vulkan-intel
 vulkan-radeon
 lib32-vulkan-radeon
 vulkan-tools
-# Vidra Shell
+# Vidra Shell (vidra-os lo crea paquetes/crear.sh)
+vidra-os
 wayfire
 gtk4-layer-shell
 librsvg

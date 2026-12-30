@@ -202,6 +202,24 @@ foto("eligiendo-zona", .6)
 c.pedir("stipc/feed_button", combo="BTN_LEFT", mode="release")
 foto("zona-hecha", 2)
 subprocess.run("ls -la /tmp/casa/*/Grab* /tmp/casa/*/Capt*; file /tmp/casa/*/Capt*", shell=True, check=False)
+# El instalador, con discos inventados
+import json  # noqa: E402
+import os  # noqa: E402
+G = 1000 ** 3
+with open("/tmp/casa/discos.json", "w", encoding="utf-8") as f:
+    json.dump({"uefi": True, "tpm": True, "minimo": 40 * G, "discos": [
+        {"disco": "/dev/nvme0n1", "modelo": "Samsung SSD 970 EVO 1TB", "serie": "X", "bytes": 1000 * G, "tabla": "gpt", "windows": True, "bitlocker": True,
+         "trozos": [{"inicio": 1, "bytes": G // 10, "nombre": "Arranque", "clase": "windows"}, {"inicio": 2, "bytes": 690 * G, "nombre": "Windows", "clase": "windows"},
+                    {"inicio": 3, "bytes": 309 * G, "nombre": "Libre", "clase": "libre"}, {"inicio": 4, "bytes": G, "nombre": "R", "clase": "windows"}],
+         "huecos": [{"inicio": 3, "sectores": 9, "bytes": 309 * G}], "mayor_hueco": 309 * G, "en_uso": False},
+        {"disco": "/dev/sda", "modelo": "Kingston A400", "serie": "Y", "bytes": 480 * G, "tabla": "gpt", "windows": False, "bitlocker": False,
+         "trozos": [{"inicio": 1, "bytes": 480 * G, "nombre": "Juegos", "clase": "otra"}], "huecos": [], "mayor_hueco": 0, "en_uso": False}]}, f)
+for paso in ("inicio", "disco", "cifrado", "usuario", "resumen"):
+    p = subprocess.Popen(["python3", "/usr/lib/vidra/instalador/asistente"],
+                         env={**os.environ, "VIDRA_INSTALADOR_PRUEBA": "/tmp/casa/discos.json", "VIDRA_INSTALADOR_PASO": paso})
+    foto(f"instalador-{paso}", 4.5)
+    p.kill()
+    time.sleep(1)
 poner(estilo="puntos", claro=True)
 time.sleep(3)
 for x in c.ventanas():

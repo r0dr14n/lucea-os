@@ -47,6 +47,6 @@ tail -60 "$SAL/shell.log"; grep -aE '^(EE|WW)|vidra' "$SAL/wayfire.log" | tail -
 
 # Al final, para no retrasar las capturas: que existan todos los paquetes de la imagen
 echo "== Paquetes de la imagen"
-grep -vE '^shelly' "$AQUI/perfil/packages.x86_64" > /tmp/lista
+grep -vE '^(shelly|vidra-os)' "$AQUI/perfil/packages.x86_64" > /tmp/lista
 sed 's#\$AQUI/perfil/packages.x86_64#/tmp/lista#' "$AQUI/pruebas/paquetes.sh" > /tmp/paquetes.sh
 bash /tmp/paquetes.sh "$AQUI/perfil/pacman.conf" && echo "Existen todos"

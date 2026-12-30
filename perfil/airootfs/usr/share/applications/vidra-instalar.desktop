@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar Vidra OS
+Comment=Instala Vidra OS en este PC, solo o junto a Windows
+Exec=/usr/lib/vidra/instalador/asistente
+Icon=system-installer
+Categories=System;

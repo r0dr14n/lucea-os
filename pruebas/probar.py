@@ -167,6 +167,37 @@ for tema in ("Vidra-Liquido", "Vidra-Blur", "Vidra-Material", "Vidra-Puntos"):
     assert not faltan, (tema, faltan)
 assert all(x == listas[0] for x in listas) and set(nuc.TEMA_ICONOS) == set(nuc.ICONOS)
 
+# Selector con Windows: solo si está instalado al lado
+assert s.decidir("mando", 1, s.BTN_EAST, 1) is None and s.decidir("mando", 1, s.BTN_EAST, 1, True) == "windows"
+assert s.decidir("teclado", 1, s.KEY_W, 1) == "escritorio" and s.decidir("teclado", 1, s.KEY_W, 1, True) == "windows"
+s.Pantalla(1920, 1080, "juego", True)
+
+# Instalador: huecos, detección de Windows y planes que hay que rechazar
+cargador = importlib.machinery.SourceFileLoader("motor", os.path.join(AIR, "usr/lib/vidra/instalador/motor"))
+mt = importlib.util.module_from_spec(importlib.util.spec_from_loader("motor", cargador))
+cargador.exec_module(mt)
+tb = {"label": "gpt", "sectorsize": 512, "firstlba": 34, "lastlba": 209715166, "partitions": [
+    {"start": 2048, "size": 204800}, {"start": 206848, "size": 32768}, {"start": 239616, "size": 62914560}, {"start": 208281600, "size": 1433566}]}
+assert mt.huecos(tb) == [(63154176, 145127424)], mt.huecos(tb)
+assert mt.huecos({"firstlba": 34, "lastlba": 209715166, "partitions": []}) == [(2048, 209711104)]
+raro = {"firstlba": 34, "lastlba": 1000000, "partitions": [{"start": 2048, "size": 1001}, {"start": 500001, "size": 10}]}
+for ini, n in mt.huecos(raro):      # nunca pisa a nadie, aunque lo demás no esté alineado
+    assert ini % 2048 == 0 and all(ini + n <= q["start"] or ini >= q["start"] + q["size"] for q in raro["partitions"])
+assert mt.es_windows([{"parttype": mt.MSR.lower()}, {"fstype": "ntfs"}]) and mt.es_windows([{"fstype": "BitLocker"}])
+assert not mt.es_windows([{"fstype": "ntfs"}])
+hueco = {"inicio": 63154176, "sectores": 145127424, "bytes": 74 * 10 ** 9}
+visto = {"uefi": True, "tpm": False, "discos": [{"disco": "/dev/sda", "modelo": "M", "serie": "S", "bytes": 107 * 10 ** 9, "trozos": [], "huecos": [hueco], "en_uso": False}]}
+bueno = {"disco": "/dev/sda", "modo": "hueco", "hueco": hueco, "usuario": "adrian", "nombre": "Adrián", "equipo": "vidra", "contrasena": "1234", "cifrado": "no", "clave": ""}
+mt.comprobar(bueno, visto)
+for mal in ({"disco": "/dev/sdb"}, {"hueco": {**hueco, "inicio": 2048}}, {"modo": "entero", "huella": "otra"}, {"modo": "entero"}, {"usuario": "root"},
+            {"usuario": "a b"}, {"equipo": "x;y"}, {"contrasena": "1"}, {"cifrado": "tpm", "clave": "12345678"}, {"cifrado": "clave", "clave": "corta"}, {"nombre": "a:b"}):
+    try:
+        mt.comprobar({**bueno, **mal}, visto)
+    except mt.Fallo:
+        continue
+    raise AssertionError(f"No se ha rechazado {mal}")
+mt.comprobar({**bueno, "modo": "entero", "huella": mt.huella(visto["discos"][0])}, visto)
+
 # Física: cada pulsación se nota, y siempre acaba quieta y en su sitio
 import movimiento as mv  # noqa: E402
 for est in nuc.ESTILOS:
