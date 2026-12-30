@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Fondos
+Comment=Elige el fondo de pantalla o añade los tuyos
+Exec=/usr/bin/lucea-fondos
+Icon=es.lucea.Fondos
+Categories=Settings;
+Keywords=fondo;pantalla;wallpaper;escritorio;imagen;
+StartupWMClass=es.lucea.Fondos

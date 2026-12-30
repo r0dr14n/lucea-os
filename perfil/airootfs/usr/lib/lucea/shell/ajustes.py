@@ -2,6 +2,7 @@
 """Ajustes de Lucea: estética, animaciones, dock y fondo. Cada estética guarda lo suyo."""
 import json
 import os
+import subprocess
 import sys
 
 import gi
@@ -12,8 +13,6 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nucleo  # noqa: E402
-
-FONDOS = "/usr/share/backgrounds/lucea"
 
 
 class Ajustes(Adw.PreferencesWindow):
@@ -26,6 +25,7 @@ class Ajustes(Adw.PreferencesWindow):
         self.guardado = 0
         self.paginas = []
         self.montar()
+        self.connect("notify::is-active", self.volver)
 
     # --- guardar
     def cambio(self):
@@ -176,12 +176,14 @@ class Ajustes(Adw.PreferencesWindow):
             if e["color"] == "propio":
                 filas.append(self.color(e, "tinte", "Color base"))
             filas.append(self.barra(e, "redondez", "Redondez", 0, 100))
-        ico = [self.lista(e, "iconos", "Paquete de iconos", nucleo.ICONOS, lambda: self.montar(0))]
-        muestra = self.muestra_iconos(nucleo.TEMA_ICONOS[e["iconos"]])
+        ico = [self.lista(e, "iconos", "Paquete de iconos", nucleo.paquetes_iconos(), lambda: self.montar(0))]
+        muestra = self.muestra_iconos(nucleo.tema_iconos(e))
         if muestra:
             ico += [self.interruptor(e, "iconos_apps", "Adaptar los de otras aplicaciones",
                                      "Se ponen en la misma forma, sin cambiarles el dibujo"),
                     *([self.interruptor(e, "iconos_grises", "Otras aplicaciones en blanco y negro")] if "iconos_grises" in e else []), muestra]
+        ico.insert(1, self.accion("Más opciones", "Abrir Iconos", lambda: self.abrir_app("lucea-iconos"),
+                                  "Añadir paquetes y cambiar el icono de una aplicación"))
         extra.append(self.grupo("Iconos", *ico, nota="Cualquier paquete va con cualquier estilo."))
         filas.append(self.accion(f"Valores de serie de {nombre}", "Restablecer", self.restablecer))
         return self.pagina("Estética", "applications-graphics-symbolic", elegir, *extra, self.grupo(nombre, *filas))
@@ -219,21 +221,10 @@ class Ajustes(Adw.PreferencesWindow):
 
     def escritorio(self):
         c = self.conf["comun"]
-        fondo = Adw.ActionRow(title="Imagen", subtitle=os.path.basename(nucleo.fondo(self.conf)))
-        b = Gtk.Button(label="Elegir", valign=Gtk.Align.CENTER)
-        b.connect("clicked", lambda *_: self.elegir_fondo())
-        fondo.add_suffix(b)
-        muestras = Gtk.Grid(row_spacing=8, column_spacing=8, column_homogeneous=True, margin_top=10)
-        for n, f in enumerate(sorted(os.listdir(FONDOS)) if os.path.isdir(FONDOS) else []):
-            ruta = os.path.join(FONDOS, f)
-            foto = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, height_request=92)
-            foto.set_filename(ruta)
-            x = Gtk.Button(child=foto, tooltip_text=os.path.splitext(f)[0].replace("-", " ").capitalize(), overflow=Gtk.Overflow.HIDDEN)
-            x.connect("clicked", lambda _b, r=ruta: self.poner_fondo(r))
-            muestras.attach(x, n % 4, n // 4, 1, 1)
         return self.pagina(
             "Escritorio", "user-desktop-symbolic",
-            self.grupo("Fondo", fondo, muestras),
+            self.grupo("Fondo", self.accion("Fondo de pantalla", "Abrir Fondos", lambda: self.abrir_app("lucea-fondos"),
+                                            "Los de Lucea y tus imágenes", "suggested-action")),
             self.grupo("Dock", self.lista(c, "dock", "Posición", {"abajo": "Abajo", "izquierda": "Izquierda", "derecha": "Derecha"}),
                        self.barra(c, "tam_iconos", "Tamaño de los iconos", 28, 96, 2, " px"),
                        self.interruptor(c, "dock_auto", "Esconder automáticamente", "Aparece al llevar el ratón a su borde"),
@@ -310,25 +301,17 @@ class Ajustes(Adw.PreferencesWindow):
                 self.aviso("Ese archivo no es una configuración de Lucea")
         dlg.open(self, None, hecho)
 
-    def poner_fondo(self, ruta):
-        self.conf["comun"]["fondo"] = ruta
-        e = self.conf["estilos"][self.conf["estilo"]]
-        if "fondo_propio" in e:
-            e["fondo_propio"] = False
+    def abrir_app(self, orden):
         self.ahora()
-        self.montar(2)
+        subprocess.Popen([orden], start_new_session=True)
 
-    def elegir_fondo(self):
-        filtro = Gtk.FileFilter(name="Imágenes")
-        filtro.add_pixbuf_formats()
-        dlg = Gtk.FileDialog(title="Elegir un fondo", default_filter=filtro)
-
-        def hecho(x, r):
-            try:
-                self.poner_fondo(x.open_finish(r).get_path())
-            except GLib.Error:
-                pass
-        dlg.open(self, None, hecho)
+    def volver(self, *_):
+        """Al volver a esta ventana, coge lo que se haya cambiado en Fondos, en Iconos o en los ajustes rápidos."""
+        if self.is_active() and not self.guardado:
+            nueva = nucleo.cargar()
+            if nueva != self.conf:
+                self.conf = nueva
+                self.montar(self.paginas.index(self.get_visible_page()))
 
     def probar(self):
         self.ahora()

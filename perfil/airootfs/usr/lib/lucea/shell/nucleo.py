@@ -7,6 +7,7 @@ import configparser
 import copy
 import json
 import os
+import re
 import socket
 import struct
 import tempfile
@@ -56,6 +57,8 @@ DEFECTO = {
         "fijadas": ["lucea-modo-juego", "steam", "com.shellyorg.shelly", "firefox", "org.gnome.Nautilus",
                     "org.gnome.Console", "lucea-ajustes"],
         "fondo": "/usr/share/backgrounds/lucea/cristal.jpg",
+        # Aplicación -> ruta de la imagen que ha elegido la persona
+        "iconos_propios": {},
         "temperaturas": True,
         "claro": False,
     },
@@ -119,8 +122,76 @@ def fundir(base, nuevo):
     return sal
 
 
+def dir_datos():
+    return os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+
+
+def iconos_mios():
+    return os.path.join(dir_datos(), "icons")
+
+
+def nombre_de_tema(n):
+    return bool(re.fullmatch(r"[\w][\w .+()-]{0,80}", n))
+
+
+def carpeta_de_tema(tema):
+    """Dónde está instalado un paquete de iconos, o None."""
+    if nombre_de_tema(tema):
+        for base in (iconos_mios(), "/usr/share/icons"):
+            if os.path.isfile(os.path.join(base, tema, "index.theme")):
+                return os.path.join(base, tema)
+    return None
+
+
+def leer_tema(carpeta):
+    """El nombre de un paquete de iconos, o None si no lo es. Los de cursores no tienen carpetas de iconos."""
+    cp = configparser.ConfigParser(interpolation=None, strict=False)
+    try:
+        cp.read(os.path.join(carpeta, "index.theme"), encoding="utf-8")
+    except (configparser.Error, UnicodeDecodeError):
+        return None
+    if not cp.get("Icon Theme", "Directories", fallback="").strip() or cp.get("Icon Theme", "Hidden", fallback="").lower() == "true":
+        return None
+    return cp.get("Icon Theme", "Name", fallback="").strip() or os.path.basename(carpeta)
+
+
+def paquetes_iconos():
+    """Todos los que se pueden elegir: los de Lucea y los que haya instalados, estos como «tema:carpeta»."""
+    sal, vistos = dict(ICONOS), {"hicolor", "default", "locolor", *TEMA_ICONOS.values()}
+    for base in (iconos_mios(), "/usr/share/icons"):
+        try:
+            hay = sorted(os.listdir(base), key=str.casefold)
+        except OSError:
+            continue
+        for n in hay:
+            if n not in vistos and nombre_de_tema(n) and (nombre := leer_tema(os.path.join(base, n))):
+                vistos.add(n)
+                sal["tema:" + n] = nombre
+    return sal
+
+
+def tema_de(clave):
+    return clave[5:] if clave.startswith("tema:") else TEMA_ICONOS[clave]
+
+
+def tema_iconos(e):
+    """El tema de iconos que le toca a un estilo."""
+    return tema_de(e["iconos"])
+
+
+def para_iconos(conf):
+    """Lo que necesita iconos.Iconos.poner_tema."""
+    e = conf["estilos"][conf["estilo"]]
+    return tema_iconos(e), e["iconos_apps"], e.get("iconos_grises", False), conf["comun"]["iconos_propios"]
+
+
 def validar(conf):
+    try:
+        propios = conf["comun"]["iconos_propios"].items()
+    except (AttributeError, KeyError, TypeError):
+        propios = ()
     conf = fundir(DEFECTO, conf)
+    conf["comun"]["iconos_propios"] = {k: v for k, v in propios if isinstance(k, str) and isinstance(v, str) and os.path.isabs(v)}
     if conf["estilo"] not in ESTILOS:
         conf["estilo"] = DEFECTO["estilo"]
     c = conf["comun"]
@@ -150,6 +221,8 @@ def validar(conf):
             e["luz_tipo"] = "galaxy"
         for clave, validas in (("dock", DOCK_ANIM), ("icono", ICONO_ANIM), ("iconos", ICONOS), ("deg_nivel", DEG_NIVEL),
                                ("deg_forma", DEG_FORMA), ("deg_color", DEG_COLOR)):
+            if clave == "iconos" and e[clave].startswith("tema:") and carpeta_de_tema(e[clave][5:]):
+                continue
             if clave in e and e[clave] not in validas:
                 e[clave] = base[clave]
     return conf

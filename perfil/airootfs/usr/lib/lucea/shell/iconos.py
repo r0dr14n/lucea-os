@@ -88,31 +88,40 @@ class Iconos:
     """Pone a cada Gtk.Image el icono que le toca. Lo que hay que preparar se hace aparte, sin parar la interfaz."""
 
     def __init__(self):
-        self.tema, self.adaptar, self.gris = "", True, False
+        self.tema, self.adaptar, self.gris, self.propios = "", True, False, {}
         self.cola = queue.Queue()
         self.cache = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "lucea", "iconos")
         threading.Thread(target=self.trabajar, daemon=True).start()
 
-    def poner_tema(self, tema, adaptar, gris=False):
+    def poner_tema(self, tema, adaptar, gris=False, propios=None):
         """Devuelve si ha cambiado algo."""
-        cambia = (tema, adaptar, gris) != (self.tema, self.adaptar, self.gris)
-        self.tema, self.adaptar, self.gris = tema, adaptar, gris
+        nuevo = (tema, adaptar, gris, dict(propios or {}))
+        cambia = nuevo != (self.tema, self.adaptar, self.gris, self.propios)
+        self.tema, self.adaptar, self.gris, self.propios = nuevo
         return cambia
 
-    def poner(self, img, gicon):
+    def poner(self, img, gicon, ident=None):
         from gi.repository import Gdk, Gio, Gtk
         img.pedido = None
+        carpeta = os.path.join(TEMAS, self.tema)
+        se_visten = self.adaptar and os.path.exists(f"{carpeta}/scalable/apps/lucea-forma.svg")
+        propio = self.propios.get(ident)
+        if propio and os.path.exists(propio):
+            img.set_from_file(propio)
+            # Los dibujos de un paquete ya tienen su forma; una imagen suelta se viste como las demás
+            if se_visten and "/icons/" not in propio:
+                self.vestir(img, propio, carpeta)
+            return
         if not gicon:
             img.set_from_icon_name("application-x-executable")
             return
-        carpeta = os.path.join(TEMAS, self.tema)
         nombres = gicon.get_names() if isinstance(gicon, Gio.ThemedIcon) else []
         for n in nombres:
             if self.tema and os.path.exists(f"{carpeta}/scalable/apps/{n}.svg"):
                 img.set_from_icon_name(n)
                 return
         img.set_from_gicon(gicon)
-        if not self.adaptar or not os.path.exists(f"{carpeta}/scalable/apps/lucea-forma.svg"):
+        if not se_visten:
             return
         tema = Gtk.IconTheme.get_for_display(Gdk.Display.get_default())
         if nombres and not any(tema.has_icon(n) for n in nombres):
@@ -122,6 +131,9 @@ class Iconos:
         ruta = f.get_path() if f else None
         if not ruta or not os.path.exists(ruta):
             return
+        self.vestir(img, ruta, carpeta)
+
+    def vestir(self, img, ruta, carpeta):
         clave = hashlib.sha1(f"{VERSION}|{ruta}|{os.path.getmtime(ruta)}".encode()).hexdigest()[:20]
         sal = os.path.join(self.cache, self.tema + ("-gris" if self.gris else ""), clave + ".png")
         if os.path.exists(sal):
