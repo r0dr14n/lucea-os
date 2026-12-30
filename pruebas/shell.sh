@@ -16,7 +16,8 @@ flatpak remotes --columns=name,url; ls /etc/flatpak/remotes.d /usr/share/flatpak
 cp -a "$AQUI/perfil/airootfs/usr/lib/lucea" /usr/lib/
 mkdir -p /usr/local/share && cp -a "$AQUI/perfil/airootfs/usr/local/share/applications" /usr/local/share/
 cp -a "$AQUI"/perfil/airootfs/usr/bin/lucea-* /usr/bin/; chmod +x /usr/bin/lucea-* /usr/lib/lucea/shell/*
-cp -a "$AQUI/perfil/airootfs/usr/share/icons" "$AQUI/perfil/airootfs/usr/share/backgrounds" "$AQUI/perfil/airootfs/usr/share/applications" /usr/share/
+cp -a "$AQUI/perfil/airootfs/usr/share/icons" "$AQUI/perfil/airootfs/usr/share/backgrounds" "$AQUI/perfil/airootfs/usr/share/applications" "$AQUI/perfil/airootfs/usr/share/lucea" /usr/share/
+gtk-update-icon-cache -qf /usr/share/icons/hicolor
 export XDG_RUNTIME_DIR=/tmp/rt HOME=/tmp/casa LANG=C.UTF-8 XDG_CURRENT_DESKTOP=Lucea:Wayfire
 mkdir -p /tmp/casa && cp -a "$AQUI/perfil/airootfs/etc/skel/." /tmp/casa/
 pacman -S --noconfirm glibc >/dev/null 2>&1   # la imagen de Docker viene sin idiomas

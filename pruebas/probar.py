@@ -164,6 +164,7 @@ for tema in ("Lucea-Liquido", "Lucea-Blur", "Lucea-Material", "Lucea-Puntos"):
         hay.add(os.path.relpath(ruta, base))
     listas.append(hay)
     faltan = {u for u in usados if f"symbolic/status/{u}.svg" not in hay}
+    faltan -= {f[:-4] for f in os.listdir(AIR + "/usr/share/icons/hicolor/symbolic/apps")}     # el logo no cambia con el estilo
     assert not faltan, (tema, faltan)
 assert all(x == listas[0] for x in listas) and set(nuc.TEMA_ICONOS) == set(nuc.ICONOS)
 

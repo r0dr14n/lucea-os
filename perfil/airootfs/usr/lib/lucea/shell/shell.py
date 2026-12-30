@@ -202,7 +202,7 @@ class Barra(Ventana):
         c = Gtk.CenterBox()
         c.add_css_class("panel")
         c.add_css_class("barra")
-        self.b_menu = boton("view-app-grid-symbolic", "Lucea", app.menu.alternar, "Aplicaciones", ("marca",))
+        self.b_menu = boton("lucea-logo-symbolic", "Lucea", app.menu.alternar, "Aplicaciones", ("marca",))
         self.b_estado = estado
         # Solo se ve mientras se graba la pantalla
         self.b_grabar = boton("media-record-symbolic", "0:00", lambda: app.accion("grabar"), "Parar la grabación", ("grabando",), 16)
