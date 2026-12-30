@@ -108,7 +108,13 @@ echo "=== USUARIO"; id adrian; id lucea; hostname; sudo -l -U adrian | tail -2; 
 echo "=== SOBRAS"; ls /usr/lib/lucea/instalador /etc/polkit-1/rules.d/60-lucea-prueba.rules /etc/mkinitcpio.conf.d/archiso.conf /home; pacman -Q mkinitcpio-archiso
 echo "=== PAQUETES"; pacman -Qkq lucea-os linux systemd | head; ls -la /boot /boot/loader/entries; pacman -Sy; pacman -Qu | head
 echo "=== FLATPAK"; flatpak list --app --columns=application
-echo "=== EXE"; printf 'MZ' > /tmp/x.exe; for m in application/vnd.microsoft.portable-executable application/x-msi; do sudo -u adrian gio mime $m | head -1; done; gio info -a standard::content-type /tmp/x.exe | tail -1; cat /var/lib/flatpak/overrides/com.usebottles.bottles
+echo "=== EXE"; PID=$(pgrep -u adrian -f shell/shell.py | head -1); mkdir -p /home/adrian/prueba; cp /mnt/x.exe /home/adrian/prueba/; chown -R adrian /home/adrian/prueba
+cat > /tmp/exe.sh <<'X'
+for m in application/vnd.microsoft.portable-executable application/x-msdownload application/x-msi; do gio mime $m | head -1; done
+gio info -a standard::content-type ~/prueba/x.exe | tail -1; echo "$XDG_DATA_DIRS"
+timeout 40 gio open ~/prueba/x.exe; sleep 38; flatpak ps --columns=application
+X
+sudo -u adrian env -i $(tr '\0' '\n' < /proc/$PID/environ | grep -E '^(HOME|PATH|USER|LANG|XDG_[A-Z_]*|WAYLAND_DISPLAY|DISPLAY|DBUS_SESSION_BUS_ADDRESS)=') sh /tmp/exe.sh; cat /var/lib/flatpak/overrides/com.usebottles.bottles; pkill -u adrian bottles; sudo -u adrian flatpak kill com.usebottles.bottles
 echo "=== SEGURO"; cat /var/log/lucea-firma.txt; sbctl verify; /usr/lib/lucea/arranque-seguro activar; echo "activar $?"; sbctl status
 pacman -S --noconfirm linux 2>&1 | tail -25; sbctl verify
 echo "=== COPIA"; /usr/lib/lucea/instantanea; ls /boot/loader/entries /boot/lucea-copias
@@ -127,6 +133,8 @@ for n, t in guiones.items():
     with open(f"{T}/plan/{n}", "w", encoding="utf-8") as f:
         f.write(t.replace("CLAVELARGA", CLAVE))
 P = T + "/plan.img"
+# Un programa de Windows de verdad: el lanzador que trae pip
+shutil.copy(next(x for c in ("/usr/lib/python3", "/usr/share/python-wheels", "/usr/local/lib", "/opt") for x in glob.glob(c + "/**/distlib/t64.exe", recursive=True)), T + "/plan/x.exe")
 sh("truncate", "-s", "40M", P)
 sh("mkfs.vfat", P)
 sh("mcopy", "-i", P, *(f"{T}/plan/{n}" for n in os.listdir(T + "/plan")), "::/")
@@ -286,7 +294,7 @@ if not mal:
             prueba("Está cifrado", "crypto_LUKS" in t)
         if "LUCEA-FIN-q" not in t:
             raise SystemExit("FALLA: no se ha podido entrar en el escritorio instalado")
-        prueba("Los .exe y .msi se abren con Bottles", t.split("=== EXE")[-1].split("=== SEGURO")[0].count("com.usebottles.bottles.desktop") == 2, t.split("=== EXE")[-1][:600])
+        prueba("Los .exe y .msi se abren con Bottles", t.split("=== EXE")[-1].split("=== SEGURO")[0].count("com.usebottles.bottles.desktop") == 3 and "com.usebottles.bottles\n" in t.split("=== EXE")[-1].split("=== SEGURO")[0], t.split("=== EXE")[-1][:600])
         prueba("Añade la clave a la placa", "activar 0" in t, t.split("=== SEGURO")[-1][:2500])
         prueba("El núcleo reinstalado queda firmado", "not signed" not in t.split("activar 0")[-1], t.split("activar 0")[-1][:2500])
         if cifrado != "no":     # con «tpm» también: el chip ha notado el cambio
