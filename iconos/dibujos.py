@@ -113,12 +113,18 @@ D = {
     "servidor": R(10, 12, 80, 34, 11) + R(10, 54, 80, 34, 11, "B") + C(72, 29, 5, "H") + C(72, 71, 5) + L("M25 29 H45", 6, "H") + L("M25 71 H45", 6),
     "usb": R(32, 8, 36, 28, 6, "B") + R(24, 33, 52, 59, 14) + L("M42 18 V25 M58 18 V25", 5) + L("M42 62 L48 69 L60 55", 6.5, "H"),
     "corazon": P("M50 88 C24 70 8 54 8 34 a22 22 0 0 1 42 -9 a22 22 0 0 1 42 9 C92 54 76 70 50 88 z"),
+    "paisaje": R(7, 11, 86, 60, 13, "B") + C(67, 29, 7.500) + P("M7 60 L28 38 a7 7 0 0 1 10 0 L52 53 L60 45 a7 7 0 0 1 10 0 L93 63 a13 13 0 0 1 -12 8 H20 a13 13 0 0 1 -13 -11 z")
+    + L("M33 87 H67", 8),
+    "formas": R(10, 10, 35, 35, 11) + C(72.5, 27.5, 18, "B") + P("M23.200 58 a5 5 0 0 1 8.600 0 L45 82 a5 5 0 0 1 -4.300 7.500 H14.300 a5 5 0 0 1 -4.300 -7.500 z", "B")
+    + P("M68.250 57 a6 6 0 0 1 8.500 0 L88 68.250 a6 6 0 0 1 0 8.500 L76.750 88 a6 6 0 0 1 -8.500 0 L57 76.750 a6 6 0 0 1 0 -8.500 z"),
     "accesible": aro(50, 50, 39, 7, "B") + C(50, 27, 7) + L("M28 40 L50 45 L72 40 M50 45 V58 M38 78 L50 58 L62 78", 7.5),
 }
 
 # dibujo, tono (0-360), segundo tono, forma en Material y nombres con los que lo piden los programas
 APPS = [
     ("gota", 252, 188, "flor", "preferences-desktop-theme es.lucea.Ajustes lucea-ajustes"),
+    ("paisaje", 200, 262, "galleta", "es.lucea.Fondos"),
+    ("formas", 286, 330, "circulo", "es.lucea.Iconos"),
     ("carpeta", 208, 190, "circulo", "org.gnome.Nautilus system-file-manager org.gnome.Files nautilus thunar org.xfce.thunar"),
     ("terminal", 222, 262, "galleta", "org.gnome.Console utilities-terminal org.gnome.Terminal org.gnome.Ptyxis foot gnome-terminal"),
     ("editor", 36, 14, "circulo", "org.gnome.TextEditor accessories-text-editor org.gnome.gedit text-editor"),
@@ -210,5 +216,5 @@ ROJO = {
     "video": (1,), "calculadora": (10,), "foto": (1,), "disco_duro": (2,), "cremallera": (3,), "captura": (2,), "burbuja": (3,), "codigo": (1,),
     "ayuda": (2,), "info": (1,), "actualizar": (1,), "teclado": (11,), "raton": (2,), "wifi": (2,), "altavoz": (1,), "rayo": (1,), "colores": (3,),
     "microfono": (0,), "escudo": (1,), "cuadros": (3,), "candado": (2, 3), "tele": (3,), "movil": (2,), "servidor": (2,), "usb": (3,),
-    "accesible": (1,), "corazon": (0,), "personas": (1,), "llave": (0,), "presenta": (2,), "pincel": (0,), "play": (0,), "bajar": (1,), "casa": (1,),
+    "paisaje": (1,), "formas": (3,), "accesible": (1,), "corazon": (0,), "personas": (1,), "llave": (0,), "presenta": (2,), "pincel": (0,), "play": (0,), "bajar": (1,), "casa": (1,),
 }

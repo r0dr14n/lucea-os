@@ -1,6 +1,6 @@
 <p align="center"><img src="marca/lucea-completo.png" width="380" alt="Lucea OS"></p>
 
-# Lucea OS 0.3.4
+# Lucea OS 0.3.5
 
 *Play. Focus. Enjoy.*
 
@@ -49,7 +49,9 @@ En **Líquido**, el cristal lleva un degradado con nivel (de «Sin» a «Máximo
 
 **Capturas:** `Impr Pant` guarda la pantalla, `Mayús + Impr Pant` una zona o una ventana, y `Super + R` empieza y para una grabación con el sonido del PC. También están en los ajustes rápidos.
 
-**Iconos:** hay cinco paquetes. Lucea Líquido, Blur, Material y Puntos son los de cada estilo. **Lucea Esencia** los reúne y va con cualquiera: casi sin color, con los planos de Material, el canto de luz de Líquido, la capa esmerilada de Blur y el detalle único de Puntos, en lila. Se cambian en **Ajustes de Lucea > Estética > Iconos**. Los de otras aplicaciones se ponen en la misma forma sin tocar su dibujo. Se dibujan en `iconos/`; para volver a crearlos: `python3 iconos/generar.py perfil/airootfs/usr/share/icons` (necesita python-shapely, python-pillow y librsvg).
+**Fondos:** la aplicación **Fondos** enseña los de Lucea y los tuyos. Se añaden con el botón o arrastrando las imágenes, y se guardan en `~/.local/share/backgrounds`.
+
+**Iconos:** hay cinco paquetes. Lucea Líquido, Blur, Material y Puntos son los de cada estilo. **Lucea Esencia** los reúne y va con cualquiera: casi sin color, con los planos de Material, el canto de luz de Líquido, la capa esmerilada de Blur y el detalle único de Puntos, en lila. Se cambian en la aplicación **Iconos**, que también añade otros paquetes desde un `.zip` o `.tar.gz` y cambia el icono de una sola aplicación (o clic derecho en el dock > Cambiar el icono). Los de otras aplicaciones se ponen en la misma forma sin tocar su dibujo. Se dibujan en `iconos/`; para volver a crearlos: `python3 iconos/generar.py perfil/airootfs/usr/share/icons` (necesita python-shapely, python-pillow y librsvg).
 
 **Tienda** es [Shelly](https://github.com/Seafoam-Labs/Shelly-ALPM): instala aplicaciones de Flathub y paquetes de Arch. El AUR viene apagado. En esta imagen de prueba no pide contraseña para instalar, y lo instalado desaparece al apagar.
 

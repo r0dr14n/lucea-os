@@ -168,6 +168,57 @@ for tema in ("Lucea-Liquido", "Lucea-Blur", "Lucea-Material", "Lucea-Puntos", "L
     assert not faltan, (tema, faltan)
 assert all(x == listas[0] for x in listas) and set(nuc.TEMA_ICONOS) == set(nuc.ICONOS)
 
+# Añadir paquetes de iconos: con enlaces dentro, sin dejar escribir fuera, y sin tocar los de Lucea
+import io  # noqa: E402
+import stat  # noqa: E402
+import tarfile  # noqa: E402
+import tempfile  # noqa: E402
+import zipfile  # noqa: E402
+import paquetes  # noqa: E402
+TEMA = b"[Icon Theme]\nName=Prueba %\nDirectories=48x48/apps,scalable/apps,16x16/actions\n[48x48/apps]\nSize=48\nContext=Applications\n" \
+       b"[scalable/apps]\nSize=64\nType=Scalable\nContext=Applications\n[16x16/actions]\nSize=16\nContext=Actions\n"
+with tempfile.TemporaryDirectory() as casa:
+    os.environ["XDG_DATA_HOME"] = casa + "/datos"
+    cosas = {"repo/Pack-1/index.theme": TEMA, "repo/Pack-1/48x48/apps/uno.png": b"x", "repo/Pack-1/48x48/apps/dos.png": b"y", "repo/Pack-1/scalable/apps/uno.svg": b"z",
+             "repo/Lucea-Falso/index.theme": TEMA, "repo/Cursor/index.theme": b"[Icon Theme]\nName=C\n"}
+    enlaces = {"repo/Pack-1/scalable/apps/tres.svg": "uno.svg", "repo/Pack-1/scalable/apps/malo.svg": "/etc/passwd", "repo/Pack-1/scalable/apps/peor.svg": "../../../../../../fuera"}
+    with tarfile.open(casa + "/a.tar.gz", "w:gz") as t, zipfile.ZipFile(casa + "/a.zip", "w") as z:
+        for n, b in {**cosas, "../fuera.txt": b"no"}.items():
+            m = tarfile.TarInfo(n)
+            m.size = len(b)
+            t.addfile(m, io.BytesIO(b))
+            z.writestr(n, b)
+        for n, a in enlaces.items():
+            m = tarfile.TarInfo(n)
+            m.type, m.linkname = tarfile.SYMTYPE, a
+            t.addfile(m)
+            i = zipfile.ZipInfo(n)
+            i.external_attr = (stat.S_IFLNK | 0o777) << 16
+            z.writestr(i, a)
+    for archivo in ("a.tar.gz", "a.zip", "a.zip"):      # la tercera, encima de la anterior
+        assert paquetes.instalar(f"{casa}/{archivo}") == ["Pack-1"], archivo
+        assert os.listdir(casa + "/datos/icons") == ["Pack-1"], os.listdir(casa + "/datos/icons")
+        base = nuc.carpeta_de_tema("Pack-1")
+        assert sorted(os.listdir(base + "/scalable/apps")) == ["tres.svg", "uno.svg"], (archivo, os.listdir(base + "/scalable/apps"))
+        assert [(os.path.basename(r), ns) for r, ns in paquetes.dibujos(base)] == [("dos.png", ["dos"]), ("uno.svg", ["tres", "uno"])]
+    assert not glob.glob(casa + "/**/fuera*", recursive=True)
+    for malo in (b"hola", b""):
+        with open(casa + "/malo.zip", "wb") as f:
+            f.write(malo)
+        try:
+            paquetes.instalar(casa + "/malo.zip")
+        except paquetes.NoVale:
+            continue
+        raise AssertionError("No es un paquete y se ha aceptado")
+    assert nuc.paquetes_iconos()["tema:Pack-1"] == "Prueba %"
+    c = nuc.validar({"comun": {"iconos_propios": {"firefox": "/a.png", "x": 3, "y": "sin/raiz"}}, "estilos": {"blur": {"iconos": "tema:Pack-1"}, "puntos": {"iconos": "tema:../x"}}})
+    assert c["comun"]["iconos_propios"] == {"firefox": "/a.png"} and c["estilos"]["blur"]["iconos"] == "tema:Pack-1" and c["estilos"]["puntos"]["iconos"] == "puntos"
+    assert nuc.validar(c) == c and nuc.tema_iconos(c["estilos"]["blur"]) == "Pack-1"
+    del os.environ["XDG_DATA_HOME"]
+assert nuc.validar({"estilos": {"blur": {"iconos": "tema:Pack-1"}}})["estilos"]["blur"]["iconos"] == "blur"
+assert nuc.validar({"comun": 3})["comun"]["iconos_propios"] == {} == nuc.DEFECTO["comun"]["iconos_propios"]
+assert paquetes.dibujos(AIR + "/usr/share/icons/Lucea-Puntos")[0][0].endswith(".svg")
+
 # Selector con Windows: solo si está instalado al lado
 assert s.decidir("mando", 1, s.BTN_EAST, 1) is None and s.decidir("mando", 1, s.BTN_EAST, 1, True) == "windows"
 assert s.decidir("teclado", 1, s.KEY_W, 1) == "escritorio" and s.decidir("teclado", 1, s.KEY_W, 1, True) == "windows"

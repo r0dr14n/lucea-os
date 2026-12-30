@@ -5,7 +5,7 @@ locale-gen
 rm -f /etc/os-release
 cat > /etc/os-release <<'F'
 NAME="Lucea OS"
-PRETTY_NAME="Lucea OS 0.3.4 (prueba)"
+PRETTY_NAME="Lucea OS 0.3.5 (prueba)"
 ID=lucea
 ID_LIKE=arch
 BUILD_ID=rolling

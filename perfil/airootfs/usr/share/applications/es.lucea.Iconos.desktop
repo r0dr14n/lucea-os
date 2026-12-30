@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Iconos
+Comment=Cambia el paquete de iconos o el de una sola aplicación
+Exec=/usr/bin/lucea-iconos
+Icon=es.lucea.Iconos
+Categories=Settings;
+Keywords=iconos;icons;tema;paquete;aspecto;
+StartupWMClass=es.lucea.Iconos

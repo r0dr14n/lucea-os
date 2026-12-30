@@ -235,6 +235,43 @@ for paso in ("inicio", "disco", "cifrado", "usuario", "resumen"):
     foto(f"instalador-{paso}", 4.5)
     p.kill()
     time.sleep(1)
+# Fondos e Iconos, con un fondo y un paquete añadidos
+from PIL import Image  # noqa: E402
+os.makedirs("/tmp/casa/.local/share/backgrounds", exist_ok=True)
+Image.linear_gradient("L").resize((1600, 900)).save("/tmp/casa/.local/share/backgrounds/foto_del_embalse.jpg")
+poner(estilo="puntos")
+time.sleep(2)
+p = subprocess.Popen(["lucea-fondos"])
+foto("fondos", 7)
+cc = nucleo.cargar()
+cc["comun"]["fondo"] = "/usr/share/backgrounds/lucea/lucea-pixel.png"
+cc["estilos"]["puntos"]["fondo_propio"] = False
+nucleo.guardar(cc)
+foto("fondos-pixel", 3)
+p.kill()
+time.sleep(1)
+foto("fondo-pixel", 1)
+subprocess.run("cp -a /usr/share/icons/Lucea-Blur /tmp/Mio && sed -i 's/^Name=.*/Name=Mi paquete/' /tmp/Mio/index.theme && tar czf /tmp/mio.tar.gz -C /tmp Mio", shell=True, check=True)
+print("instalado", subprocess.run(["python3", "-c", "import sys; sys.path.insert(0, '/usr/lib/lucea/shell'); import paquetes; print(paquetes.instalar('/tmp/mio.tar.gz'))"],
+                                  capture_output=True, text=True, check=False))
+p = subprocess.Popen(["lucea-iconos"])
+foto("iconos-app", 7)
+subprocess.run(["timeout", "20", "lucea-iconos", "--app", "org.gnome.Nautilus"], check=False)
+foto("iconos-eleccion", 5)
+p.kill()
+cc = nucleo.cargar()
+cc["comun"]["iconos_propios"] = {"org.gnome.Nautilus": "/usr/share/icons/Lucea-Liquido/scalable/apps/es.lucea.Iconos.svg", "firefox": "/tmp/casa/.local/share/backgrounds/foto_del_embalse.jpg"}
+nucleo.guardar(cc)
+p = subprocess.Popen(["lucea-iconos"])
+raton(ANCHO // 2, ALTO - 1)
+foto("iconos-propios-dock", 5)
+raton(ANCHO // 2, ALTO // 2)
+cc["estilos"]["puntos"]["iconos"] = "tema:Mio"
+nucleo.guardar(cc)
+foto("iconos-paquete-mio", 4)
+p.kill()
+nucleo.guardar(nucleo.validar({}))
+time.sleep(2)
 for paso in ("placa,", "clave,si", "encender,", "activo,si"):
     p = subprocess.Popen(["lucea-arranque-seguro"], env={**os.environ, "LUCEA_SEGURO_PASO": paso})
     foto(f"seguro-{paso.split(',')[0]}", 4)

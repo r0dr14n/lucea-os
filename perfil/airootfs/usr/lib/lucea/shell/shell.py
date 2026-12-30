@@ -504,7 +504,7 @@ class Dock(Ventana):
         info = self.app.catalogo.get(ident)
         img = Gtk.Image(pixel_size=tam)
         img.add_css_class("icono")
-        self.app.iconos.poner(img, info.get_icon() if info else None)
+        self.app.iconos.poner(img, info.get_icon() if info else None, ident)
         nombre = info.get_display_name() if info else ident
         punto = Gtk.Box(halign=Gtk.Align.CENTER)
         punto.add_css_class("punto")
@@ -554,6 +554,8 @@ class Dock(Ventana):
             nucleo.guardar(conf)
         filas = [("Nueva ventana", lambda: self.app.abrir(ident)),
                  ("Quitar del dock" if ident in fijadas else "Fijar en el dock", fijar)]
+        if ident in self.app.catalogo:
+            filas.append(("Cambiar el icono", lambda: lanzar("lucea-iconos", "--app", ident)))
         if self.del_grupo(ident):
             filas.append(("Cerrar", lambda: [self.app.orden("window-rules/close-view", id=v["id"])
                                              for v in self.del_grupo(ident)]))
@@ -702,7 +704,7 @@ class Menu(Emergente):
             if not info.should_show() or ident in OCULTAS or info.get_display_name().startswith("Vulkan Cube"):
                 continue
             img = Gtk.Image(pixel_size=54)
-            self.app.iconos.poner(img, info.get_icon())
+            self.app.iconos.poner(img, info.get_icon(), ident)
             nombre = info.get_display_name()
             b = Gtk.Button(child=caja(True, 6, img, Gtk.Label(
                 label=nombre, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, lines=2, justify=Gtk.Justification.CENTER, max_width_chars=10,
@@ -1243,8 +1245,8 @@ class Shell(Gtk.Application):
                 v.vivo.mover()
         nucleo.aplicar_wayfire(self.conf)
         aj = Gio.Settings.new("org.gnome.desktop.interface")
-        tema = nucleo.TEMA_ICONOS[e["iconos"]]
-        if self.iconos.poner_tema(tema, e["iconos_apps"], e.get("iconos_grises", False)):
+        tema = nucleo.tema_iconos(e)
+        if self.iconos.poner_tema(*nucleo.para_iconos(self.conf)):
             # El ajuste es para todos los programas; en este se cambia ya, sin esperar
             aj.set_string("icon-theme", tema)
             Gtk.Settings.get_default().set_property("gtk-icon-theme-name", tema)
