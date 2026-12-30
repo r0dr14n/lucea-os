@@ -49,7 +49,6 @@ jobs:
           gh release upload paquetes --clobber ./*.pkg.tar.*
           gh release upload paquetes --clobber lucea.db lucea.files estado.txt
           # Fuera los antiguos
-          for a in vidra.db vidra.files; do gh release delete-asset paquetes "$a" -y 2>/dev/null || true; done
           gh release view paquetes --json assets -q '.assets[].name' | grep 'pkg\.tar' | while read -r a; do
             [ -e "$a" ] || gh release delete-asset paquetes "$a" -y
           done

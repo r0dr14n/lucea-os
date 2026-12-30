@@ -1,4 +1,4 @@
-"""Iconos de las aplicaciones con la forma del estilo activo, como hace Vidra Launcher.
+"""Iconos de las aplicaciones con la forma del estilo activo, como hace Lucea Launcher.
 
 Los programas del sistema tienen su dibujo en los paquetes Lucea-Liquido, Lucea-Blur, Lucea-Material, Lucea-Puntos y Lucea-Esencia. A los
 demás no se les cambia el dibujo: se ajusta de tamaño y se pone en la bandeja del estilo. Se hace una vez y se guarda.
