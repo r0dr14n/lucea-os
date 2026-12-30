@@ -6,8 +6,11 @@ Uso (en Ubuntu, con sudo sin contraseña): instalar.py imagen.iso carpeta_de_cap
 2. Arranca la ISO, instala en el hueco y vuelve a sumar: las de Windows tienen que ser idénticas.
 3. Arranca del disco, entra en el escritorio y hace comprobaciones dentro.
 4. Guarda una copia del sistema, arranca de ella y la recupera.
-5. Salta a Windows desde Lucea. Con «tpm», prueba además que sin el chip pide la contraseña.
+5. Todo eso con el arranque seguro encendido, después de añadir la clave de Lucea a la placa y reinstalar el núcleo.
+6. Salta a Windows desde Lucea: su arranque de mentira va firmado por Microsoft, así que solo sale si se han puesto sus claves.
+   Con «tpm», prueba además que se abre solo otra vez y que en otro PC pide la contraseña.
 """
+import glob
 import json
 import os
 import re
@@ -63,10 +66,14 @@ sh("sudo", "mkfs.ntfs", "-Q", "-L", "WinRE", d + "p4")
 sh("sudo", "mkdir", "-p", T + "/m")
 sh("sudo", "mount", d + "p1", T + "/m")
 # Un arranque de mentira que enseña un menú, para ver que se llega a él
-sh("sudo", "mkdir", "-p", T + "/m/EFI/Microsoft/Boot", T + "/m/loader/entries")
-sh("sudo", "cp", "/usr/lib/systemd/boot/efi/systemd-bootx64.efi", T + "/m/EFI/Microsoft/Boot/bootmgfw.efi")
-for ruta, texto in (("loader/loader.conf", "timeout menu-force\n"), ("loader/entries/w.conf", "title SOY WINDOWS DE MENTIRA\nefi /EFI/Microsoft/Boot/bootmgfw.efi\n")):
-    sh("sudo", "tee", f"{T}/m/{ruta}", input=texto)
+sh("sudo", "mkdir", "-p", T + "/m/EFI/Microsoft/Boot", T + "/m/EFI/ubuntu")
+os.makedirs(T + "/firmados")
+sh("apt-get", "download", "shim-signed", "grub-efi-amd64-signed", cwd=T + "/firmados")
+for deb in glob.glob(T + "/firmados/*.deb"):
+    sh("dpkg-deb", "-x", deb, T + "/firmados")
+sh("sudo", "cp", sorted(glob.glob(T + "/firmados/usr/lib/shim/shimx64.efi.signed*"))[-1], T + "/m/EFI/Microsoft/Boot/bootmgfw.efi")
+sh("sudo", "cp", T + "/firmados/usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed", T + "/m/EFI/Microsoft/Boot/grubx64.efi")
+sh("sudo", "tee", T + "/m/EFI/ubuntu/grub.cfg", input='set timeout=-1\nmenuentry "SOY WINDOWS DE MENTIRA" { true }\n')
 sh("sudo", "umount", T + "/m")
 sh("sudo", "losetup", "-d", d)
 antes = sumas()
@@ -101,19 +108,24 @@ echo "=== USUARIO"; id adrian; id lucea; hostname; sudo -l -U adrian | tail -2; 
 echo "=== SOBRAS"; ls /usr/lib/lucea/instalador /etc/polkit-1/rules.d/60-lucea-prueba.rules /etc/mkinitcpio.conf.d/archiso.conf /home; pacman -Q mkinitcpio-archiso
 echo "=== PAQUETES"; pacman -Qkq lucea-os linux systemd | head; ls -la /boot /boot/loader/entries; pacman -Sy; pacman -Qu | head
 echo "=== FLATPAK"; flatpak list --app --columns=application
+echo "=== EXE"; printf 'MZ' > /tmp/x.exe; for m in application/vnd.microsoft.portable-executable application/x-msi; do sudo -u adrian gio mime $m | head -1; done; gio info -a standard::content-type /tmp/x.exe | tail -1; cat /var/lib/flatpak/overrides/com.usebottles.bottles
+echo "=== SEGURO"; cat /var/log/lucea-firma.txt; sbctl verify; /usr/lib/lucea/arranque-seguro activar; echo "activar $?"; sbctl status
+pacman -S --noconfirm linux 2>&1 | tail -25; sbctl verify
 echo "=== COPIA"; /usr/lib/lucea/instantanea; ls /boot/loader/entries /boot/lucea-copias
-E=$(basename /boot/loader/entries/lucea-copia-*.conf); cat /boot/loader/entries/$E; bootctl set-oneshot "$E"; journalctl -b -p err --no-pager -o cat | sort | uniq -c | sort -rn | head -15
+E=$(ls /boot/loader/entries | grep lucea-copia | tail -1); cat /boot/loader/entries/$E; bootctl set-oneshot "$E"; journalctl -b -p err --no-pager -o cat | sort | uniq -c | sort -rn | head -15
 echo LUCEA-FIN-q; sync; sleep 1; systemctl reboot
 ''',
     "r": r'''exec >/dev/ttyS0 2>&1
 echo "=== ARRANCADO DE"; findmnt -no FSROOT /; grep " / " /etc/fstab
+sbctl status; echo "seguro $(od -An -tu1 -j4 -N1 /sys/firmware/efi/efivars/SecureBoot-*)"; uname -r; lsmod | grep -c nvidia
 lucea-recuperar; echo "recuperar $?"
+if grep -q tpm2-device /etc/lucea/linea-de-arranque; then echo malamala | /usr/lib/lucea/arranque-seguro tpm; echo "chip-mal $?"; echo CLAVELARGA | /usr/lib/lucea/arranque-seguro tpm; echo "chip $?"; fi
 T=$(mktemp -d); mount -o subvolid=5 "$(findmnt -no SOURCE / | sed 's/\[.*//')" $T; ls $T; grep " / " $T/@/etc/fstab; umount $T
 echo LUCEA-FIN-r; sync; sleep 1; systemctl start lucea-cambio@windows
 '''}
 for n, t in guiones.items():
     with open(f"{T}/plan/{n}", "w", encoding="utf-8") as f:
-        f.write(t)
+        f.write(t.replace("CLAVELARGA", CLAVE))
 P = T + "/plan.img"
 sh("truncate", "-s", "40M", P)
 sh("mkfs.vfat", P)
@@ -130,8 +142,8 @@ class Maquina:
         time.sleep(1)
         qmp = f"{T}/qmp-{fase}"
         self.vm = subprocess.Popen([
-            "qemu-system-x86_64", "-m", "8G", "-smp", "4", "-enable-kvm", "-cpu", "host", "-machine", "q35",
-            "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd", "-drive", f"if=pflash,format=raw,file={T}/vars.fd",
+            "qemu-system-x86_64", "-m", "8G", "-smp", "4", "-enable-kvm", "-cpu", "host", "-machine", "q35,smm=on", "-global", "driver=cfi.pflash01,property=secure,value=on",
+            "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.secboot.fd", "-drive", f"if=pflash,format=raw,file={T}/vars.fd",
             "-chardev", f"socket,id=t,path={T}/tpm.sock", "-tpmdev", "emulator,id=tpm0,chardev=t", "-device", "tpm-crb,tpmdev=tpm0",
             "-drive", f"file={D},format=raw,if=none,id=d0,cache=unsafe,discard=unmap", "-device", "virtio-blk-pci,drive=d0,bootindex=2",
             "-drive", f"file={P},format=raw,if=none,id=d1", "-device", "virtio-blk-pci,drive=d1",
@@ -264,7 +276,7 @@ if not mal:
         time.sleep(45)
         m.foto("escritorio")
         m.consola("q", "clave1234")
-        prueba("Comprobaciones dentro", m.esperar("LUCEA-FIN-q", 200))
+        prueba("Comprobaciones dentro", m.esperar("LUCEA-FIN-q", 600))
         t = m.leer()
         prueba("Usuario y equipo", "uid=1000(adrian)" in t and ("no such user" in t or "no existe ese usuario" in t) and "pcprueba" in t and "windows=si" in t, t[-800:])
         prueba("sudo pide contraseña", "NOPASSWD" not in t)
@@ -274,8 +286,12 @@ if not mal:
             prueba("Está cifrado", "crypto_LUKS" in t)
         if "LUCEA-FIN-q" not in t:
             raise SystemExit("FALLA: no se ha podido entrar en el escritorio instalado")
-        if cifrado == "clave":
+        prueba("Los .exe y .msi se abren con Bottles", t.split("=== EXE")[-1].split("=== SEGURO")[0].count("com.usebottles.bottles.desktop") == 2, t.split("=== EXE")[-1][:600])
+        prueba("Añade la clave a la placa", "activar 0" in t, t.split("=== SEGURO")[-1][:2500])
+        prueba("El núcleo reinstalado queda firmado", "not signed" not in t.split("activar 0")[-1], t.split("activar 0")[-1][:2500])
+        if cifrado != "no":     # con «tpm» también: el chip ha notado el cambio
             time.sleep(28)
+            m.foto("pide-clave")
             m.escribir(CLAVE + "\n")
         prueba("Arranca de la copia", m.selector(200))
         m.tecla("ret")
@@ -287,12 +303,20 @@ if not mal:
         prueba("Recupera la copia", m.esperar("LUCEA-FIN-r", 120))
         t = m.leer().split("=== ARRANCADO DE")[-1]
         prueba("Era la copia y queda como sistema", "/@instantaneas/" in t and "recuperar 0" in t and "@averiada" in t, t)
+        prueba("Con el arranque seguro encendido", "seguro 1" in t.replace("   ", " ").replace("  ", " "), t)
+        if cifrado == "tpm":
+            prueba("Se vuelve a atar al chip, y solo con la contraseña buena", "chip-mal 1" in t and "chip 0" in t, t)
         time.sleep(25)
         m.foto("windows")
     finally:
         m.cerrar()
     if cifrado == "tpm":
-        m = Maquina("3-otro-pc", False, "tpm-de-otro-pc")
+        m = Maquina("3-chip", False)
+        try:
+            prueba("Con el arranque seguro se abre solo otra vez", m.selector())
+        finally:
+            m.cerrar()
+        m = Maquina("4-otro-pc", False, "tpm-de-otro-pc")
         try:
             time.sleep(35)
             m.foto("tiene-que-pedir-la-clave")

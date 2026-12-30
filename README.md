@@ -1,6 +1,6 @@
 <p align="center"><img src="marca/lucea-completo.png" width="380" alt="Lucea OS"></p>
 
-# Lucea OS 0.3.1
+# Lucea OS 0.3.2
 
 *Play. Focus. Enjoy.*
 
@@ -74,12 +74,16 @@ Todo se puede hacer también con el ratón. Si Wayfire no arrancara, se abre GNO
 
 1. En Windows, guarda lo importante y la clave de BitLocker ([aka.ms/myrecoverykey](https://aka.ms/myrecoverykey)).
 2. Clic derecho en Inicio > **Administración de discos** > clic derecho en C: > **Reducir volumen**. Déjalo «Sin asignar». Mínimo 40 GB.
-3. Apaga con **Mayús + Apagar** y desactiva el **arranque seguro** (Secure Boot) en la placa: Lucea OS aún no está firmada.
+3. Apaga con **Mayús + Apagar** y desactiva el **arranque seguro** (Secure Boot) en la placa: el USB no está firmado. Después de instalar se puede volver a encender.
 4. Arranca el USB en modo UEFI, entra en el Escritorio y abre **Instalar Lucea OS**.
 
 El instalador solo crea dos particiones dentro del hueco: su propio arranque (2 GB) y el sistema (Btrfs). No monta, no mueve ni cambia las de Windows, y la prueba automática lo comprueba byte a byte. Al encender sale el selector de Lucea, con Windows en la **B** del mando o la tecla **W**. También está en los ajustes rápidos.
 
 **Cifrado (opcional, LUKS2):** con contraseña cada vez, o que se abra solo con el chip TPM 2.0 del PC. La segunda protege el disco si se lo llevan suelto, pero no si se llevan el PC entero.
+
+**Arranque seguro (opcional):** algunos juegos online de Windows lo exigen. La aplicación **Arranque seguro** crea una clave propia de este PC, firma con ella el arranque y la añade a la placa junto a las de Microsoft. Hay que entrar una vez en la BIOS para borrar las claves de fábrica; la aplicación guía cada paso. Las actualizaciones se firman solas. Con el cifrado automático, la primera vez pide la contraseña y desde la misma ventana se vuelve a atar al chip. Se firman el gestor de arranque y el núcleo, no el initramfs: sirve para convivir con Windows, no como defensa frente a quien pueda tocar el disco.
+
+**Programas de Windows:** los juegos van con Steam y Heroic. Para otros `.exe` y `.msi` está Bottles, que se abre con doble clic. Ve Descargas y el Escritorio, no el resto de archivos.
 
 **Copias del sistema:** antes de actualizar piezas importantes se guarda una copia, y se conservan tres. Si algo va mal, se elige en el menú de arranque y Lucea ofrece dejarla fija. Los archivos personales no cambian.
 
@@ -89,7 +93,7 @@ El instalador solo crea dos particiones dentro del hueco: su propio arranque (2 
 
 - **Desde el USB todo vive en la memoria**: al apagar se pierde lo que instales. Instalada en el disco, no.
 - En el USB, usuario y contraseña son `lucea` / `lucea`. No lleva acceso remoto (SSH).
-- Hay que desactivar el arranque seguro (Secure Boot).
+- El USB necesita el arranque seguro (Secure Boot) apagado.
 - El instalador no encoge particiones: el hueco se hace desde Windows.
 - El cristal se aplica a los paneles de Lucea, no al interior de las aplicaciones.
 - Para mandos por Bluetooth directo o adaptador oficial de Xbox faltan `xpadneo` y `xone`. Con cable o con 8BitDo no hacen falta.

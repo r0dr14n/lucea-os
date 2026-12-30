@@ -33,7 +33,7 @@ url="https://github.com/r0dr14n/vidra-os"
 license=(custom)
 # El complemento solo vale para la versión de Wayfire con la que se compila
 depends=("wayfire=$(pacman -Q wayfire | cut -d' ' -f2)" gtk4-layer-shell librsvg libadwaita python-gobject python-cairo python-evdev python-pillow
-         grim slurp wf-recorder wl-clipboard gdm gamescope btrfs-progs efibootmgr zenity flatpak)
+         grim slurp wf-recorder wl-clipboard gdm gamescope btrfs-progs efibootmgr sbctl zenity flatpak)
 options=(!strip !debug)
 package() { cp -a "\$startdir/raiz/." "\$pkgdir/"; chown -R root:root "\$pkgdir"; }
 P

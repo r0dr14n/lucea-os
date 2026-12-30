@@ -413,6 +413,10 @@ def instalar(plan):
         for f in ("/boot/vmlinuz-linux", "/boot/initramfs-linux.img", "/boot/EFI/systemd/systemd-bootx64.efi"):
             if not os.path.getsize(MONTE + f):
                 raise Fallo(f"Falta {f}")
+        try:    # firmado desde el principio; encender el arranque seguro es cosa de «Arranque seguro»
+            dentro("/usr/lib/lucea/arranque-seguro", "firmar")
+        except Fallo as e:
+            escribir("/var/log/lucea-firma.txt", str(e) + "\n")
         entrada_uefi(disco, p_arranque)
         decir(97, "Guardando")
         if os.path.exists("/run/lucea-tabla-anterior.txt"):

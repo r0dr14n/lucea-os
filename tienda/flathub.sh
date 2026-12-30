@@ -20,6 +20,8 @@ if [ -n "$NVIDIA" ]; then
       echo "AVISO: Flathub aún no tiene $e para NVIDIA $V. Se instalará solo en cuanto salga."
   done
 fi
+# Los programas de Windows ven Descargas y el Escritorio, no el resto de tus archivos
+fp override --system --filesystem=xdg-download --filesystem=xdg-desktop com.usebottles.bottles
 fp list --system --columns=application,version,branch,size
 for a in "${APPS[@]}"; do [ -d "$FLATPAK_SYSTEM_DIR/app/$a/current/active/files" ] || { echo "FALTA $a"; exit 1; }; done
 rm -rf "$FLATPAK_SYSTEM_DIR"/repo/tmp/* "$FLATPAK_SYSTEM_DIR"/appstream

@@ -1,0 +1,59 @@
+#!/bin/bash
+# Arranque seguro (Secure Boot) de Lucea OS, como root. La ventana es lucea-arranque-seguro.
+#   firmar    Crea la clave de este PC, si no la hay, y firma con ella el arranque. No cambia nada en la placa.
+#   activar   Apunta la clave en la placa junto a las de Microsoft. La placa tiene que estar en modo de preparación.
+#   tpm       Vuelve a atar el cifrado al chip. La contraseña del cifrado llega por la entrada.
+#   bios      Reinicia y entra en la BIOS.
+# La clave privada se crea aquí y no sale de este PC. A partir de ahí, sbctl firma solo cada actualización del núcleo.
+set -euo pipefail
+export LC_ALL=C.UTF-8
+EFI=/sys/firmware/efi/efivars
+GLOBAL=8be4df61-93ca-11d2-aa0d-00e098032b8c
+SD=/usr/lib/systemd/boot/efi/systemd-bootx64.efi
+fallo() { echo "$*" >&2; exit 1; }
+valor() { od -An -tu1 -j4 -N1 "$EFI/$1-$GLOBAL" 2>/dev/null | tr -d ' '; }
+[ "$(id -u)" = 0 ] || fallo "Hay que ser administrador"
+
+firmar() {
+  mountpoint -q /boot && [ -f /boot/vmlinuz-linux ] || fallo "Esto es para Lucea OS ya instalada."
+  [ -f /var/lib/sbctl/keys/db/db.key ] || sbctl create-keys
+  # La copia .signed es la que usa bootctl al actualizar el gestor de arranque
+  sbctl sign -s -o "$SD.signed" "$SD"
+  local f
+  for f in /boot/vmlinuz-linux /boot/EFI/systemd/systemd-bootx64.efi /boot/EFI/BOOT/BOOTX64.EFI; do sbctl sign -s "$f"; done
+  for f in /boot/lucea-copias/*/vmlinuz-linux; do if [ -f "$f" ]; then sbctl sign "$f"; fi; done
+}
+
+comprobar() {
+  local f r
+  for f in /boot/vmlinuz-linux /boot/EFI/systemd/systemd-bootx64.efi /boot/EFI/BOOT/BOOTX64.EFI /boot/lucea-copias/*/vmlinuz-linux; do
+    [ -f "$f" ] || continue
+    r=$(sbctl verify "$f" 2>&1) || true
+    grep -q "is signed" <<<"$r" && ! grep -q "not signed" <<<"$r" || fallo "No ha quedado firmado: $f. $r"
+  done
+}
+
+case "${1:-}" in
+  firmar) firmar; comprobar ;;
+  activar)
+    [ "$(valor SetupMode)" = 1 ] || fallo "La placa no está en modo de preparación."
+    firmar; comprobar
+    # Por si hiciera falta mirar qué había antes
+    mkdir -p -m 700 /var/lib/lucea/claves-anteriores
+    cp -n "$EFI"/{PK,KEK}-"$GLOBAL" "$EFI"/db{,x}-* /var/lib/lucea/claves-anteriores/ 2>/dev/null || true
+    # Con las de Microsoft (-m): sin ellas no arrancarían ni Windows ni la tarjeta gráfica
+    sbctl enroll-keys -m -i
+    [ "$(valor SetupMode)" = 0 ] || fallo "La placa no ha guardado la clave."
+    install -m 644 /var/lib/sbctl/GUID /etc/lucea/arranque-seguro
+    ;;
+  tpm)
+    IFS= read -r CLAVE
+    ID=$(sed -n 's/.*rd\.luks\.name=\([0-9a-f-]*\)=.*/\1/p' /etc/lucea/linea-de-arranque)
+    grep -q tpm2-device /etc/lucea/linea-de-arranque && [ -n "$ID" ] || fallo "Este sistema no se abre con el chip."
+    # Primero la contraseña: si no vale, no se toca nada
+    printf %s "$CLAVE" | cryptsetup open --test-passphrase --key-file - "/dev/disk/by-uuid/$ID" 2>/dev/null || fallo "Esa no es la contraseña del cifrado."
+    PASSWORD="$CLAVE" systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=7 "/dev/disk/by-uuid/$ID"
+    ;;
+  bios) systemctl reboot --firmware-setup ;;
+  *) fallo "Uso: arranque-seguro firmar|activar|tpm|bios" ;;
+esac

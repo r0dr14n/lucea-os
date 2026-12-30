@@ -220,6 +220,11 @@ for paso in ("inicio", "disco", "cifrado", "usuario", "resumen"):
     foto(f"instalador-{paso}", 4.5)
     p.kill()
     time.sleep(1)
+for paso in ("placa,", "clave,si", "encender,", "activo,si"):
+    p = subprocess.Popen(["lucea-arranque-seguro"], env={**os.environ, "LUCEA_SEGURO_PASO": paso})
+    foto(f"seguro-{paso.split(',')[0]}", 4)
+    p.kill()
+    time.sleep(1)
 poner(estilo="puntos", claro=True)
 time.sleep(3)
 for x in c.ventanas():
